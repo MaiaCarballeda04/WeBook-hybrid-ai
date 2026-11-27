@@ -183,6 +183,7 @@ main{padding:16px;max-width:1200px;margin:auto}
 
    <aside class="card">
      <b data-l="notes_feed"></b>
+     <small class="mut" style="display:block;margin-top:4px" data-l="postit_rule"></small>
      <div id="nl" style="margin-top:8px"></div>
    </aside>
  </div>
@@ -207,7 +208,7 @@ main{padding:16px;max-width:1200px;margin:auto}
  </div>
 </section>
 
-<!-- PIZARRA (INTACTA EN SU ESTRUCTURA DE HERRAMIENTAS) -->
+<!-- PIZARRA -->
 <section class="v" id="v-wb" hidden>
  <div class="card">
    <div class="row">
@@ -243,9 +244,15 @@ main{padding:16px;max-width:1200px;margin:auto}
        <option value="hard" data-l="mode_hard"></option>
        <option value="theory" data-l="mode_theory"></option>
      </select>
+     <select id="ex-topics" aria-label="Topics count">
+       <option value="few" data-l="topics_few"></option>
+       <option value="mid" data-l="topics_mid"></option>
+       <option value="many" data-l="topics_many"></option>
+     </select>
      <button class="p" id="exg" type="button" data-l="gen"></button>
      <small id="exs" role="status"></small>
    </div>
+   <div id="ex-rec" class="mg" style="margin-bottom:0"></div>
  </div>
  <div id="eq"></div>
 </section>
@@ -278,6 +285,11 @@ main{padding:16px;max-width:1200px;margin:auto}
       <option value="delivery" data-l="t_delivery"></option>
       <option value="tp" data-l="t_tp"></option>
       <option value="study" data-l="t_study"></option>
+    </select>
+    <select id="tk-topics" aria-label="Topics count">
+      <option value="few" data-l="topics_few"></option>
+      <option value="mid" data-l="topics_mid"></option>
+      <option value="many" data-l="topics_many"></option>
     </select>
     <select id="ts" aria-label="Subject"></select>
     <input id="td" type="date">
@@ -344,6 +356,7 @@ const DICT={
     quick:"Class & Notes Study Assistant",q_p:"Ask a topic or question based on your notes...",ask:"Ask",subs:"Subjects",next:"Prioritized deadlines",
     file:"Upload PDF/file/photo",sum:"Summary & Key Notes",rec:"Record audio",qdoc_p:"Ask strictly based on the uploaded material...",
     ask_doc:"Ask material",note_p:"Write a note or Post-it...",add_note:"Add note",add_postit:"Post-it",notes_feed:"Notes, Post-its & Audios",
+    postit_rule:"Post-its keep only concise key points (up to 110 chars) for quick review.",
     plans2d_desc:"Upload 2D schemes, 3D/SketchUp captures, or videos and add test measurements & annotations.",
     upload_plan:"Upload 2D/3D/video",no_plan:"No 2D/3D schemes or videos loaded yet.",
     measure_p:"Measurement (e.g. 120 mm, 45°)",anno_p:"Annotation or test check...",add_anno:"Add annotation",
@@ -351,6 +364,7 @@ const DICT={
     up_img:"Add image",clr:"Clear",
     ex_desc:"Complete multi-question mock exams: debate each item first, reveal answers per question or all together.",
     mode_full:"Full exam (Theory + MC + Practice)",mode_easy:"Easy practice",mode_hard:"Hard challenge",mode_theory:"Theory focus",
+    topics_few:"1–2 topics to test",topics_mid:"3–5 topics to test",topics_many:"6+ topics to test",
     gen:"Generate mock exam",pom:"Flexible Pomodoro",unit_min:"Minutes",unit_hr:"Hours",foc:"Focus:",brk:"Break:",
     start:"Start / Pause",reset:"Reset",
     task_p:"Midterm, delivery, exam, or practical work...",add:"Add",
@@ -369,6 +383,7 @@ const DICT={
     quick:"Asistente de Clase y Apuntes",q_p:"Pregunta un tema o duda según tus apuntes...",ask:"Preguntar",subs:"Materias",next:"Entregas priorizadas",
     file:"Subir PDF/archivo/foto",sum:"Resumen y Notas Clave",rec:"Grabar audio",qdoc_p:"Pregunta estrictamente sobre el material subido...",
     ask_doc:"Consultar material",note_p:"Escribe una nota o Post-it...",add_note:"Agregar nota",add_postit:"Post-it",notes_feed:"Notas, Post-its y Audios",
+    postit_rule:"En los Post-its se guarda únicamente lo clave (síntesis corta hasta 110 caracteres) para repaso rápido.",
     plans2d_desc:"Sube planos 2D, capturas 3D/SketchUp o videos y agregá medidas de prueba y anotaciones.",
     upload_plan:"Subir 2D/3D/video",no_plan:"Aún no cargaste esquemas 2D/3D ni videos.",
     measure_p:"Medida (ej. 120 mm, 45°)",anno_p:"Anotación o prueba...",add_anno:"Agregar anotación",
@@ -376,6 +391,7 @@ const DICT={
     up_img:"Subir imagen",clr:"Limpiar",
     ex_desc:"Simulacros completos con varias consignas: debatí cada punto y revelá respuestas una por una o todas juntas.",
     mode_full:"Examen completo (Teoría + MC + Práctica)",mode_easy:"Simulacro fácil",mode_hard:"Simulacro difícil",mode_theory:"Enfoque teórico",
+    topics_few:"1 a 2 temas a rendir",topics_mid:"3 a 5 temas a rendir",topics_many:"6 o más temas a rendir",
     gen:"Generar simulacro",pom:"Pomodoro Flexible",unit_min:"Minutos",unit_hr:"Horas",foc:"Estudio:",brk:"Descanso:",
     start:"Iniciar / Pausar",reset:"Reiniciar",
     task_p:"Parcial, entrega, examen o trabajo práctico...",add:"Agregar",
@@ -394,6 +410,7 @@ const DICT={
     quick:"Assistente de Aula e Notas",q_p:"Pergunte sobre um tema ou suas anotações...",ask:"Perguntar",subs:"Matérias",next:"Prazos priorizados",
     file:"Enviar PDF/arquivo/foto",sum:"Resumo e Notas-Chave",rec:"Gravar áudio",qdoc_p:"Pergunte estritamente sobre o material enviado...",
     ask_doc:"Consultar material",note_p:"Escreva uma nota ou Post-it...",add_note:"Adicionar nota",add_postit:"Post-it",notes_feed:"Notas, Post-its e Áudios",
+    postit_rule:"Os Post-its guardam apenas o essencial (até 110 caracteres) para revisão rápida.",
     plans2d_desc:"Envie esquemas 2D, capturas 3D/SketchUp ou vídeos e adicione medidas de teste e anotações.",
     upload_plan:"Enviar 2D/3D/vídeo",no_plan:"Nenhum esquema 2D/3D ou vídeo carregado.",
     measure_p:"Medida (ex. 120 mm, 45°)",anno_p:"Anotação ou teste...",add_anno:"Adicionar anotação",
@@ -401,6 +418,7 @@ const DICT={
     up_img:"Enviar imagem",clr:"Limpar",
     ex_desc:"Simulados completos com várias questões: debata cada item e revele respostas uma a uma ou todas juntas.",
     mode_full:"Prova completa (Teoria + MC + Prática)",mode_easy:"Simulado fácil",mode_hard:"Simulado difícil",mode_theory:"Foco teórico",
+    topics_few:"1 a 2 tópicos na prova",topics_mid:"3 a 5 tópicos na prova",topics_many:"6+ tópicos na prova",
     gen:"Gerar simulado",pom:"Pomodoro Flexível",unit_min:"Minutos",unit_hr:"Horas",foc:"Foco:",brk:"Pausa:",
     start:"Iniciar / Pausar",reset:"Reiniciar",
     task_p:"Prova, entrega ou trabalho prático...",add:"Adicionar",
@@ -419,6 +437,7 @@ const DICT={
     quick:"Assistant Cours & Notes",q_p:"Posez une question sur un thème ou vos notes...",ask:"Demander",subs:"Matières",next:"Échéances priorisées",
     file:"Importer PDF/fichier/photo",sum:"Résumé & Notes Clés",rec:"Enregistrer audio",qdoc_p:"Question strictement sur le document importé...",
     ask_doc:"Interroger matériel",note_p:"Écrire une note ou un Post-it...",add_note:"Ajouter note",add_postit:"Post-it",notes_feed:"Notes, Post-its et Audios",
+    postit_rule:"Les Post-its gardent uniquement l'essentiel (max 110 caractères) pour réviser vite.",
     plans2d_desc:"Importez des schémas 2D, captures 3D/SketchUp ou vidéos et ajoutez mesures de test et annotations.",
     upload_plan:"Importer 2D/3D/vidéo",no_plan:"Aucun schéma 2D/3D ni vidéo chargé.",
     measure_p:"Mesure (ex. 120 mm, 45°)",anno_p:"Annotation ou test...",add_anno:"Ajouter annotation",
@@ -426,6 +445,7 @@ const DICT={
     up_img:"Ajouter image",clr:"Effacer",
     ex_desc:"Examens blancs complets à plusieurs consignes : débattez chaque point et révélez les réponses une à une ou toutes ensemble.",
     mode_full:"Examen complet (Théorie + QCM + Pratique)",mode_easy:"Sujet facile",mode_hard:"Sujet difficile",mode_theory:"Focus théorie",
+    topics_few:"1–2 thèmes à réviser",topics_mid:"3–5 thèmes à réviser",topics_many:"6+ thèmes à réviser",
     gen:"Générer un examen blanc",pom:"Pomodoro Flexible",unit_min:"Minutes",unit_hr:"Heures",foc:"Focus :",brk:"Pause :",
     start:"Démarrer / Pause",reset:"Réinitialiser",
     task_p:"Partiel, rendu, examen ou TP...",add:"Ajouter",
@@ -471,7 +491,7 @@ $$(".th").forEach(b=>{
 let S={docs:[],notes:[],voices:[],tasks:[],exams:[],subs:[],sub:null,plans:[]};
 function loadSavedState(){
   try{
-    const raw=localStorage.webook_full_state_v7;
+    const raw=localStorage.webook_full_state_v8;
     if(raw){
       const parsed=JSON.parse(raw);
       S={...S,...parsed,
@@ -493,7 +513,7 @@ function loadSavedState(){
   }catch{}
 }
 function save(){
-  try{localStorage.webook_full_state_v7=JSON.stringify(S)}catch{}
+  try{localStorage.webook_full_state_v8=JSON.stringify(S)}catch{}
 }
 loadSavedState();
 
@@ -571,7 +591,23 @@ function answerFromTextLocal(query,doc,extraContext=""){
   return (es?"Puntos relacionados en tu material:\n":"Related points in your material:\n")+sentences.slice(0,4).map(s=>"• "+s).join("\n");
 }
 
-/* Simulacro extenso con múltiples consignas por examen */
+function buildTopicExamRecommendation(topicsBucket){
+  const es=L==="es";
+  if(topicsBucket==="many"){
+    return es
+      ? "Recomendación (6 o más temas): dividí el estudio en bloques cortos (25-30 min) por tema, priorizá definiciones teóricas y casos donde se confunden conceptos, y hacé al menos 2 simulacros completos mezclando preguntas."
+      : "Recommendation (6+ topics): split study into short blocks (25–30 min) per topic, prioritize theory definitions and edge cases, and take at least 2 full mixed mock exams.";
+  }
+  if(topicsBucket==="mid"){
+    return es
+      ? "Recomendación (3 a 5 temas): dedicá 2 bloques a teoría y justificación, 2 bloques a ejercicios prácticos por tema, y cerrá con un simulacro completo debatiendo cada consigna antes de ver la respuesta."
+      : "Recommendation (3–5 topics): spend 2 blocks on theory and justification, 2 blocks on practice per topic, and finish with a full mock exam debating each item before revealing answers.";
+  }
+  return es
+    ? "Recomendación (1 a 2 temas): repasá a fondo las definiciones y condiciones clave, resolvé ejercicios variados de distinto nivel y debatá tus respuestas para afianzar el criterio."
+    : "Recommendation (1–2 topics): review core definitions and conditions in depth, solve varied difficulty exercises, and debate your answers to sharpen reasoning.";
+}
+
 function buildExtensiveExamQuestions(text,label,mode="full"){
   const domain=detectSubjectDomain(text,label);
   const es=L==="es";
@@ -701,19 +737,23 @@ function debateQuestionAttempt(qObj,userAttempt){
   return lines.join("\n");
 }
 
-function addAutoNotesFromText(doc,summaryOrTopicsText){
-  const existing=new Set(S.notes.filter(n=>n.doc===doc.id).map(n=>n.text));
-  const lines=summaryOrTopicsText.split("\n")
+/* Administra exclusivamente lo clave en los Post-its (síntesis corta hasta 110 caracteres) */
+function addKeyPostitsFromSummary(doc,summaryText){
+  const existingPostits=S.notes.filter(n=>n.doc===doc.id&&n.kind==="postit");
+  const existingSet=new Set(existingPostits.map(n=>n.text));
+  const candidates=summaryText.split("\n")
     .map(l=>l.replace(/^[-•*\d.)\s]+/,"").trim())
-    .filter(l=>l.length>=12&&l.length<=160&&!/^(temas principales|resumen y notas clave|main topics|summary & key notes)/i.test(l));
-  let added=0;
-  for(const ln of lines){
-    if(!existing.has(ln)){
-      S.notes.push({id:String(Date.now()+Math.random()),doc:doc.id,sub:doc.sub,kind:"note",text:ln,auto:true});
-      existing.add(ln);
-      added++;
+    .filter(l=>l.length>=12&&!/^(temas principales|resumen y notas clave|main topics|summary & key notes)/i.test(l))
+    .map(l=>l.length>110?l.slice(0,107).trim()+"...":l);
+
+  let slotsLeft=Math.max(0,4-existingPostits.length);
+  for(const c of candidates){
+    if(slotsLeft<=0)break;
+    if(!existingSet.has(c)){
+      S.notes.push({id:String(Date.now()+Math.random()),doc:doc.id,sub:doc.sub,kind:"postit",text:c,keyOnly:true});
+      existingSet.add(c);
+      slotsLeft--;
     }
-    if(added>=3)break;
   }
   save();
   renderNotesPanel(doc.id);
@@ -844,7 +884,9 @@ function runDocStudy(promptText,isSummary=false){
   $("#ans").hidden=false;
   const out=isSummary?buildDocSummaryLocal(d):answerFromTextLocal(promptText,d);
   d.lastAiOutput=out;
-  addAutoNotesFromText(d,out);
+  if(isSummary){
+    addKeyPostitsFromSummary(d,out);
+  }
   save();
   $("#ans").textContent=out;
 }
@@ -858,7 +900,10 @@ $("#qa").onclick=()=>{
 $("#q").onkeydown=e=>e.key=="Enter"&&$("#qa").click();
 
 function saveTextNote(kind){
-  const val=$("#nt").value.trim();if(!val)return;
+  let val=$("#nt").value.trim();if(!val)return;
+  if(kind==="postit"&&val.length>110){
+    val=val.slice(0,107).trim()+"...";
+  }
   const docId=curDoc()?.id||null;
   S.notes.push({id:String(Date.now()),doc:docId,sub:S.sub,kind,text:val});
   $("#nt").value="";
@@ -1028,7 +1073,7 @@ window.delAnno=(planId,annoId)=>{
   if(p){p.annos=(p.annos||[]).filter(a=>String(a.id)!==String(annoId));save();drawPlans2D()}
 };
 
-/* Pizarra (sin tocar su estructura ni herramientas) */
+/* Pizarra con texto flotante movible y sin superponerse */
 function makeDraggable(el,container){
   let active=false,ox=0,oy=0;
   el.onpointerdown=e=>{
@@ -1051,7 +1096,7 @@ function makeDraggable(el,container){
   el.onpointerup=()=>{active=false;el.style.cursor="grab"};
 }
 
-let wb;
+let wb,textOffsetStep=0;
 function initWb(){
   if(wb)return;wb=1;
   const c=$("#wbc"),bd=$("#bd");
@@ -1075,7 +1120,11 @@ function initWb(){
 
   $("#wb-postit").onclick=()=>{
     const note=document.createElement("div");
-    note.style.cssText="position:absolute;left:64px;top:64px;width:180px;min-height:105px;padding:10px 24px 10px 10px;background:var(--pi);color:#2f2e22;border-radius:4px;box-shadow:0 3px 8px #0002;cursor:grab;z-index:3;white-space:pre-wrap";
+    note.className="wb-floating";
+    const topPos=64+((textOffsetStep*28)%260);
+    const leftPos=64+((textOffsetStep*36)%260);
+    textOffsetStep++;
+    note.style.cssText=`position:absolute;left:${leftPos}px;top:${topPos}px;width:180px;min-height:105px;padding:10px 24px 10px 10px;background:var(--pi);color:#2f2e22;border-radius:4px;box-shadow:0 3px 8px #0002;cursor:grab;z-index:3;white-space:pre-wrap`;
     note.innerHTML=`<button type="button" class="x">×</button><div contenteditable="true" style="outline:none;min-height:68px">Post-it</div>`;
     makeDraggable(note,bd);
     note.querySelector(".x").onclick=()=>note.remove();
@@ -1084,12 +1133,16 @@ function initWb(){
 
   const addBoardText=()=>{
     const txt=$("#wb-txt-in").value.trim();if(!txt)return;
-    x.save();
-    x.globalCompositeOperation="source-over";
-    x.fillStyle=$("#pc").value;
-    x.font="600 18px 'Plus Jakarta Sans',system-ui,sans-serif";
-    x.fillText(txt,40,60);
-    x.restore();
+    const box=document.createElement("div");
+    box.className="wb-floating";
+    const topPos=48+((textOffsetStep*38)%300);
+    const leftPos=48+((textOffsetStep*42)%280);
+    textOffsetStep++;
+    box.style.cssText=`position:absolute;left:${leftPos}px;top:${topPos}px;padding:6px 24px 6px 10px;background:color-mix(in srgb, var(--s) 88%, transparent);border:1px dashed var(--ln);border-radius:6px;color:${$("#pc").value};font:600 18px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:grab;z-index:3;user-select:none`;
+    box.innerHTML=`<button type="button" class="x">×</button><span>${esc(txt)}</span>`;
+    makeDraggable(box,bd);
+    box.querySelector(".x").onclick=()=>box.remove();
+    bd.appendChild(box);
     $("#wb-txt-in").value="";
     $("#wb-txt-in").focus();
   };
@@ -1099,6 +1152,7 @@ function initWb(){
   $("#wc").onclick=()=>{
     x.clearRect(0,0,c.width,c.height);
     bd.querySelectorAll(".wb-floating").forEach(el=>el.remove());
+    textOffsetStep=0;
   };
 
   $("#img-upload").onchange=e=>{
@@ -1118,10 +1172,16 @@ function initWb(){
   };
 }
 
-/* Simulador de Exámenes Extenso + Respuestas por Consigna o Todas Juntas */
+/* Simulador de Exámenes Extenso + Recomendación por Cantidad de Temas */
+$("#ex-topics").onchange=()=>{
+  $("#ex-rec").textContent=buildTopicExamRecommendation($("#ex-topics").value);
+};
+
 $("#exg").onclick=async()=>{
   const files=[...($("#exf").files||[])];
   const mode=$("#ex-mode").value||"full";
+  const topicsBucket=$("#ex-topics").value||"mid";
+  $("#ex-rec").textContent=buildTopicExamRecommendation(topicsBucket);
   const sb=S.subs.find(x=>String(x.id)===String(S.sub));
   const subDocs=S.docs.filter(d=>d.sub==S.sub);
   $("#exs").textContent="...";
@@ -1154,6 +1214,7 @@ $("#exg").onclick=async()=>{
 };
 
 function renderExams(){
+  $("#ex-rec").textContent=buildTopicExamRecommendation($("#ex-topics")?.value||"mid");
   const es=L==="es";
   const list=S.exams.filter(e=>!S.sub||String(e.sub)===String(S.sub));
   $("#eq").innerHTML=list.map(ex=>{
@@ -1290,11 +1351,11 @@ function getPrioritizedTasks(){
 }
 
 function renderStudyGuide(){
+  const topicsBucket=$("#tk-topics")?.value||"mid";
+  const rec=buildTopicExamRecommendation(topicsBucket);
   const pending=getPrioritizedTasks().filter(x=>!x.done);
   if(!pending.length){
-    $("#study-guide").textContent=L==="es"
-      ?"Plan de estudio: agregá parciales, entregas o trabajos prácticos con fecha para ordenar prioridades y armar tu rutina diaria."
-      :"Daily study plan: add midterms, deliveries, or practical works with dates to prioritize deadlines and plan daily study topics.";
+    $("#study-guide").textContent=rec;
     return;
   }
   const lines=pending.slice(0,4).map((x,idx)=>{
@@ -1304,8 +1365,10 @@ function renderStudyGuide(){
       ? `${idx+1}. [${taskTypeLabel(x.kind)}] ${x.title} (${subjName} — fecha: ${x.due||"—"}) → Repasar conceptos clave y resolver 2 ejercicios hoy.`
       : `${idx+1}. [${taskTypeLabel(x.kind)}] ${x.title} (${subjName} — due: ${x.due||"—"}) → Review core topics and solve 2 practice items today.`;
   });
-  $("#study-guide").textContent=lines.join("\n");
+  $("#study-guide").textContent=rec+"\n\n"+lines.join("\n");
 }
+
+$("#tk-topics").onchange=renderStudyGuide;
 
 $("#ta").onclick=()=>{
   const title=$("#tk").value.trim();if(!title)return;
