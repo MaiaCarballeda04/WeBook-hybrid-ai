@@ -362,8 +362,8 @@ const DICT={
     measure_p:"Measurement (e.g. 120 mm, 45°)",anno_p:"Annotation or test check...",add_anno:"Add annotation",
     pen:"Pen",era:"Eraser",board_postit:"+ Post-it",board_txt_p:"Text for board...",board_txt_btn:"Add text",
     up_img:"Add image",clr:"Clear",
-    ex_desc:"Complete multi-question mock exams: debate each item first, reveal answers per question or all together.",
-    mode_full:"Full exam (Theory + MC + Practice)",mode_easy:"Easy practice",mode_hard:"Hard challenge",mode_theory:"Theory focus",
+    ex_desc:"Varied mock exam versions per mode: debate each item, reveal answers one by one or all together.",
+    mode_full:"Full exam (Theory + MC + Practice)",mode_easy:"Easy guided practice",mode_hard:"Hard challenge",mode_theory:"Theory focus",
     topics_few:"1–2 topics to test",topics_mid:"3–5 topics to test",topics_many:"6+ topics to test",
     gen:"Generate mock exam",pom:"Flexible Pomodoro",unit_min:"Minutes",unit_hr:"Hours",foc:"Focus:",brk:"Break:",
     start:"Start / Pause",reset:"Reset",
@@ -389,7 +389,7 @@ const DICT={
     measure_p:"Medida (ej. 120 mm, 45°)",anno_p:"Anotación o prueba...",add_anno:"Agregar anotación",
     pen:"Lápiz",era:"Borrador",board_postit:"+ Post-it",board_txt_p:"Texto para pizarra...",board_txt_btn:"Agregar texto",
     up_img:"Subir imagen",clr:"Limpiar",
-    ex_desc:"Simulacros completos con varias consignas: debatí cada punto y revelá respuestas una por una o todas juntas.",
+    ex_desc:"Distintas versiones de simulacro por modo: debatí cada consigna y revelá respuestas una por una o todas juntas.",
     mode_full:"Examen completo (Teoría + MC + Práctica)",mode_easy:"Simulacro fácil",mode_hard:"Simulacro difícil",mode_theory:"Enfoque teórico",
     topics_few:"1 a 2 temas a rendir",topics_mid:"3 a 5 temas a rendir",topics_many:"6 o más temas a rendir",
     gen:"Generar simulacro",pom:"Pomodoro Flexible",unit_min:"Minutos",unit_hr:"Horas",foc:"Estudio:",brk:"Descanso:",
@@ -416,7 +416,7 @@ const DICT={
     measure_p:"Medida (ex. 120 mm, 45°)",anno_p:"Anotação ou teste...",add_anno:"Adicionar anotação",
     pen:"Caneta",era:"Borracha",board_postit:"+ Post-it",board_txt_p:"Texto no quadro...",board_txt_btn:"Adicionar texto",
     up_img:"Enviar imagem",clr:"Limpar",
-    ex_desc:"Simulados completos com várias questões: debata cada item e revele respostas uma a uma ou todas juntas.",
+    ex_desc:"Várias versões de simulado por modo: debata cada item e revele respostas uma a uma ou todas juntas.",
     mode_full:"Prova completa (Teoria + MC + Prática)",mode_easy:"Simulado fácil",mode_hard:"Simulado difícil",mode_theory:"Foco teórico",
     topics_few:"1 a 2 tópicos na prova",topics_mid:"3 a 5 tópicos na prova",topics_many:"6+ tópicos na prova",
     gen:"Gerar simulado",pom:"Pomodoro Flexível",unit_min:"Minutos",unit_hr:"Horas",foc:"Foco:",brk:"Pausa:",
@@ -443,7 +443,7 @@ const DICT={
     measure_p:"Mesure (ex. 120 mm, 45°)",anno_p:"Annotation ou test...",add_anno:"Ajouter annotation",
     pen:"Stylo",era:"Gomme",board_postit:"+ Post-it",board_txt_p:"Texte sur le tableau...",board_txt_btn:"Ajouter texte",
     up_img:"Ajouter image",clr:"Effacer",
-    ex_desc:"Examens blancs complets à plusieurs consignes : débattez chaque point et révélez les réponses une à une ou toutes ensemble.",
+    ex_desc:"Plusieurs versions d'examen blanc par mode : débattez chaque point et révélez les réponses une à une ou toutes ensemble.",
     mode_full:"Examen complet (Théorie + QCM + Pratique)",mode_easy:"Sujet facile",mode_hard:"Sujet difficile",mode_theory:"Focus théorie",
     topics_few:"1–2 thèmes à réviser",topics_mid:"3–5 thèmes à réviser",topics_many:"6+ thèmes à réviser",
     gen:"Générer un examen blanc",pom:"Pomodoro Flexible",unit_min:"Minutes",unit_hr:"Heures",foc:"Focus :",brk:"Pause :",
@@ -488,10 +488,10 @@ $$(".th").forEach(b=>{
   b.textContent=document.documentElement.dataset.theme=="dark"?"☀":"☾";
 });
 
-let S={docs:[],notes:[],voices:[],tasks:[],exams:[],subs:[],sub:null,plans:[]};
+let S={docs:[],notes:[],voices:[],tasks:[],exams:[],subs:[],sub:null,plans:[],examSeed:0};
 function loadSavedState(){
   try{
-    const raw=localStorage.webook_full_state_v8;
+    const raw=localStorage.webook_full_state_v9;
     if(raw){
       const parsed=JSON.parse(raw);
       S={...S,...parsed,
@@ -507,13 +507,14 @@ function loadSavedState(){
           revealed:e.revealed||{}
         })):[],
         subs:Array.isArray(parsed.subs)?parsed.subs:[],
-        plans:Array.isArray(parsed.plans)?parsed.plans.map(p=>({...p,annos:Array.isArray(p.annos)?p.annos:[]})):[]
+        plans:Array.isArray(parsed.plans)?parsed.plans.map(p=>({...p,annos:Array.isArray(p.annos)?p.annos:[]})):[],
+        examSeed:Number(parsed.examSeed||0)
       };
     }
   }catch{}
 }
 function save(){
-  try{localStorage.webook_full_state_v8=JSON.stringify(S)}catch{}
+  try{localStorage.webook_full_state_v9=JSON.stringify(S)}catch{}
 }
 loadSavedState();
 
@@ -608,108 +609,199 @@ function buildTopicExamRecommendation(topicsBucket){
     : "Recommendation (1–2 topics): review core definitions and conditions in depth, solve varied difficulty exercises, and debate your answers to sharpen reasoning.";
 }
 
-function buildExtensiveExamQuestions(text,label,mode="full"){
-  const domain=detectSubjectDomain(text,label);
-  const es=L==="es";
-  const topic=(S.subs.find(x=>String(x.id)===String(S.sub))?.name)||label||(es?"la materia":"the subject");
-
-  if(domain==="algebra"||mode==="hard"||mode==="theory"){
-    return [
-      {
-        id:"q1",
-        label: es?"Consigna 1 — Teoría y Definición":"Item 1 — Theory & Definition",
-        prompt: es
-          ? `Definí con precisión qué significa que un conjunto {v₁, v₂, v₃} sea linealmente independiente en un espacio vectorial y explicá cómo se relaciona con que la única combinación lineal igual al vector nulo tenga escalares nulos.`
-          : `Define precisely what it means for {v₁, v₂, v₃} to be linearly independent in a vector space and explain why the only linear combination equal to the zero vector has zero scalars.`,
-        solution: es
-          ? `Respuesta: {v₁, v₂, v₃} es linealmente independiente si α₁v₁ + α₂v₂ + α₃v₃ = 0 implica α₁ = α₂ = α₃ = 0. Ningún vector del conjunto puede expresarse como combinación lineal de los restantes.`
-          : `Answer: {v₁, v₂, v₃} is linearly independent if α₁v₁ + α₂v₂ + α₃v₃ = 0 implies α₁ = α₂ = α₃ = 0. No vector in the set can be written as a linear combination of the others.`
-      },
-      {
-        id:"q2",
-        label: es?"Consigna 2 — Verdadero o Falso con Justificación":"Item 2 — True or False with Justification",
-        prompt: es
-          ? `Indicá si la afirmación es Verdadera o Falsa y justificá: "Si un sistema lineal homogéneo A·x = 0 tiene más incógnitas que ecuaciones (n > m), entonces siempre tiene infinitas soluciones."`
-          : `State whether the statement is True or False and justify: "If a homogeneous linear system A·x = 0 has more unknowns than equations (n > m), it always has infinitely many solutions."`,
-        solution: es
-          ? `Respuesta: Verdadero. A·x = 0 siempre es compatible (x = 0 es solución). Al haber n > m, el rango r ≤ m < n, por lo que quedan n − r ≥ 1 variables libres y, por tanto, infinitas soluciones.`
-          : `Answer: True. A·x = 0 is always consistent (x = 0 is a solution). Since n > m, rank r ≤ m < n, leaving n − r ≥ 1 free variables and hence infinitely many solutions.`
-      },
-      {
-        id:"q3",
-        label: es?"Consigna 3 — Multiple Choice Conceptual":"Item 3 — Conceptual Multiple Choice",
-        prompt: es
-          ? `¿Qué información geométrica y algebraica aporta el producto vectorial u × v entre dos vectores u, v de R³?\nA) Un escalar igual al producto de módulos por el coseno\nB) Un vector perpendicular a u y v cuyo módulo es el área del paralelogramo que determinan\nC) Un vector paralelo a u + v\nD) Solo existe si u y v son unitarios`
-          : `What geometric and algebraic information does the cross product u × v give for two vectors u, v in R³?\nA) A scalar equal to product of norms times cosine\nB) A vector perpendicular to u and v whose norm is the area of the parallelogram they span\nC) A vector parallel to u + v\nD) Only defined when u and v are unit vectors`,
-        solution: es
-          ? `Respuesta: B. El producto vectorial u × v devuelve un vector ortogonal a u y a v (regla de la mano derecha) y su módulo |u × v| coincide con el área del paralelogramo formado por ambos.`
-          : `Answer: B. The cross product u × v yields a vector orthogonal to u and v, and its magnitude |u × v| equals the area of the parallelogram spanned by u and v.`
-      },
-      {
-        id:"q4",
-        label: es?"Consigna 4 — Desarrollo y Planteo Práctico":"Item 4 — Practical Setup & Analysis",
-        prompt: es
-          ? `Planteá paso a paso cómo determinar si un vector a pertenece al subespacio generado por {b, c} y cómo hallar la ecuación de un plano dado un punto P₀ y un vector normal n.`
-          : `Set up step by step how to test whether a vector a belongs to the span of {b, c} and how to write the equation of a plane given point P₀ and normal vector n.`,
-        solution: es
-          ? `Respuesta: 1) a ∈ gen{b, c} si existen escalares λ, μ tales que λb + μc = a (sistema compatible). 2) Plano: n · (X − P₀) = 0, es decir n₁(x − x₀) + n₂(y − y₀) + n₃(z − z₀) = 0.`
-          : `Answer: 1) a ∈ span{b, c} iff scalars λ, μ exist such that λb + μc = a (consistent system). 2) Plane: n · (X − P₀) = 0, i.e., n₁(x − x₀) + n₂(y − y₀) + n₃(z − z₀) = 0.`
-      },
-      {
-        id:"q5",
-        label: es?"Consigna 5 — Síntesis de Parcial":"Item 5 — Exam Synthesis",
-        prompt: es
-          ? `Explicá en 3-4 líneas qué error conceptual es más frecuente al confundir base de un espacio con sistema de generadores y cómo lo verificás en un examen.`
-          : `Explain in 3–4 lines a common conceptual mistake when confusing a basis with a spanning set and how to verify it on an exam.`,
-        solution: es
-          ? `Respuesta: Un conjunto generador cubre todo el espacio pero puede tener vectores redundantes; una base exige además independencia lineal. Se verifica comprobando que genera el espacio y que la única combinación nula es la trivial.`
-          : `Answer: A spanning set covers the space but may have redundant vectors; a basis also requires linear independence. Verify both spanning and trivial-only zero combination.`
-      }
-    ];
+/* Banco de variantes por modo sin depender del nombre del archivo si no hay texto extraído */
+function pickVariant(pool,seed,count){
+  const copy=[...pool];
+  const out=[];
+  let idx=Math.abs(seed)%copy.length;
+  while(out.length<count&&copy.length){
+    out.push(copy[idx%copy.length]);
+    copy.splice(idx%copy.length,1);
+    if(copy.length)idx=(idx+3)%copy.length;
   }
+  return out.map((q,i)=>({...q,id:`q${i+1}`,label:`Consigna ${i+1} — ${q.tag}`}));
+}
 
-  return [
+function buildExtensiveExamQuestions(text,mode="full",seed=0){
+  const domain=detectSubjectDomain(text,"");
+  const es=L==="es";
+  const subj=(S.subs.find(x=>String(x.id)===String(S.sub))?.name)||"";
+  const topicFocus=subj
+    ? (es?`los temas de ${subj}`:`${subj} topics`)
+    : (es?"los temas del parcial":"the exam topics");
+
+  const easyPool=[
     {
-      id:"q1",
-      label: es?"Consigna 1 — Teoría Fundamental":"Item 1 — Core Theory",
-      prompt: es
-        ? `Explicá con tus palabras el concepto central de ${topic}, cuáles son sus condiciones de validez y por qué es importante en la materia.`
-        : `Explain in your own words the core concept of ${topic}, its validity conditions, and why it matters in the subject.`,
-      solution: es
-        ? `Respuesta: Identificá la definición formal del tema en ${topic}, comprobá las hipótesis exigidas y vinculá su uso con la resolución del problema.`
-        : `Answer: State the formal definition for ${topic}, check required hypotheses, and connect it to solving the problem.`
+      tag:es?"Guía directa":"Guided check",
+      prompt:es
+        ? `En ${topicFocus}, elegí un concepto o fórmula que ya tengas claro y explicá en 2 o 3 líneas cuándo conviene aplicarlo.`
+        : `For ${topicFocus}, pick a concept or formula you already know and explain in 2–3 lines when it applies.`,
+      solution:es
+        ? `Respuesta orientativa: indicá qué representa el concepto, qué datos necesitás y qué condición debe cumplirse para aplicarlo.`
+        : `Guide answer: state what the concept represents, what data is needed, and which condition must hold.`
     },
     {
-      id:"q2",
-      label: es?"Consigna 2 — Verdadero o Falso Justificado":"Item 2 — Justified True/False",
-      prompt: es
-        ? `Verdadero o Falso (justificá): "Aplicar una fórmula o regla sin verificar previamente las condiciones o unidades siempre es válido si se despeja bien."`
-        : `True or False (justify): "Applying a formula or rule without checking conditions or units first is always valid if algebra is done carefully."`,
-      solution: es
-        ? `Respuesta: Falso. Si no se cumplen las hipótesis o las unidades no son consistentes, el resultado puede ser inválido o erróneo aunque el álgebra sea correcta.`
-        : `Answer: False. If hypotheses fail or units are inconsistent, the result can be invalid or wrong even when algebra is careful.`
+      tag:es?"Verdadero / Falso simple":"Simple True / False",
+      prompt:es
+        ? `Verdadero o Falso: "Antes de resolver un ejercicio de ${topicFocus}, conviene identificar qué se pide y qué datos o unidades tenemos."`
+        : `True or False: "Before solving a ${topicFocus} problem, it helps to identify what is asked and what data or units are given."`,
+      solution:es
+        ? `Respuesta: Verdadero. Ordenar datos, incógnitas y condiciones evita equivocarse de procedimiento.`
+        : `Answer: True. Organizing givens, unknowns, and conditions prevents picking the wrong method.`
     },
     {
-      id:"q3",
-      label: es?"Consigna 3 — Multiple Choice":"Item 3 — Multiple Choice",
-      prompt: es
-        ? `En un examen de ${topic}, ¿qué estrategia ayuda más a evitar errores?\nA) Leer todas las consignas, identificar datos/condiciones y justificar cada paso\nB) Responder sin leer qué pide cada inciso\nC) Omitir unidades y justificativos teóricos\nD) Hacer todo de memoria sin revisar el enunciado`
-        : `In a ${topic} exam, which strategy best prevents mistakes?\nA) Read all items, identify data/conditions, and justify each step\nB) Answer without checking what each part asks\nC) Skip units and theoretical justifications\nD) Work purely from memory without re-reading the prompt`,
-      solution: es
-        ? `Respuesta: A. Leer todo el enunciado, verificar condiciones y justificar pasos ordena el trabajo y reduce errores.`
-        : `Answer: A. Reading the prompt, checking conditions, and justifying steps structures the work and reduces errors.`
+      tag:es?"Opción guiada":"Guided multiple choice",
+      prompt:es
+        ? `Si en ${topicFocus} dudás entre dos procedimientos:\nA) Probás uno y verificás si cumple las condiciones\nB) Adivinás sin revisar el enunciado\nC) Ignorás las unidades o signos\nD) Salteás la verificación final`,
+        : `If unsure between two methods in ${topicFocus}:\nA) Test one and check if conditions hold\nB) Guess without re-reading the prompt\nC) Ignore units or signs\nD) Skip the final check`,
+      solution:es
+        ? `Respuesta: A. Verificar condiciones y coherencia del resultado es la forma más segura de elegir bien.`
+        : `Answer: A. Checking conditions and result consistency is the safest way to choose.`
     },
     {
-      id:"q4",
-      label: es?"Consigna 4 — Planteo Práctico":"Item 4 — Practical Setup",
-      prompt: es
-        ? `Redactá el planteo completo (datos, incógnitas, ley/fórmula y verificación) para un ejercicio representativo de ${topic}.`
-        : `Write a complete setup (given data, unknowns, law/formula, and check) for a representative ${topic} problem.`,
-      solution: es
-        ? `Respuesta: Listá datos con unidades, definí la incógnita, elegí el modelo/ecuación adecuado, resolvé paso a paso y verificá coherencia.`
-        : `Answer: List given data with units, define unknowns, choose the proper equation/model, solve step by step, and check consistency.`
+      tag:es?"Primer paso":"First step",
+      prompt:es
+        ? `Escribí cuál sería tu primer paso al empezar un problema de ${topicFocus} para no quedarte trabado.`
+        : `Write what your very first step would be when starting a ${topicFocus} problem so you do not get stuck.`,
+      solution:es
+        ? `Respuesta orientativa: traducir el enunciado a notación/datos conocidos y anotar la definición o fórmula base del tema.`
+        : `Guide answer: translate the prompt into known data/notation and write down the core definition or formula.`
+    },
+    {
+      tag:es?"Repaso rápido":"Quick recall",
+      prompt:es
+        ? `Mencioná dos palabras clave o ideas centrales de ${topicFocus} que suelas ver en clase.`
+        : `Name two key terms or central ideas from ${topicFocus} that often come up in class.`,
+      solution:es
+        ? `Respuesta orientativa: nombrá dos términos centrales y explicá con tus palabras cómo se relacionan entre sí.`
+        : `Guide answer: name two core terms and explain in your own words how they connect.`
     }
   ];
+
+  const theoryPool=[
+    {
+      tag:es?"Definición formal":"Formal definition",
+      prompt:es
+        ? `Enunciá con precisión la definición de un concepto central de ${topicFocus} y señalá sus hipótesis o condiciones necesarias.`
+        : `State precisely the definition of a core concept in ${topicFocus} and list its necessary hypotheses or conditions.`,
+      solution:es
+        ? `Respuesta orientativa: una definición correcta especifica tanto el objeto/propiedad como las condiciones bajo las cuales vale.`
+        : `Guide answer: a sound definition specifies both the concept/property and the conditions required for validity.`
+    },
+    {
+      tag:es?"Justificación teórica":"Theoretical justification",
+      prompt:es
+        ? `Explicá por qué en ${topicFocus} no alcanza con dar un resultado numérico o una respuesta suelta si el parcial pide justificar.`
+        : `Explain why in ${topicFocus} giving a bare answer or number is not enough when an exam asks for justification.`,
+      solution:es
+        ? `Respuesta orientativa: la justificación muestra qué propiedad, definición o criterio respalda cada paso y excluye casos inválidos.`
+        : `Guide answer: justification shows which definition, property, or criterion supports each step and rules out invalid cases.`
+    },
+    {
+      tag:es?"Comparación conceptual":"Conceptual contrast",
+      prompt:es
+        ? `Compará dos nociones relacionadas dentro de ${topicFocus} y explicá en qué se diferencian.`
+        : `Compare two related notions within ${topicFocus} and explain how they differ.`,
+      solution:es
+        ? `Respuesta orientativa: marcá el rasgo distintivo de cada una y un ejemplo o caso donde no se comportan igual.`
+        : `Guide answer: highlight what distinguishes each one and a case where they behave differently.`
+    },
+    {
+      tag:es?"Condición de validez":"Validity condition",
+      prompt:es
+        ? `¿Qué ocurre en ${topicFocus} si se aplica una regla o propiedad sin cumplir una condición previa? Justificá.`
+        : `What happens in ${topicFocus} if a rule or property is applied without meeting a prerequisite? Justify.`,
+      solution:es
+        ? `Respuesta orientativa: la conclusión puede dejar de ser válida o perder generalidad si falta una hipótesis requerida.`
+        : `Guide answer: the conclusion can become invalid or lose generality when a required condition is missing.`
+    },
+    {
+      tag:es?"Síntesis teórica":"Theory synthesis",
+      prompt:es
+        ? `Resumí en 3 líneas cómo se conecta la teoría de ${topicFocus} con la resolución de consignas de parcial.`
+        : `Summarize in 3 lines how theory in ${topicFocus} connects to solving exam items.`,
+      solution:es
+        ? `Respuesta orientativa: la teoría define qué herramienta corresponde usar y qué comprobar antes y después de operar.`
+        : `Guide answer: theory determines which tool to use and what to verify before and after working through it.`
+    }
+  ];
+
+  const hardPool=[
+    {
+      tag:es?"Caso límite":"Edge case",
+      prompt:es
+        ? `Planteá un caso límite o excepción en ${topicFocus} donde la intuición rápida suele fallar y explicá cómo analizarlo.`
+        : `Set up an edge case or exception in ${topicFocus} where quick intuition often fails, and explain how to analyze it.`,
+      solution:es
+        ? `Respuesta orientativa: identificá el caso frontera (cero, singularidad, dependencia o cambio de régimen) y verificá la definición.`
+        : `Guide answer: identify the boundary case (zero, singularity, dependence, or regime shift) and check the definition.`
+    },
+    {
+      tag:es?"Demo / Deducción":"Proof / Deduction",
+      prompt:es
+        ? `Mostrá el encadenamiento lógico paso a paso para deducir o demostrar una propiedad clave en ${topicFocus}.`
+        : `Show the step-by-step logical chain to deduce or prove a key property in ${topicFocus}.`,
+      solution:es
+        ? `Respuesta orientativa: partí de las hipótesis dadas, aplicá definiciones o propiedades válidas en cada paso y llegá a la tesis.`
+        : `Guide answer: start from given hypotheses, apply valid definitions or rules step by step, and reach the conclusion.`
+    },
+    {
+      tag:es?"Trampa de parcial":"Exam trap",
+      prompt:es
+        ? `En un parcial exigente de ${topicFocus}, ¿qué error sutil suele costar puntos y cómo lo detectás antes de entregar?`
+        : `On a demanding ${topicFocus} exam, what subtle error often costs points and how do you catch it before submitting?`,
+      solution:es
+        ? `Respuesta orientativa: revisar supuestos implícitos, signos/direcciones, casos no triviales y coherencia dimensional o lógica.`
+        : `Guide answer: check hidden assumptions, signs/directions, non-trivial cases, and dimensional or logical consistency.`
+    },
+    {
+      tag:es?"Planteo integral":"Full problem setup",
+      prompt:es
+        ? `Armá el planteo completo de un problema exigente de ${topicFocus}: qué variables definís, qué condiciones planteás y qué comprobás al final.`
+        : `Build a complete setup for a challenging ${topicFocus} problem: what variables you define, what conditions you write, and what you check at the end.`,
+      solution:es
+        ? `Respuesta orientativa: definí variables claramente, planteá ecuaciones/condiciones exactas y verificá la solución en el enunciado original.`
+        : `Guide answer: define variables clearly, set up exact equations/conditions, and check the solution against the original prompt.`
+    },
+    {
+      tag:es?"Análisis crítico":"Critical analysis",
+      prompt:es
+        ? `Evaluá la afirmación: "Si un procedimiento funciona en un ejemplo particular de ${topicFocus}, siempre es válido en general." Justificá.`
+        : `Evaluate: "If a procedure works on one specific example in ${topicFocus}, it is always valid in general." Justify.`,
+      solution:es
+        ? `Respuesta: Falso en general. Un ejemplo particular no prueba universalidad ni cubre todos los casos posibles.`
+        : `Answer: False in general. One specific example does not prove universality or cover all possible cases.`
+    }
+  ];
+
+  const fullPool=[
+    easyPool[0],
+    theoryPool[0],
+    hardPool[1],
+    easyPool[2],
+    hardPool[2],
+    theoryPool[2]
+  ];
+
+  const domainExtra=domain==="algebra"
+    ? [
+        {
+          tag:es?"Álgebra / Espacios":"Algebra / Spaces",
+          prompt:es?`Analizá cuándo un conjunto de vectores en R³ genera todo el espacio o es linealmente independiente, y qué relación tiene con el rango.`:`Analyze when vectors in R³ span the whole space or are linearly independent, and how that relates to rank.`,
+          solution:es?`Respuesta orientativa: vinculá cantidad de vectores, dimensión del espacio, rango de la matriz asociada y soluciones del sistema.` : `Guide answer: connect number of vectors, space dimension, rank of the associated matrix, and system solutions.`
+        },
+        {
+          tag:es?"Sistemas y Planos":"Systems & Planes",
+          prompt:es?`Explicá cómo interpretar geométricamente un sistema lineal o la ecuación normal de un plano en R³.`:`Explain how to interpret a linear system or the normal equation of a plane in R³ geometrically.`,
+          solution:es?`Respuesta orientativa: relacioná intersección de planos/rectas, ortogonalidad del vector normal y existencia/unicidad de solución.`:`Guide answer: connect intersection of planes/lines, normal vector orthogonality, and existence/uniqueness of solutions.`
+        }
+      ]
+    : [];
+
+  if(mode==="easy")return pickVariant([...easyPool,...domainExtra],seed+1,4);
+  if(mode==="theory")return pickVariant([...theoryPool,...domainExtra],seed+5,4);
+  if(mode==="hard")return pickVariant([...hardPool,...domainExtra],seed+9,5);
+  return pickVariant([...fullPool,...domainExtra],seed+3,5);
 }
 
 function debateQuestionAttempt(qObj,userAttempt){
@@ -737,7 +829,6 @@ function debateQuestionAttempt(qObj,userAttempt){
   return lines.join("\n");
 }
 
-/* Administra exclusivamente lo clave en los Post-its (síntesis corta hasta 110 caracteres) */
 function addKeyPostitsFromSummary(doc,summaryText){
   const existingPostits=S.notes.filter(n=>n.doc===doc.id&&n.kind==="postit");
   const existingSet=new Set(existingPostits.map(n=>n.text));
@@ -1172,7 +1263,7 @@ function initWb(){
   };
 }
 
-/* Simulador de Exámenes Extenso + Recomendación por Cantidad de Temas */
+/* Simulador de Exámenes con Versiones Variadas por Modo */
 $("#ex-topics").onchange=()=>{
   $("#ex-rec").textContent=buildTopicExamRecommendation($("#ex-topics").value);
 };
@@ -1199,12 +1290,21 @@ $("#exg").onclick=async()=>{
   if(!extractedTexts.length&&subDocs.length){
     extractedTexts=subDocs.map(d=>d.content||"").filter(Boolean);
   }
-  const label=files.length?files.map(f=>f.name).join(", "):(sb?.name||(L==="es"?"Simulacro":"Mock Exam"));
-  const questions=buildExtensiveExamQuestions(extractedTexts.join("\n"),label,mode);
+  S.examSeed=(Number(S.examSeed)||0)+1;
+  const verNum=S.examSeed;
+  const modeNames={
+    full:L==="es"?"Examen completo":"Full exam",
+    easy:L==="es"?"Simulacro fácil":"Easy practice",
+    hard:L==="es"?"Simulacro difícil":"Hard challenge",
+    theory:L==="es"?"Enfoque teórico":"Theory focus"
+  };
+  const baseTitle=sb?.name||(L==="es"?"Simulacro":"Mock Exam");
+  const title=`${baseTitle} — ${modeNames[mode]||mode} (v${verNum})`;
+  const questions=buildExtensiveExamQuestions(extractedTexts.join("\n"),mode,verNum);
   S.exams.unshift({
     id:String(Date.now()),
     sub:S.sub,
-    title:label,
+    title,
     questions,
     answers:{},
     debates:{},
