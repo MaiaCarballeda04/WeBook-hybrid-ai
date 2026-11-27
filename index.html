@@ -47,9 +47,9 @@ main{padding:16px;max-width:1200px;margin:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .btn-label{cursor:pointer;padding:7px 12px;border-radius:6px;background:var(--ac);color:var(--acf);display:inline-flex;align-items:center;min-height:38px;font-weight:500}
 
-#rd{font:300 15px/1.75 'Plus Jakarta Sans',system-ui,sans-serif;min-height:160px;max-height:340px;overflow:auto;white-space:pre-wrap;background:var(--in);padding:12px;border:1px solid var(--ln);border-radius:6px}
-.mg{position:relative;border-left:3px solid var(--ac);padding:8px 26px 8px 10px;margin:8px 0;background:var(--mgb);border-radius:4px;white-space:pre-wrap}
-.pi{position:relative;background:var(--pi);color:#2f2e22;padding:10px 26px 10px 12px;border-radius:4px;box-shadow:0 2px 6px #0002;margin:8px 0;white-space:pre-wrap}
+#rd{font:300 15px/1.8 'Plus Jakarta Sans',system-ui,sans-serif;min-height:160px;max-height:340px;overflow:auto;white-space:pre-wrap;background:var(--in);padding:12px;border:1px solid var(--ln);border-radius:6px}
+.mg{position:relative;border-left:3px solid var(--ac);padding:10px 26px 10px 12px;margin:8px 0;background:var(--mgb);border-radius:4px;white-space:pre-wrap;line-height:1.65}
+.pi{position:relative;background:var(--pi);color:#2f2e22;padding:10px 26px 10px 12px;border-radius:4px;box-shadow:0 2px 6px #0002;margin:8px 0;white-space:pre-wrap;line-height:1.5}
 .voice-card{position:relative;border-left:3px solid #8a6d1d;padding:8px 26px 8px 10px;margin:8px 0;background:var(--mgb);border-radius:4px}
 .voice-title{font-weight:600;border:0;background:transparent;padding:2px 4px;border-bottom:1px dashed var(--ln);width:100%;max-width:220px;margin-bottom:4px}
 .x{position:absolute;right:6px;top:4px;border:0;background:none;padding:2px 6px;min-height:auto;color:inherit}
@@ -517,6 +517,29 @@ function save(){
 }
 loadSavedState();
 
+/* Limpieza de glifos/fuentes matemáticas de PDFs para evitar símbolos raros o versores ilegibles */
+function normalizeMathText(raw){
+  return (raw||"")
+    .replace(/\uFFFD/g," ")
+    .replace(/[\uE000-\uF8FF]/g," ")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g," ")
+    // Glifos habituales en fuentes matemáticas PDF que sustituyen versores i, j, k o símbolos
+    .replace(/[ıİîïĩīĭįı]/gi, m => m)
+    .replace(/[ȷ]/g,"j")
+    .replace(/[\u0302\u0306\u0304\u20D7\u20E1]/g,"")
+    .replace(/([ijk])\s*([ijk])\s*([ijk])/gi, "$1, $2, $3")
+    .replace(/([a-zA-Z])\s*=\s*([a-zA-Z])\s*\+\s*([a-zA-Z])\s*\+\s*([a-zA-Z])/g, "$1 = $2 + $3 + $4")
+    .replace(/[·•∙⋅]/g," · ")
+    .replace(/[×✕✖]/g," × ")
+    .replace(/[→➔➜➡]/g," -> ")
+    .replace(/[≠]/g," != ")
+    .replace(/[≤]/g," <= ")
+    .replace(/[≥]/g," >= ")
+    .replace(/[∈]/g," en ")
+    .replace(/\s{2,}/g," ")
+    .trim();
+}
+
 async function extractPdfText(file){
   if(!window.pdfjsLib)return "";
   const buf=await file.arrayBuffer();
@@ -525,21 +548,18 @@ async function extractPdfText(file){
   for(let p=1;p<=pdf.numPages;p++){
     const page=await pdf.getPage(p);
     const tc=await page.getTextContent();
-    const pageText=tc.items.map(item=>item.str).join(" ").replace(/\s+/g," ").trim();
+    const pageText=normalizeMathText(tc.items.map(item=>item.str).join(" "));
     if(pageText)pages.push(`--- Page ${p} ---\n${pageText}`);
   }
   return pages.join("\n\n").trim();
 }
 
 function cleanExtractedStudyText(rawText){
-  return (rawText||"")
-    .replace(/---\s*Page\s*\d+\s*---/gi," ")
-    .replace(/\s+/g," ")
-    .trim();
+  return normalizeMathText((rawText||"").replace(/---\s*Page\s*\d+\s*---/gi," "));
 }
 
 function fitCleanSnippet(str,maxLen=110){
-  const clean=(str||"").replace(/\s+/g," ").trim();
+  const clean=normalizeMathText(str);
   if(clean.length<=maxLen)return clean;
   const cut=clean.slice(0,maxLen-1);
   const lastSpace=cut.lastIndexOf(" ");
@@ -577,15 +597,15 @@ function buildDocSummaryLocal(doc){
       : `Uploaded file: ${doc?.name||"material"}. You can write notes or Post-its on the right to record what you observe in this file.`;
   }
   const keyPoints=extractKeyPhrases(body,5);
-  const topics=keyPoints.slice(0,3).map((pt,i)=>`${i+1}. ${fitCleanSnippet(pt,105)}`).join("\n");
-  const notes=keyPoints.map(pt=>"• "+fitCleanSnippet(pt,150)).join("\n");
+  const topics=keyPoints.slice(0,3).map((pt,i)=>`${i+1}. ${fitCleanSnippet(pt,105)}`).join("\n\n");
+  const notes=keyPoints.map(pt=>"• "+fitCleanSnippet(pt,150)).join("\n\n");
   return es
-    ? `Temas principales:\n${topics}\n\nResumen y notas clave:\n${notes}`
-    : `Main topics:\n${topics}\n\nSummary & key notes:\n${notes}`;
+    ? `Temas principales:\n\n${topics}\n\nResumen y notas clave:\n\n${notes}`
+    : `Main topics:\n\n${topics}\n\nSummary & key notes:\n\n${notes}`;
 }
 
 function answerFromTextLocal(query,doc,extraContext=""){
-  const combined=[doc?.content||"",extraContext||""].filter(Boolean).join("\n\n").trim();
+  const combined=normalizeMathText([doc?.content||"",extraContext||""].filter(Boolean).join("\n\n"));
   const es=L==="es";
   if(!combined){
     return es
@@ -601,9 +621,9 @@ function answerFromTextLocal(query,doc,extraContext=""){
   }).filter(x=>x.hits>0).sort((a,b)=>b.hits-a.hits);
 
   if(scored.length){
-    return (es?"Según tu material y notas:\n":"Based on your material and notes:\n")+scored.slice(0,5).map(x=>"• "+x.s).join("\n");
+    return (es?"Según tu material y notas:\n\n":"Based on your material and notes:\n\n")+scored.slice(0,5).map(x=>"• "+x.s).join("\n\n");
   }
-  return (es?"Puntos relacionados en tu material:\n":"Related points in your material:\n")+sentences.slice(0,4).map(s=>"• "+s).join("\n");
+  return (es?"Puntos relacionados en tu material:\n\n":"Related points in your material:\n\n")+sentences.slice(0,4).map(s=>"• "+s).join("\n\n");
 }
 
 function buildTopicExamRecommendation(topicsBucket){
@@ -629,10 +649,11 @@ function detectTpTopics(text,label){
   if(/recta|vectorial|param[eé]tric|sim[eé]tric/.test(blob))found.push("ecuaciones de rectas (vectorial, paramétrica y simétrica)");
   if(/plano|s\.?e\.?l\.?|compatibil|posici[oó]n relativa/.test(blob))found.push("planos, sistemas lineales y posición relativa");
   if(/paralel|perpendicular|alabeada|ortogonal|normal/.test(blob))found.push("paralelismo, perpendicularidad y rectas alabeadas");
-  if(/distancia|punto|proyecci[oó]n|vector/.test(blob))found.push("vectores, puntos y distancias en R² y R³");
+  if(/distancia|punto|proyecci[oó]n|vector|versor|can[oó]nic|producto/.test(blob))found.push("vectores, versores canónicos (i, j, k), productos y distancias");
   return found;
 }
 
+/* Banco amplio y rotativo para evitar repetición exacta en sucesivos simulacros */
 function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
   const es=L==="es";
   const seed=Math.max(1,Number(variantSeed)||1);
@@ -656,13 +677,23 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
       },
       {
         tag:"Opción guiada",
-        prompt:`Para armar la ecuación de una recta si conocés un punto P₀ y un vector director v, ¿qué necesitás combinar?\nA) Un punto de paso y un vector paralelo a la recta\nB) Solo dos escalares sin dirección\nC) Un plano perpendicular sin punto\nD) Únicamente la intersección con los ejes`,
-        solution:`Respuesta: A. Con un punto P₀ y un vector director v ya podés escribir las formas vectorial, paramétrica y simétrica.`
+        prompt:`Para armar la ecuación de una recta si conocés un punto P0 y un vector director v, ¿qué necesitás combinar?\nA) Un punto de paso y un vector paralelo a la recta\nB) Solo dos escalares sin dirección\nC) Un plano perpendicular sin punto\nD) Únicamente la intersección con los ejes`,
+        solution:`Respuesta: A. Con un punto P0 y un vector director v ya podés escribir las formas vectorial, paramétrica y simétrica.`
       },
       {
         tag:"Reconocimiento de conceptos",
         prompt:`Explicá con tus palabras qué diferencia hay entre que dos rectas sean paralelas y que sean alabeadas en el espacio.`,
         solution:`Guía: las rectas paralelas tienen vectores directores proporcionales; las alabeadas no se cortan ni son paralelas (no son coplanares).`
+      },
+      {
+        tag:"Versores canónicos i, j, k",
+        prompt:`¿Cómo se expresa un vector v = (a, b, c) en R3 usando los versores canónicos i, j y k, y qué módulo tiene cada versor?`,
+        solution:`Respuesta: v = a·i + b·j + c·k, donde i = (1,0,0), j = (0,1,0) y k = (0,0,1), todos de módulo 1 y perpendiculares entre sí.`
+      },
+      {
+        tag:"Signo del producto escalar",
+        prompt:`Si el producto escalar entre dos vectores no nulos u y v es negativo, ¿qué te indica sobre el ángulo entre ambos?`,
+        solution:`Respuesta: que el ángulo entre u y v es obtuso (mayor a 90° y menor o igual a 180°), ya que cos(theta) < 0.`
       }
     ] : [
       {
@@ -677,8 +708,13 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
       },
       {
         tag:"Guided Choice",
-        prompt:`To write a line given point P₀ and direction vector v, what do you use?\nA) A point on the line and a direction vector\nB) Two scalars with no direction\nC) A normal vector with no point\nD) Only axis intercepts`,
-        solution:`Answer: A. A point P₀ and direction vector v define the line.`
+        prompt:`To write a line given point P0 and direction vector v, what do you use?\nA) A point on the line and a direction vector\nB) Two scalars with no direction\nC) A normal vector with no point\nD) Only axis intercepts`,
+        solution:`Answer: A. A point P0 and direction vector v define the line.`
+      },
+      {
+        tag:"Basis vectors i, j, k",
+        prompt:`How is v = (a, b, c) in R3 written using unit basis vectors i, j, k, and what is the norm of each?`,
+        solution:`Answer: v = a*i + b*j + c*k, with i=(1,0,0), j=(0,1,0), k=(0,0,1), each of norm 1 and mutually orthogonal.`
       }
     ],
 
@@ -691,7 +727,7 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
       {
         tag:"Relación y equivalencia",
         prompt:`Explicá cómo se pasan las ecuaciones de una recta de forma vectorial a paramétrica y simétrica (y cuándo existe la forma simétrica).`,
-        solution:`Respuesta: de (x,y,z) = P₀ + t·v se igualan coordenadas para x = x₀ + t·v₁, etc., y al despejar t se obtiene la simétrica si v₁, v₂, v₃ ≠ 0.`
+        solution:`Respuesta: de (x,y,z) = P0 + t·v se igualan coordenadas para x = x0 + t·v1, etc., y al despejar t se obtiene la simétrica si v1, v2, v3 != 0.`
       },
       {
         tag:"Sistemas y posición relativa",
@@ -702,6 +738,16 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
         tag:"Condiciones de incidencia",
         prompt:`Enunciá las condiciones para determinar si un punto pertenece a una recta o a un plano, o si dos rectas se intersectan.`,
         solution:`Respuesta: un punto satisface la ecuación de la recta/plano; dos rectas se intersectan si existe un parámetro/solución común que verifique ambas.`
+      },
+      {
+        tag:"Interpretación geométrica del producto vectorial",
+        prompt:`¿Qué representa geométricamente el módulo de u × v y en qué caso u × v es el vector nulo?`,
+        solution:`Respuesta: |u × v| es el área del paralelogramo generado por u y v; u × v = 0 cuando u y v son paralelos (o alguno es nulo).`
+      },
+      {
+        tag:"Proyección vectorial y escalar",
+        prompt:`Definí la proyección escalar y la proyección vectorial de u sobre v y explicá cuándo coinciden o difieren en signo.`,
+        solution:`Respuesta: la proyección escalar es (u · v)/|v| (puede ser negativa si el ángulo es obtuso) y la proyección vectorial es ((u · v)/|v|^2)·v.`
       }
     ] : [
       {
@@ -712,12 +758,17 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
       {
         tag:"Equivalent forms",
         prompt:`Explain how to move between vector, parametric, and symmetric forms of a line and when symmetric form applies.`,
-        solution:`Answer: expand (x,y,z) = P₀ + t·v into coordinates and solve for t when direction components are nonzero.`
+        solution:`Answer: expand (x,y,z) = P0 + t*v into coordinates and solve for t when direction components are nonzero.`
       },
       {
         tag:"Systems & relative position",
         prompt:`How does linear system consistency relate to the relative position of planes or lines?`,
         solution:`Answer: unique solution (single intersection), infinitely many solutions (shared line/plane), or inconsistent (no intersection).`
+      },
+      {
+        tag:"Cross product & area",
+        prompt:`What does |u x v| represent geometrically and when is u x v the zero vector?`,
+        solution:`Answer: |u x v| equals the area of the parallelogram spanned by u and v; it is zero when u and v are parallel.`
       }
     ],
 
@@ -725,11 +776,11 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
       {
         tag:"Caso límite / Denominadores nulos",
         prompt:`¿Qué ocurre si al escribir la ecuación simétrica de una recta en el espacio una o dos componentes del vector director son cero? ¿Cómo debe expresarse correctamente?`,
-        solution:`Respuesta: no se puede dividir por cero; la coordenada correspondiente permanece constante (por ejemplo z = z₀) junto con las razones de las componentes no nulas.`
+        solution:`Respuesta: no se puede dividir por cero; la coordenada correspondiente permanece constante (por ejemplo z = z0) junto con las razones de las componentes no nulas.`
       },
       {
-        tag:"Distinción crítica en R³",
-        prompt:`Dado un par de rectas en R³ que no se cortan, explicá el procedimiento para decidir si son paralelas o alabeadas y qué error es habitual cometer.`,
+        tag:"Distinción crítica en R3",
+        prompt:`Dado un par de rectas en R3 que no se cortan, explicá el procedimiento para decidir si son paralelas o alabeadas y qué error es habitual cometer.`,
         solution:`Respuesta: primero se verifica si los vectores directores son múltiplos escalares; si no lo son y no tienen punto de intersección, son alabeadas (no basta con decir que no se cortan).`
       },
       {
@@ -741,73 +792,109 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
         tag:"Resolución integral de parcial",
         prompt:`Planteá paso a paso cómo hallar la recta que pasa por un punto dado, es perpendicular a una recta dada y se apoya o corta en otra condición geométrica.`,
         solution:`Respuesta: parametrizar la recta dada, plantear ortogonalidad mediante producto escalar nulo y resolver el parámetro para obtener el punto y vector director.`
+      },
+      {
+        tag:"Ortogonalidad y producto mixto",
+        prompt:`¿Cómo verificás si tres vectores en R3 son coplanares o si un vector es ortogonal a otros dos simultáneamente?`,
+        solution:`Respuesta: un vector ortogonal a u y v se obtiene con u × v; tres vectores son coplanares si su producto mixto (u · (v × w)) es cero.`
+      },
+      {
+        tag:"Discusión de parámetros en sistemas",
+        prompt:`Si un sistema de ecuaciones que modela planos o rectas depende de un parámetro k, ¿qué pasos seguís para hallar valores de k con solución única, infinitas o ninguna?`,
+        solution:`Respuesta: escalonar o analizar determinantes/rangos según k y evaluar los valores críticos que anulan pivotes o determinantes.`
       }
     ] : [
       {
         tag:"Zero-component edge case",
         prompt:`What happens in symmetric line equations when a direction vector component is zero, and how should it be written?`,
-        solution:`Answer: avoid division by zero; keep that coordinate fixed (e.g., z = z₀) alongside the ratios for nonzero components.`
+        solution:`Answer: avoid division by zero; keep that coordinate fixed (e.g., z = z0) alongside the ratios for nonzero components.`
       },
       {
-        tag:"Parallel vs. skew in R³",
-        prompt:`For two non-intersecting lines in R³, how do you distinguish parallel from skew lines without a common mistake?`,
+        tag:"Parallel vs. skew in R3",
+        prompt:`For two non-intersecting lines in R3, how do you distinguish parallel from skew lines without a common mistake?`,
         solution:`Answer: check if direction vectors are scalar multiples first; if not and they don't intersect, they are skew.`
       },
       {
         tag:"Perpendicular distance",
         prompt:`How do you set up the distance from a point to a line without confusing raw point-to-point distance with perpendicular distance?`,
         solution:`Answer: extract the component orthogonal to the direction vector (e.g., via cross product or orthogonal projection).`
+      },
+      {
+        tag:"Coplanarity & orthogonality",
+        prompt:`How do you find a vector orthogonal to two given vectors and test if three vectors in R3 are coplanar?`,
+        solution:`Answer: use u x v for orthogonality and test u . (v x w) = 0 for coplanarity.`
       }
     ],
 
     full: es ? [
       {
-        tag:"Planteo de recta en R² / R³",
+        tag:"Planteo de recta en R2 / R3",
         prompt:`Explicá cómo obtener las ecuaciones vectorial, paramétrica y simétrica de una recta a partir de un punto y un vector director (o dos puntos).`,
-        solution:`Respuesta: si hay dos puntos P y Q, v = Q − P; luego r: X = P + t·v, paramétricas x = x₀ + t·v₁, etc., y simétricas despejando t.`
+        solution:`Respuesta: si hay dos puntos P y Q, v = Q - P; luego r: X = P + t·v, paramétricas x = x0 + t·v1, etc., y simétricas despejando t.`
       },
       {
         tag:"Verdadero o Falso justificado",
-        prompt:`Indicá si es Verdadero o Falso y justificá: "Dos planos en R³ que no tienen puntos en común son paralelos."`,
+        prompt:`Indicá si es Verdadero o Falso y justificá: "Dos planos en R3 que no tienen puntos en común son paralelos."`,
         solution:`Respuesta: Verdadero. Si su intersección es vacía, los planos no se cortan y son paralelos (sus vectores normales son paralelos).`
       },
       {
         tag:"Multiple Choice",
-        prompt:`Si dos rectas tienen vectores directores v₁ y v₂ no paralelos, ¿qué posiciones relativas pueden tener en R³?\nA) Secantes (se cortan en un punto) o alabeadas\nB) Únicamente paralelas coincidentes\nC) Siempre perpendiculares entre sí\nD) No pueden existir en R³`,
-        solution:`Respuesta: A. Si v₁ y v₂ no son paralelos, las rectas tampoco son paralelas: o se intersectan en un punto o son alabeadas.`
+        prompt:`Si dos rectas tienen vectores directores v1 y v2 no paralelos, ¿qué posiciones relativas pueden tener en R3?\nA) Secantes (se cortan en un punto) o alabeadas\nB) Únicamente paralelas coincidentes\nC) Siempre perpendiculares entre sí\nD) No pueden existir en R3`,
+        solution:`Respuesta: A. Si v1 y v2 no son paralelos, las rectas tampoco son paralelas: o se intersectan en un punto o son alabeadas.`
       },
       {
         tag:"Ejercicio práctico planteado",
         prompt:`Redactá el planteo completo (datos, incógnitas, ecuaciones/condiciones y verificación) para analizar la intersección o posición relativa entre una recta y un plano o entre planos.`,
         solution:`Respuesta: expresar la recta en forma paramétrica o el sistema de planos, sustituir/resolver el sistema y clasificar según exista solución única, infinitas o ninguna.`
+      },
+      {
+        tag:"Ángulo y producto escalar",
+        prompt:`Planteá cómo hallar el ángulo entre dos vectores u y v en R2 o R3 y qué condición indica que son perpendiculares.`,
+        solution:`Respuesta: cos(theta) = (u · v) / (|u|·|v|); son perpendiculares si y solo si u · v = 0.`
+      },
+      {
+        tag:"Ecuación del plano y vector normal",
+        prompt:`¿Cómo se construye la ecuación de un plano a partir de un punto P0 y un vector normal n = (a, b, c)?`,
+        solution:`Respuesta: n · (X - P0) = 0, que desarrollada da a(x - x0) + b(y - y0) + c(z - z0) = 0.`
       }
     ] : [
       {
         tag:"Line equations setup",
         prompt:`Explain how to write vector, parametric, and symmetric equations of a line from a point and direction vector (or two points).`,
-        solution:`Answer: from two points P and Q, set v = Q − P; write X = P + t·v, parametric equations, and symmetric form.`
+        solution:`Answer: from two points P and Q, set v = Q - P; write X = P + t*v, parametric equations, and symmetric form.`
       },
       {
         tag:"Justified True / False",
-        prompt:`True or False and justify: "Two planes in R³ with no points in common are parallel."`,
+        prompt:`True or False and justify: "Two planes in R3 with no points in common are parallel."`,
         solution:`Answer: True. Empty intersection means the planes do not meet and are parallel.`
       },
       {
         tag:"Multiple Choice",
-        prompt:`If two lines have non-parallel direction vectors v₁ and v₂ in R³, what relative positions are possible?\nA) Intersecting at a point or skew\nB) Only coincident parallel\nC) Always perpendicular\nD) Impossible in R³`,
+        prompt:`If two lines have non-parallel direction vectors v1 and v2 in R3, what relative positions are possible?\nA) Intersecting at a point or skew\nB) Only coincident parallel\nC) Always perpendicular\nD) Impossible in R3`,
         solution:`Answer: A. Non-parallel direction vectors rule out parallelism, leaving intersecting or skew lines.`
       },
       {
         tag:"Practical problem setup",
         prompt:`Write out a full setup (given data, unknowns, equations/conditions, and check) for testing intersection or relative position of lines/planes.`,
         solution:`Answer: substitute parametric line equations or solve the linear system and classify solution existence/uniqueness.`
+      },
+      {
+        tag:"Angle via dot product",
+        prompt:`How do you find the angle between two vectors u and v, and when are they perpendicular?`,
+        solution:`Answer: cos(theta) = (u . v) / (|u|*|v|), and they are perpendicular iff u . v = 0.`
       }
     ]
   };
 
   const baseList=banks[mode]||banks.full;
-  const rotated=baseList.map((_,idx)=>baseList[(idx+(seed-1))%baseList.length]);
-  const questions=rotated.map((item,idx)=>({
+  const count=Math.min(5,baseList.length);
+  const startIdx=((seed-1)*2)%baseList.length;
+  const picked=[];
+  for(let k=0;k<count;k++){
+    picked.push(baseList[(startIdx+k)%baseList.length]);
+  }
+
+  const questions=picked.map((item,idx)=>({
     id:`q${idx+1}_v${seed}`,
     label: es
       ? `Consigna ${idx+1} — ${item.tag}`
@@ -816,7 +903,7 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
     solution:item.solution
   }));
 
-  const snippets=extractKeyPhrases(cleanText,4);
+  const snippets=extractKeyPhrases(cleanText,6);
   if(snippets.length){
     const chosen=snippets[(seed-1)%snippets.length];
     const cleanQuote=fitCleanSnippet(chosen,145);
@@ -970,7 +1057,7 @@ $("#uf").onchange=async e=>{
   const isText=f.type.startsWith("text/")||/\.(txt|md)$/i.test(f.name);
   try{
     if(isText){
-      content=await f.text();
+      content=normalizeMathText(await f.text());
     }else if(isPdf){
       content=await extractPdfText(f);
     }
@@ -995,7 +1082,8 @@ function drawNb(){
     renderNotesPanel(null);
     return;
   }
-  $("#rd").textContent=d.content||`[${d.name}]`;
+  const cleanContent=normalizeMathText(d.content||"");
+  $("#rd").textContent=cleanContent||`[${d.name}]`;
   renderNotesPanel(d.id);
 }
 
@@ -1025,7 +1113,7 @@ $("#qa").onclick=()=>{
 $("#q").onkeydown=e=>e.key=="Enter"&&$("#qa").click();
 
 function saveTextNote(kind){
-  let val=$("#nt").value.trim();if(!val)return;
+  let val=normalizeMathText($("#nt").value.trim());if(!val)return;
   if(kind==="postit"&&val.length>110){
     val=fitCleanSnippet(val,110);
   }
@@ -1053,7 +1141,7 @@ function renderNotesPanel(docId){
   html+=listNotes.map(n=>`
     <div class="${n.kind=="postit"?"pi":"mg"}">
       <button type="button" class="x" onclick="delNote('${n.id}')">×</button>
-      ${esc(n.text)}
+      ${esc(normalizeMathText(n.text))}
     </div>`).join("");
 
   html+=listVoices.map(v=>`
@@ -1315,14 +1403,14 @@ $("#exg").onclick=async()=>{
     const isPdf=f.type==="application/pdf"||/\.pdf$/i.test(f.name);
     const isText=f.type.startsWith("text/")||/\.(txt|md)$/i.test(f.name);
     if(isText){
-      extractedTexts.push(await f.text());
+      extractedTexts.push(normalizeMathText(await f.text()));
     }else if(isPdf){
       const txt=await extractPdfText(f);
       if(txt)extractedTexts.push(txt);
     }
   }
   if(!extractedTexts.length&&subDocs.length){
-    extractedTexts=subDocs.map(d=>d.content||"").filter(Boolean);
+    extractedTexts=subDocs.map(d=>normalizeMathText(d.content||"")).filter(Boolean);
   }
   const variantSeed=S.exams.filter(e=>String(e.sub)===String(S.sub)&&e.mode===mode).length+1;
   const modeNames={
@@ -1371,7 +1459,7 @@ function renderExams(){
           return `
             <div class="q-block">
               <b style="display:block;margin-bottom:4px">${esc(q.label)}</b>
-              <div style="white-space:pre-wrap;margin-bottom:8px">${esc(q.prompt)}</div>
+              <div style="white-space:pre-wrap;margin-bottom:8px">${esc(normalizeMathText(q.prompt))}</div>
               <label class="fd">
                 <small>${esc(es?"Tu planteo / respuesta para esta consigna":"Your attempt / answer for this item")}</small>
                 <textarea rows="2" style="width:100%" oninput="onQuestionAnswer('${ex.id}','${q.id}',this.value)">${esc(ansVal)}</textarea>
@@ -1381,7 +1469,7 @@ function renderExams(){
                 <button type="button" onclick="toggleQuestionAnswer('${ex.id}','${q.id}')">${esc(isRev?(es?"Ocultar respuesta":"Hide answer"):(es?"Ver respuesta":"Show answer"))}</button>
               </div>
               ${debVal?`<div class="mg">${esc(debVal)}</div>`:""}
-              ${isRev?`<div class="mg">${esc(q.solution)}</div>`:""}
+              ${isRev?`<div class="mg">${esc(normalizeMathText(q.solution))}</div>`:""}
             </div>`;
         }).join("")}
       </div>`;
@@ -1497,8 +1585,8 @@ function renderStudyGuide(){
     const sb=S.subs.find(s=>String(s.id)===String(x.sub));
     const subjName=sb?sb.name:(L==="es"?"Materia general":"General");
     return L==="es"
-      ? `${idx+1}. [${taskTypeLabel(x.kind)}] ${x.title} (${subjName} — fecha: ${x.due||"—"}) → Repasar conceptos clave y resolver 2 ejercicios hoy.`
-      : `${idx+1}. [${taskTypeLabel(x.kind)}] ${x.title} (${subjName} — due: ${x.due||"—"}) → Review core topics and solve 2 practice items today.`;
+      ? `${idx+1}. [${taskTypeLabel(x.kind)}] ${x.title} (${subjName} — fecha: ${x.due||"—"}) -> Repasar conceptos clave y resolver 2 ejercicios hoy.`
+      : `${idx+1}. [${taskTypeLabel(x.kind)}] ${x.title} (${subjName} — due: ${x.due||"—"}) -> Review core topics and solve 2 practice items today.`;
   });
   $("#study-guide").textContent=rec+"\n\n"+lines.join("\n");
 }
@@ -1596,9 +1684,9 @@ function buildExportData(subId){
     }else{
       docs.forEach((d,idx)=>{
         arr.push(`\n[Hoja ${idx+1}: ${d.name}]`);
-        const body=(d.content||"").trim();
+        const body=normalizeMathText(d.content||"");
         if(body)arr.push(body);
-        if(d.lastAiOutput)arr.push("\nResumen / Notas:\n"+d.lastAiOutput);
+        if(d.lastAiOutput)arr.push("\nResumen / Notas:\n"+normalizeMathText(d.lastAiOutput));
       });
     }
     sections.topics=arr.join("\n");
@@ -1615,7 +1703,7 @@ function buildExportData(subId){
     }else{
       notes.forEach(n=>{
         const tag=n.kind==="postit"?"POST-IT":"NOTA";
-        arr.push(`• [${tag}] ${n.text}`);
+        arr.push(`• [${tag}] ${normalizeMathText(n.text)}`);
       });
     }
     sections.notes=arr.join("\n");
