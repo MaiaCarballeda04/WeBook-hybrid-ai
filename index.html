@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -347,35 +347,8 @@ try{
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-const LG=["en","es","pt","fr"], LN={en:"English",es:"Español",pt:"Português",fr:"Français"};
+const LG=["es","en"], LN={es:"Español",en:"English"};
 const DICT={
-  en:{
-    auth_hint:"Instant demo ready — click Continue to start.",
-    email:"Email",email_p:"you@example.com",pass:"Password",pass_p:"********",in:"Continue",out:"Sign out",
-    app_title:"WeBook",home:"Dashboard",nb:"Notebook",plans2d:"2D/3D Schemes & Media",
-    wb:"Whiteboard",ex:"Exam Simulator",plan:"Calendar & Pomodoro",dl:"Downloads",subj:"Subject:",
-    newsub:"Create subject",newsub_p:"New subject name...",hint:"Create or select a subject above to start.",
-    quick:"Class & Notes Study Assistant",q_p:"Ask a topic or question based on your notes...",ask:"Ask",subs:"Subjects",next:"Prioritized deadlines",
-    file:"Upload PDF/file/photo",sum:"Summary & Key Notes",rec:"Record audio",qdoc_p:"Ask strictly based on the uploaded material...",
-    ask_doc:"Ask material",note_p:"Write a note or Post-it...",add_note:"Add note",add_postit:"Post-it",notes_feed:"Notes, Post-its & Audios",
-    postit_rule:"Post-its keep only concise key points (up to 110 chars) for quick review.",
-    plans2d_desc:"Upload 2D schemes, 3D/SketchUp captures, or videos and add test measurements & annotations.",
-    upload_plan:"Upload 2D/3D/video",no_plan:"No 2D/3D schemes or videos loaded yet.",
-    measure_p:"Measurement (e.g. 120 mm, 45°)",anno_p:"Annotation or test check...",add_anno:"Add annotation",
-    pen:"Pen",era:"Eraser",board_postit:"+ Post-it",board_txt_p:"Text for board...",board_txt_btn:"Add text",
-    up_img:"Add image",clr:"Clear",
-    ex_desc:"Varied mock exam versions per mode: debate each item, reveal answers one by one or all together.",
-    mode_full:"Full exam (Theory + MC + Practice)",mode_easy:"Easy guided practice",mode_hard:"Hard challenge",mode_theory:"Theory focus",
-    topics_few:"1–2 topics to test",topics_mid:"3–5 topics to test",topics_many:"6+ topics to test",
-    gen:"Generate mock exam",pom:"Flexible Pomodoro",unit_min:"Minutes",unit_hr:"Hours",foc:"Focus:",brk:"Break:",
-    start:"Start / Pause",reset:"Reset",
-    task_p:"Midterm, delivery, exam, or practical work...",add:"Add",
-    t_exam:"Midterm / Exam",t_delivery:"Delivery",t_tp:"Practical work",t_study:"Study block",
-    deadlines_title:"Weekly Study Calendar",dlc:"Export Study Notebook (Sheet by Sheet)",txt:"Download TXT",doc:"Download Notebook (.doc)",
-    ord_1:"Sheet order: Topics → Notes → Audios → Schemes/Videos",ord_2:"Sheet order: Audios → Notes → Topics → Schemes/Videos",
-    inc_docs:"Topics & notes",inc_notes:"Notes & Post-its",inc_voices:"Voice recordings",inc_media:"2D/3D & Videos",
-    no_sub:"No subject selected",no_subs_empty:"No subjects yet. Create one above.",no_tasks:"No items"
-  },
   es:{
     auth_hint:"Listo para usar al instante — tocá Continuar para empezar.",
     email:"Correo",email_p:"tu@correo.com",pass:"Contraseña",pass_p:"********",in:"Continuar",out:"Salir",
@@ -403,64 +376,37 @@ const DICT={
     inc_docs:"Apuntes y temas",inc_notes:"Notas y Post-its",inc_voices:"Grabaciones de voz",inc_media:"Esquemas 2D/3D y Videos",
     no_sub:"Sin materia seleccionada",no_subs_empty:"Aún no hay materias. Crea una arriba.",no_tasks:"Sin entregas"
   },
-  pt:{
-    auth_hint:"Pronto para usar — clique em Continuar.",
-    email:"E-mail",email_p:"voce@exemplo.com",pass:"Senha",pass_p:"********",in:"Continuar",out:"Sair",
-    app_title:"WeBook",home:"Início",nb:"Caderno",plans2d:"Esquemas 2D/3D e Vídeos",
-    wb:"Quadro",ex:"Simulador de Provas",plan:"Calendário e Pomodoro",dl:"Downloads",subj:"Matéria:",
-    newsub:"Criar matéria",newsub_p:"Nome da matéria...",hint:"Crie ou selecione uma matéria acima.",
-    quick:"Assistente de Aula e Notas",q_p:"Pergunte sobre um tema ou suas anotações...",ask:"Perguntar",subs:"Matérias",next:"Prazos priorizados",
-    file:"Enviar PDF/arquivo/foto",sum:"Resumo e Notas-Chave",rec:"Gravar áudio",qdoc_p:"Pergunte estritamente sobre o material enviado...",
-    ask_doc:"Consultar material",note_p:"Escreva uma nota ou Post-it...",add_note:"Adicionar nota",add_postit:"Post-it",notes_feed:"Notas, Post-its e Áudios",
-    postit_rule:"Os Post-its guardam apenas o essencial (até 110 caracteres) para revisão rápida.",
-    plans2d_desc:"Envie esquemas 2D, capturas 3D/SketchUp ou vídeos e adicione medidas de teste e anotações.",
-    upload_plan:"Enviar 2D/3D/vídeo",no_plan:"Nenhum esquema 2D/3D ou vídeo carregado.",
-    measure_p:"Medida (ex. 120 mm, 45°)",anno_p:"Anotação ou teste...",add_anno:"Adicionar anotação",
-    pen:"Caneta",era:"Borracha",board_postit:"+ Post-it",board_txt_p:"Texto no quadro...",board_txt_btn:"Adicionar texto",
-    up_img:"Enviar imagem",clr:"Limpar",
-    ex_desc:"Várias versões de simulado por modo: debata cada item e revele respostas uma a uma ou todas juntas.",
-    mode_full:"Prova completa (Teoria + MC + Prática)",mode_easy:"Simulado fácil",mode_hard:"Simulado difícil",mode_theory:"Foco teórico",
-    topics_few:"1 a 2 tópicos na prova",topics_mid:"3 a 5 tópicos na prova",topics_many:"6+ tópicos na prova",
-    gen:"Gerar simulado",pom:"Pomodoro Flexível",unit_min:"Minutos",unit_hr:"Horas",foc:"Foco:",brk:"Pausa:",
-    start:"Iniciar / Pausar",reset:"Reiniciar",
-    task_p:"Prova, entrega ou trabalho prático...",add:"Adicionar",
-    t_exam:"Prova / Exame",t_delivery:"Entrega",t_tp:"Trabalho prático",t_study:"Bloco de estudo",
-    deadlines_title:"Calendário Semanal de Estudos",dlc:"Baixar Caderno por Folhas",txt:"Baixar TXT",doc:"Baixar Caderno (.doc)",
-    ord_1:"Folhas: Temas → Notas → Áudios → Esquemas/Vídeos",ord_2:"Folhas: Áudios → Notas → Temas → Esquemas/Vídeos",
-    inc_docs:"Resumos e temas",inc_notes:"Notas e Post-its",inc_voices:"Gravações de voz",inc_media:"Esquemas 2D/3D e Vídeos",
-    no_sub:"Nenhuma matéria selecionada",no_subs_empty:"Nenhuma matéria ainda.",no_tasks:"Sem prazos"
-  },
-  fr:{
-    auth_hint:"Prêt immédiatement — cliquez sur Continuer.",
-    email:"E-mail",email_p:"vous@exemple.com",pass:"Mot de passe",pass_p:"********",in:"Continuer",out:"Quitter",
-    app_title:"WeBook",home:"Accueil",nb:"Cahier",plans2d:"Schémas 2D/3D et Vidéos",
-    wb:"Tableau",ex:"Simulateur d'Examens",plan:"Calendrier et Pomodoro",dl:"Téléchargements",subj:"Matière :",
-    newsub:"Créer matière",newsub_p:"Nom de la matière...",hint:"Créez ou sélectionnez une matière ci-dessus.",
-    quick:"Assistant Cours & Notes",q_p:"Posez une question sur un thème ou vos notes...",ask:"Demander",subs:"Matières",next:"Échéances priorisées",
-    file:"Importer PDF/fichier/photo",sum:"Résumé & Notes Clés",rec:"Enregistrer audio",qdoc_p:"Question strictement sur le document importé...",
-    ask_doc:"Interroger matériel",note_p:"Écrire une note ou un Post-it...",add_note:"Ajouter note",add_postit:"Post-it",notes_feed:"Notes, Post-its et Audios",
-    postit_rule:"Les Post-its gardent uniquement l'essentiel (max 110 caractères) pour réviser vite.",
-    plans2d_desc:"Importez des schémas 2D, captures 3D/SketchUp ou vidéos et ajoutez mesures de test et annotations.",
-    upload_plan:"Importer 2D/3D/vidéo",no_plan:"Aucun schéma 2D/3D ni vidéo chargé.",
-    measure_p:"Mesure (ex. 120 mm, 45°)",anno_p:"Annotation ou test...",add_anno:"Ajouter annotation",
-    pen:"Stylo",era:"Gomme",board_postit:"+ Post-it",board_txt_p:"Texte sur le tableau...",board_txt_btn:"Ajouter texte",
-    up_img:"Ajouter image",clr:"Effacer",
-    ex_desc:"Plusieurs versions d'examen blanc par mode : débattez chaque point et révélez les réponses une à une ou toutes ensemble.",
-    mode_full:"Examen complet (Théorie + QCM + Pratique)",mode_easy:"Sujet facile",mode_hard:"Sujet difficile",mode_theory:"Focus théorie",
-    topics_few:"1–2 thèmes à réviser",topics_mid:"3–5 thèmes à réviser",topics_many:"6+ thèmes à réviser",
-    gen:"Générer un examen blanc",pom:"Pomodoro Flexible",unit_min:"Minutes",unit_hr:"Heures",foc:"Focus :",brk:"Pause :",
-    start:"Démarrer / Pause",reset:"Réinitialiser",
-    task_p:"Partiel, rendu, examen ou TP...",add:"Ajouter",
-    t_exam:"Partiel / Examen",t_delivery:"Rendu",t_tp:"Travaux pratiques",t_study:"Bloc d'étude",
-    deadlines_title:"Calendrier Hebdomadaire d'Étude",dlc:"Exporter le Cahier par Feuilles",txt:"Télécharger TXT",doc:"Télécharger Cahier (.doc)",
-    ord_1:"Feuilles : Thèmes → Notes → Audios → Schémas/Vidéos",ord_2:"Feuilles : Audios → Notes → Thèmes → Schémas/Vidéos",
-    inc_docs:"Notes et thèmes",inc_notes:"Notes et Post-its",inc_voices:"Enregistrements vocaux",inc_media:"Schémas 2D/3D et Vidéos",
-    no_sub:"Aucune matière sélectionnée",no_subs_empty:"Aucune matière pour l'instant.",no_tasks:"Aucune échéance"
+  en:{
+    auth_hint:"Instant demo ready — click Continue to start.",
+    email:"Email",email_p:"you@example.com",pass:"Password",pass_p:"********",in:"Continue",out:"Sign out",
+    app_title:"WeBook",home:"Dashboard",nb:"Notebook",plans2d:"2D/3D Schemes & Media",
+    wb:"Whiteboard",ex:"Exam Simulator",plan:"Calendar & Pomodoro",dl:"Downloads",subj:"Subject:",
+    newsub:"Create subject",newsub_p:"New subject name...",hint:"Create or select a subject above to start.",
+    quick:"Class & Notes Study Assistant",q_p:"Ask a topic or question based on your notes...",ask:"Ask",subs:"Subjects",next:"Prioritized deadlines",
+    file:"Upload PDF/file/photo",sum:"Summary & Key Notes",rec:"Record audio",qdoc_p:"Ask strictly based on the uploaded material...",
+    ask_doc:"Ask material",note_p:"Write a note or Post-it...",add_note:"Add note",add_postit:"Post-it",notes_feed:"Notes, Post-its & Audios",
+    postit_rule:"Post-its keep only concise key points (up to 110 chars) for quick review.",
+    plans2d_desc:"Upload 2D schemes, 3D/SketchUp captures, or videos and add test measurements & annotations.",
+    upload_plan:"Upload 2D/3D/video",no_plan:"No 2D/3D schemes or videos loaded yet.",
+    measure_p:"Measurement (e.g. 120 mm, 45°)",anno_p:"Annotation or test check...",add_anno:"Add annotation",
+    pen:"Pen",era:"Eraser",board_postit:"+ Post-it",board_txt_p:"Text for board...",board_txt_btn:"Add text",
+    up_img:"Add image",clr:"Clear",
+    ex_desc:"Varied mock exam versions per mode: debate each item, reveal answers one by one or all together.",
+    mode_full:"Full exam (Theory + MC + Practice)",mode_easy:"Easy guided practice",mode_hard:"Hard challenge",mode_theory:"Theory focus",
+    topics_few:"1–2 topics to test",topics_mid:"3–5 topics to test",topics_many:"6+ topics to test",
+    gen:"Generate mock exam",pom:"Flexible Pomodoro",unit_min:"Minutes",unit_hr:"Hours",foc:"Focus:",brk:"Break:",
+    start:"Start / Pause",reset:"Reset",
+    task_p:"Midterm, delivery, exam, or practical work...",add:"Add",
+    t_exam:"Midterm / Exam",t_delivery:"Delivery",t_tp:"Practical work",t_study:"Study block",
+    deadlines_title:"Weekly Study Calendar",dlc:"Export Study Notebook (Sheet by Sheet)",txt:"Download TXT",doc:"Download Notebook (.doc)",
+    ord_1:"Sheet order: Topics → Notes → Audios → Schemes/Videos",ord_2:"Sheet order: Audios → Notes → Topics → Schemes/Videos",
+    inc_docs:"Topics & notes",inc_notes:"Notes & Post-its",inc_voices:"Voice recordings",inc_media:"2D/3D & Videos",
+    no_sub:"No subject selected",no_subs_empty:"No subjects yet. Create one above.",no_tasks:"No items"
   }
 };
 
-let L=localStorage.wbl||"es";
-const t=k=>(DICT[L]&&DICT[L][k])||DICT.es[k]||DICT.en[k]||k;
+let L=(localStorage.wbl==="en"||localStorage.wbl==="es")?localStorage.wbl:"es";
+const t=k=>(DICT[L]&&DICT[L][k])||DICT.es[k]||k;
 
 function applyStaticLabels(){
   try{
@@ -475,7 +421,7 @@ $$(".lg").forEach(s=>{
   s.innerHTML=LG.map(code=>`<option value="${code}">${LN[code]}</option>`).join("");
   s.value=L;
   s.onchange=()=>{
-    L=s.value;
+    L=s.value==="en"?"en":"es";
     try{localStorage.wbl=L}catch{}
     applyStaticLabels();
     if(!$("#app").hidden){subsUI();home();renderCalendar();renderExams();drawPlans2D();previewExport()}
@@ -495,7 +441,7 @@ $$(".th").forEach(b=>{
 let S={docs:[],notes:[],voices:[],tasks:[],exams:[],subs:[],sub:null,plans:[],examSeed:0};
 function loadSavedState(){
   try{
-    const raw=localStorage.webook_full_state_v10;
+    const raw=localStorage.webook_full_state_v11;
     if(raw){
       const parsed=JSON.parse(raw);
       S={...S,...parsed,
@@ -518,7 +464,7 @@ function loadSavedState(){
   }catch{}
 }
 function save(){
-  try{localStorage.webook_full_state_v10=JSON.stringify(S)}catch{}
+  try{localStorage.webook_full_state_v11=JSON.stringify(S)}catch{}
 }
 loadSavedState();
 
@@ -1225,7 +1171,7 @@ function initWb(){
     const topPos=48+((textOffsetStep*38)%300);
     const leftPos=48+((textOffsetStep*42)%280);
     textOffsetStep++;
-    box.style.cssText=`position:absolute;left:${leftPos}px;top:${topPos}px;padding:6px 24px 6px 10px;background:color-mix(in srgb, var(--s) 88%, transparent);border:1px dashed var(--ln);border-radius:6px;color:${$("#pc").value};font:600 18px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:grab;z-index:3;user-select:none`;
+    box.style.cssText=`position:absolute;left:${leftPos}px;top:${topPos}px;padding:6px 24px 6px 10px;background:var(--s);border:1px dashed var(--ln);border-radius:6px;color:${$("#pc").value};font:600 18px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:grab;z-index:3;user-select:none`;
     box.innerHTML=`<button type="button" class="x">×</button><span>${esc(txt)}</span>`;
     makeDraggable(box,bd);
     box.querySelector(".x").onclick=()=>box.remove();
