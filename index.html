@@ -27,9 +27,6 @@ select.lg{min-width:118px}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 small,.mut{color:var(--mut)}
 
-#auth{max-width:410px;margin:10vh auto;display:grid;gap:10px}
-.fd{display:grid;gap:4px}
-
 #app{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:100vh}
 #wrap{min-width:0}
 #side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;padding:14px 10px;background:var(--s);border-right:1px solid var(--ln)}
@@ -81,25 +78,7 @@ main{padding:16px;max-width:1200px;margin:auto}
 </head>
 <body>
 
-<form id="auth" class="card" novalidate>
- <div class="brand" style="display:flex;align-items:center;gap:8px;">
-   <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%234F7260'/><text x='50' y='62' font-size='45' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>W</text></svg>" alt="WeBook">
-   WeBook
- </div>
- <small class="mut" data-l="auth_hint">Listo para usar al instante — tocá Continuar para empezar.</small>
- <label class="fd"><small data-l="email">Correo</small><input id="em" type="email" data-p="email_p" placeholder="tu@correo.com" autocomplete="email"></label>
- <label class="fd"><small data-l="pass">Contraseña</small><input id="pw" type="password" data-p="pass_p" placeholder="********" autocomplete="current-password"></label>
- <div class="row" style="margin-top:8px">
-   <button id="auth-submit" type="submit" class="p" data-l="in">Continuar</button>
-   <select class="lg" aria-label="Language">
-     <option value="es">Español</option>
-     <option value="en">English</option>
-   </select>
-   <button type="button" class="th" aria-label="Theme">☾</button>
- </div>
-</form>
-
-<div id="app" hidden>
+<div id="app">
 <aside id="side" aria-label="Menu">
  <div class="brand">
    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%234F7260'/><text x='50' y='62' font-size='45' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>W</text></svg>" alt="WeBook">
@@ -124,7 +103,6 @@ main{padding:16px;max-width:1200px;margin:auto}
    <option value="en">English</option>
  </select>
  <button type="button" class="th" aria-label="Theme">☾</button>
- <button id="out" type="button" data-l="out">Salir</button>
 </header>
 
 <main>
@@ -351,8 +329,6 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const LG=["es","en"], LN={es:"Español",en:"English"};
 const DICT={
   es:{
-    auth_hint:"Listo para usar al instante — tocá Continuar para empezar.",
-    email:"Correo",email_p:"tu@correo.com",pass:"Contraseña",pass_p:"********",in:"Continuar",out:"Salir",
     app_title:"WeBook",home:"Inicio",nb:"Cuaderno",plans2d:"Esquemas 2D/3D y Videos",
     wb:"Pizarra",ex:"Simulador de Exámenes",plan:"Calendario y Pomodoro",dl:"Descargas",subj:"Materia:",
     newsub:"Crear materia",newsub_p:"Nombre de la materia...",hint:"Crea o selecciona una materia arriba para empezar.",
@@ -378,8 +354,6 @@ const DICT={
     no_sub:"Sin materia seleccionada",no_subs_empty:"Aún no hay materias. Crea una arriba.",no_tasks:"Sin entregas"
   },
   en:{
-    auth_hint:"Instant demo ready — click Continue to start.",
-    email:"Email",email_p:"you@example.com",pass:"Password",pass_p:"********",in:"Continue",out:"Sign out",
     app_title:"WeBook",home:"Dashboard",nb:"Notebook",plans2d:"2D/3D Schemes & Media",
     wb:"Whiteboard",ex:"Exam Simulator",plan:"Calendar & Pomodoro",dl:"Downloads",subj:"Subject:",
     newsub:"Create subject",newsub_p:"New subject name...",hint:"Create or select a subject above to start.",
@@ -426,7 +400,7 @@ $$(".lg").forEach(s=>{
     L=s.value==="en"?"en":"es";
     try{localStorage.wbl=L}catch{}
     applyStaticLabels();
-    if($("#app")&&!$("#app").hidden){try{subsUI();home();renderCalendar();renderExams();drawPlans2D();previewExport()}catch{}}
+    try{subsUI();home();renderCalendar();renderExams();drawPlans2D();previewExport()}catch{}
   };
 });
 
@@ -443,7 +417,7 @@ $$(".th").forEach(b=>{
 let S={docs:[],notes:[],voices:[],tasks:[],exams:[],subs:[],sub:null,plans:[],examSeed:0};
 function loadSavedState(){
   try{
-    const raw=localStorage.webook_full_state_v12;
+    const raw=localStorage.webook_full_state_v13;
     if(raw){
       const parsed=JSON.parse(raw);
       S={...S,...parsed,
@@ -466,33 +440,9 @@ function loadSavedState(){
   }catch{}
 }
 function save(){
-  try{localStorage.webook_full_state_v12=JSON.stringify(S)}catch{}
+  try{localStorage.webook_full_state_v13=JSON.stringify(S)}catch{}
 }
 loadSavedState();
-
-function openAppSession(){
-  const authEl=$("#auth");
-  const appEl=$("#app");
-  if(authEl)authEl.hidden=true;
-  if(appEl)appEl.hidden=false;
-  try{
-    subsUI();
-    refreshDocSelect();
-    drawNb();
-    drawPlans2D();
-    home();
-    renderCalendar();
-    renderExams();
-    previewExport();
-  }catch{}
-}
-
-if($("#auth"))$("#auth").addEventListener("submit",e=>{e.preventDefault();openAppSession()});
-if($("#auth-submit"))$("#auth-submit").addEventListener("click",e=>{e.preventDefault();openAppSession()});
-if($("#out"))$("#out").onclick=()=>{
-  if($("#app"))$("#app").hidden=true;
-  if($("#auth"))$("#auth").hidden=false;
-};
 
 try{
   if(window.pdfjsLib && pdfjsLib.GlobalWorkerOptions){
@@ -1324,6 +1274,7 @@ document.addEventListener("keydown",e=>{
 },true);
 
 applyStaticLabels();
+try{subsUI();refreshDocSelect();drawNb();drawPlans2D();home();renderCalendar();renderExams();previewExport()}catch{}
 </script>
 </body>
 </html>
