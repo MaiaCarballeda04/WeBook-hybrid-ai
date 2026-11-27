@@ -19,14 +19,14 @@ try{document.documentElement.dataset.theme=localStorage.wbt||(matchMedia("(prefe
 body{margin:0;font:400 15px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 b,strong,h1,h2,h3,h4,h5{font-weight:600}button{font-weight:500}
 button,select,input,textarea{font:inherit;color:inherit}
-button{padding:7px 12px;border:1px solid var(--ln);background:var(--s);border-radius:6px;cursor:pointer;min-height:38px}
+button{padding:7px 14px;border:1px solid var(--ln);background:var(--s);border-radius:6px;cursor:pointer;min-height:38px;white-space:nowrap}
 button:hover{border-color:var(--ac)}
 button.p,button.on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
 input,select,textarea{padding:7px 9px;border:1px solid var(--ln);border-radius:6px;background:var(--in);position:relative;z-index:2}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 small,.mut{color:var(--mut)}
 
-#auth{max-width:380px;margin:10vh auto;display:grid;gap:10px}
+#auth{max-width:400px;margin:10vh auto;display:grid;gap:10px}
 .fd{display:grid;gap:4px}
 
 #app{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:100vh}
@@ -85,11 +85,11 @@ main{padding:16px;max-width:1200px;margin:auto}
    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%234F7260'/><text x='50' y='62' font-size='45' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>W</text></svg>" alt="WeBook">
    WeBook
  </div>
- <small class="mut" data-l="auth_hint"></small>
- <label class="fd"><small data-l="email"></small><input id="em" type="email" data-p="email_p" autocomplete="email"></label>
- <label class="fd"><small data-l="pass"></small><input id="pw" type="password" data-p="pass_p" autocomplete="current-password"></label>
+ <small class="mut" data-l="auth_hint">Listo para usar al instante — tocá Continuar para empezar.</small>
+ <label class="fd"><small data-l="email">Correo</small><input id="em" type="email" data-p="email_p" placeholder="tu@correo.com" autocomplete="email"></label>
+ <label class="fd"><small data-l="pass">Contraseña</small><input id="pw" type="password" data-p="pass_p" placeholder="********" autocomplete="current-password"></label>
  <div class="row" style="margin-top:8px">
-   <button type="submit" class="p" data-l="in"></button>
+   <button id="auth-submit" type="submit" class="p" data-l="in">Continuar</button>
    <select class="lg" aria-label="Language"></select>
    <button type="button" class="th" aria-label="Theme">☾</button>
  </div>
@@ -114,19 +114,19 @@ main{padding:16px;max-width:1200px;margin:auto}
 
 <div id="wrap">
 <header>
- <span class="brand" data-l="app_title"></span>
+ <span class="brand" data-l="app_title">WeBook</span>
  <select class="lg" aria-label="Language"></select>
  <button type="button" class="th" aria-label="Theme">☾</button>
- <button id="out" type="button" data-l="out"></button>
+ <button id="out" type="button" data-l="out">Salir</button>
 </header>
 
 <main>
 <div class="card row" id="sbar">
-  <b data-l="subj"></b>
+  <b data-l="subj">Materia:</b>
   <select id="sbs" aria-label="Subject"></select>
   <span style="flex:1"></span>
   <input id="sn" size="18" autocomplete="off" data-p="newsub_p">
-  <button id="sa" type="button" class="p" data-l="newsub"></button>
+  <button id="sa" type="button" class="p" data-l="newsub">Crear materia</button>
 </div>
 
 <!-- INICIO -->
@@ -139,7 +139,7 @@ main{padding:16px;max-width:1200px;margin:auto}
        <div id="qc" style="max-height:260px;overflow:auto;margin:8px 0"></div>
        <div class="row">
          <input id="qi" style="flex:1" autocomplete="off" data-p="q_p">
-         <button id="qs" type="button" class="p" data-l="ask"></button>
+         <button id="qs" type="button" class="p" data-l="ask">Preguntar</button>
        </div>
      </div>
    </div>
@@ -157,16 +157,16 @@ main{padding:16px;max-width:1200px;margin:auto}
      <div class="card">
        <div class="row">
          <label class="btn-label">
-           <span data-l="file"></span><input id="uf" type="file" hidden accept=".pdf,.txt,.md,.png,.jpg,.jpeg,.webp,image/*">
+           <span data-l="file">Subir PDF/archivo/foto</span><input id="uf" type="file" hidden accept=".pdf,.txt,.md,.png,.jpg,.jpeg,.webp,image/*">
          </label>
          <select id="ds" aria-label="Document"></select>
-         <button id="sm" type="button" class="p" data-l="sum"></button>
-         <button id="rec" type="button"><span data-l="rec"></span> <span id="rct">00:00</span></button>
+         <button id="sm" type="button" class="p" data-l="sum">Resumen y Notas Clave</button>
+         <button id="rec" type="button"><span data-l="rec">Grabar audio</span> <span id="rct">00:00</span></button>
          <small id="st" role="status"></small>
        </div>
        <div class="row">
          <input id="q" style="flex:1" autocomplete="off" data-p="qdoc_p">
-         <button id="qa" type="button" class="p" data-l="ask_doc"></button>
+         <button id="qa" type="button" class="p" data-l="ask_doc">Consultar material</button>
        </div>
        <div id="ans" class="mg" hidden></div>
      </div>
@@ -174,8 +174,8 @@ main{padding:16px;max-width:1200px;margin:auto}
      <div class="card">
        <div class="row">
          <input id="nt" size="24" autocomplete="off" data-p="note_p">
-         <button id="mgn" type="button" data-l="add_note"></button>
-         <button id="pit" type="button" class="p" data-l="add_postit"></button>
+         <button id="mgn" type="button" data-l="add_note">Agregar nota</button>
+         <button id="pit" type="button" class="p" data-l="add_postit">Post-it</button>
        </div>
        <div id="rd" tabindex="0"></div>
      </div>
@@ -196,11 +196,11 @@ main{padding:16px;max-width:1200px;margin:auto}
    <p class="mut" data-l="plans2d_desc"></p>
    <div class="row">
      <label class="btn-label">
-       <span data-l="upload_plan"></span><input id="mf" type="file" hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4,.webm,image/*,video/*">
+       <span data-l="upload_plan">Subir 2D/3D/video</span><input id="mf" type="file" hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4,.webm,image/*,video/*">
      </label>
      <input id="anno-measure" size="16" autocomplete="off" data-p="measure_p">
      <input id="anno-text" style="flex:1;min-width:180px" autocomplete="off" data-p="anno_p">
-     <button id="anno-add" type="button" class="p" data-l="add_anno"></button>
+     <button id="anno-add" type="button" class="p" data-l="add_anno">Agregar anotación</button>
    </div>
    <div id="plan-viewer" style="min-height:280px;border:1px solid var(--ln);border-radius:8px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:var(--in);padding:14px">
      <span class="mut" data-l="no_plan"></span>
@@ -212,17 +212,17 @@ main{padding:16px;max-width:1200px;margin:auto}
 <section class="v" id="v-wb" hidden>
  <div class="card">
    <div class="row">
-     <button id="pn" type="button" class="on" data-l="pen"></button>
-     <button id="er" type="button" data-l="era"></button>
+     <button id="pn" type="button" class="on" data-l="pen">Lápiz</button>
+     <button id="er" type="button" data-l="era">Borrador</button>
      <input id="pc" type="color" value="#4A6B5B" aria-label="Color">
      <input id="pz" type="range" min="1" max="20" value="3" aria-label="Size">
-     <button id="wb-postit" type="button" data-l="board_postit"></button>
+     <button id="wb-postit" type="button" data-l="board_postit">+ Post-it</button>
      <input id="wb-txt-in" size="16" autocomplete="off" data-p="board_txt_p">
-     <button id="wb-txt-btn" type="button" data-l="board_txt_btn"></button>
+     <button id="wb-txt-btn" type="button" data-l="board_txt_btn">Agregar texto</button>
      <label class="btn-label">
-       <span data-l="up_img"></span><input id="img-upload" type="file" hidden accept="image/*">
+       <span data-l="up_img">Subir imagen</span><input id="img-upload" type="file" hidden accept="image/*">
      </label>
-     <button id="wc" type="button" data-l="clr"></button>
+     <button id="wc" type="button" data-l="clr">Limpiar</button>
      <small id="wb-status" class="mut"></small>
    </div>
    <div id="bd" style="position:relative;height:480px;border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:#fdfcea">
@@ -249,7 +249,7 @@ main{padding:16px;max-width:1200px;margin:auto}
        <option value="mid" data-l="topics_mid"></option>
        <option value="many" data-l="topics_many"></option>
      </select>
-     <button class="p" id="exg" type="button" data-l="gen"></button>
+     <button class="p" id="exg" type="button" data-l="gen">Generar simulacro</button>
      <small id="exs" role="status"></small>
    </div>
    <div id="ex-rec" class="mg" style="margin-bottom:0"></div>
@@ -272,8 +272,8 @@ main{padding:16px;max-width:1200px;margin:auto}
   </div>
   <div class="row">
     <div id="clk">25:00</div>
-    <button class="p" id="ps" type="button" data-l="start"></button>
-    <button id="pr" type="button" data-l="reset"></button>
+    <button class="p" id="ps" type="button" data-l="start">Iniciar / Pausar</button>
+    <button id="pr" type="button" data-l="reset">Reiniciar</button>
   </div>
  </div>
 
@@ -293,7 +293,7 @@ main{padding:16px;max-width:1200px;margin:auto}
     </select>
     <select id="ts" aria-label="Subject"></select>
     <input id="td" type="date">
-    <button id="ta" type="button" class="p" data-l="add"></button>
+    <button id="ta" type="button" class="p" data-l="add">Agregar</button>
   </div>
   <div id="study-guide" class="mg" style="margin-top:8px"></div>
  </div>
@@ -321,8 +321,8 @@ main{padding:16px;max-width:1200px;margin:auto}
       <option value="topics_notes_audio_media" data-l="ord_1"></option>
       <option value="audio_notes_topics_media" data-l="ord_2"></option>
     </select>
-    <button id="xt" type="button" class="p" data-l="txt"></button>
-    <button id="xdoc" type="button" data-l="doc"></button>
+    <button id="xt" type="button" class="p" data-l="txt">Descargar TXT</button>
+    <button id="xdoc" type="button" data-l="doc">Descargar Cuaderno (.doc)</button>
   </div>
   <div class="row" style="margin-bottom:12px">
     <label><input type="checkbox" id="inc-docs" checked> <span data-l="inc_docs"></span></label>
@@ -338,9 +338,11 @@ main{padding:16px;max-width:1200px;margin:auto}
 </main></div></div>
 
 <script>
-if(window.pdfjsLib && pdfjsLib.GlobalWorkerOptions){
-  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-}
+try{
+  if(window.pdfjsLib && pdfjsLib.GlobalWorkerOptions){
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+}catch{}
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -457,14 +459,16 @@ const DICT={
   }
 };
 
-let L=localStorage.wbl||"en";
-const t=k=>(DICT[L]&&DICT[L][k])||DICT.en[k]||k;
+let L=localStorage.wbl||"es";
+const t=k=>(DICT[L]&&DICT[L][k])||DICT.es[k]||DICT.en[k]||k;
 
 function applyStaticLabels(){
-  document.documentElement.lang=L;
-  $$("[data-l]").forEach(el=>{el.textContent=t(el.dataset.l)});
-  $$("[data-p]").forEach(el=>{el.placeholder=t(el.dataset.p)});
-  $$(".lg").forEach(s=>{s.value=L});
+  try{
+    document.documentElement.lang=L;
+    $$("[data-l]").forEach(el=>{const val=t(el.dataset.l);if(val)el.textContent=val});
+    $$("[data-p]").forEach(el=>{el.placeholder=t(el.dataset.p)});
+    $$(".lg").forEach(s=>{s.value=L});
+  }catch{}
 }
 
 $$(".lg").forEach(s=>{
@@ -472,7 +476,7 @@ $$(".lg").forEach(s=>{
   s.value=L;
   s.onchange=()=>{
     L=s.value;
-    localStorage.wbl=L;
+    try{localStorage.wbl=L}catch{}
     applyStaticLabels();
     if(!$("#app").hidden){subsUI();home();renderCalendar();renderExams();drawPlans2D();previewExport()}
   };
@@ -491,7 +495,7 @@ $$(".th").forEach(b=>{
 let S={docs:[],notes:[],voices:[],tasks:[],exams:[],subs:[],sub:null,plans:[],examSeed:0};
 function loadSavedState(){
   try{
-    const raw=localStorage.webook_full_state_v9;
+    const raw=localStorage.webook_full_state_v10;
     if(raw){
       const parsed=JSON.parse(raw);
       S={...S,...parsed,
@@ -514,7 +518,7 @@ function loadSavedState(){
   }catch{}
 }
 function save(){
-  try{localStorage.webook_full_state_v9=JSON.stringify(S)}catch{}
+  try{localStorage.webook_full_state_v10=JSON.stringify(S)}catch{}
 }
 loadSavedState();
 
@@ -609,7 +613,6 @@ function buildTopicExamRecommendation(topicsBucket){
     : "Recommendation (1–2 topics): review core definitions and conditions in depth, solve varied difficulty exercises, and debate your answers to sharpen reasoning.";
 }
 
-/* Banco de variantes por modo sin depender del nombre del archivo si no hay texto extraído */
 function pickVariant(pool,seed,count){
   const copy=[...pool];
   const out=[];
@@ -774,21 +777,14 @@ function buildExtensiveExamQuestions(text,mode="full",seed=0){
     }
   ];
 
-  const fullPool=[
-    easyPool[0],
-    theoryPool[0],
-    hardPool[1],
-    easyPool[2],
-    hardPool[2],
-    theoryPool[2]
-  ];
+  const fullPool=[easyPool[0],theoryPool[0],hardPool[1],easyPool[2],hardPool[2],theoryPool[2]];
 
   const domainExtra=domain==="algebra"
     ? [
         {
           tag:es?"Álgebra / Espacios":"Algebra / Spaces",
           prompt:es?`Analizá cuándo un conjunto de vectores en R³ genera todo el espacio o es linealmente independiente, y qué relación tiene con el rango.`:`Analyze when vectors in R³ span the whole space or are linearly independent, and how that relates to rank.`,
-          solution:es?`Respuesta orientativa: vinculá cantidad de vectores, dimensión del espacio, rango de la matriz asociada y soluciones del sistema.` : `Guide answer: connect number of vectors, space dimension, rank of the associated matrix, and system solutions.`
+          solution:es?`Respuesta orientativa: vinculá cantidad de vectores, dimensión del espacio, rango de la matriz asociada y soluciones del sistema.`:`Guide answer: connect number of vectors, space dimension, rank of the associated matrix, and system solutions.`
         },
         {
           tag:es?"Sistemas y Planos":"Systems & Planes",
@@ -1681,20 +1677,32 @@ $("#xdoc").onclick=()=>{
   triggerDownload(res.html,"application/msword;charset=utf-8",`webook-cuaderno-${(res.subjectName||"estudio").toLowerCase().replace(/\s+/g,"-")}.doc`);
 };
 
-/* Acceso */
-$("#auth").onsubmit=e=>{
+/* Acceso garantizado */
+function openAppSession(){
+  const authEl=$("#auth");
+  const appEl=$("#app");
+  if(authEl)authEl.hidden=true;
+  if(appEl)appEl.hidden=false;
+  try{
+    subsUI();
+    refreshDocSelect();
+    drawNb();
+    drawPlans2D();
+    home();
+    renderCalendar();
+    renderExams();
+    previewExport();
+  }catch{}
+}
+
+$("#auth").addEventListener("submit",e=>{
   e.preventDefault();
-  $("#auth").hidden=true;
-  $("#app").hidden=false;
-  subsUI();
-  refreshDocSelect();
-  drawNb();
-  drawPlans2D();
-  home();
-  renderCalendar();
-  renderExams();
-  previewExport();
-};
+  openAppSession();
+});
+$("#auth-submit").addEventListener("click",e=>{
+  e.preventDefault();
+  openAppSession();
+});
 $("#out").onclick=()=>{
   $("#app").hidden=true;
   $("#auth").hidden=false;
