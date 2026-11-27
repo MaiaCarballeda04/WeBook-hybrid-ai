@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -19,13 +19,15 @@ try{document.documentElement.dataset.theme=localStorage.wbt||(matchMedia("(prefe
 body{margin:0;font:400 15px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 b,strong,h1,h2,h3,h4,h5{font-weight:600}button{font-weight:500}
 button,select,input,textarea{font:inherit;color:inherit}
-button{padding:7px 14px;border:1px solid var(--ln);background:var(--s);border-radius:6px;cursor:pointer;min-height:38px;white-space:nowrap}
+button{padding:7px 12px;border:1px solid var(--ln);background:var(--s);border-radius:6px;cursor:pointer;min-height:38px}
 button:hover{border-color:var(--ac)}
 button.p,button.on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
-input,select,textarea{padding:7px 10px;border:1px solid var(--ln);border-radius:6px;background:var(--in);position:relative;z-index:2;min-height:38px}
-select.lg{min-width:118px}
+input,select,textarea{padding:7px 9px;border:1px solid var(--ln);border-radius:6px;background:var(--in);position:relative;z-index:2}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 small,.mut{color:var(--mut)}
+
+#auth{max-width:380px;margin:10vh auto;display:grid;gap:10px}
+.fd{display:grid;gap:4px}
 
 #app{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:100vh}
 #wrap{min-width:0}
@@ -78,40 +80,53 @@ main{padding:16px;max-width:1200px;margin:auto}
 </head>
 <body>
 
-<div id="app">
+<form id="auth" class="card" novalidate>
+ <div class="brand" style="display:flex;align-items:center;gap:8px;">
+   <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%234F7260'/><text x='50' y='62' font-size='45' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>W</text></svg>" alt="WeBook">
+   WeBook
+ </div>
+ <small class="mut" data-l="auth_hint"></small>
+ <label class="fd"><small data-l="email"></small><input id="em" type="email" data-p="email_p" autocomplete="email"></label>
+ <label class="fd"><small data-l="pass"></small><input id="pw" type="password" data-p="pass_p" autocomplete="current-password"></label>
+ <div class="row" style="margin-top:8px">
+   <button type="submit" class="p" data-l="in"></button>
+   <select class="lg" aria-label="Language"></select>
+   <button type="button" class="th" aria-label="Theme">☾</button>
+ </div>
+</form>
+
+<div id="app" hidden>
 <aside id="side" aria-label="Menu">
  <div class="brand">
    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%234F7260'/><text x='50' y='62' font-size='45' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>W</text></svg>" alt="WeBook">
    <span>WeBook</span>
  </div>
  <nav class="nav">
-   <button type="button" data-v="home" class="on"><span class="ic">⌂</span><span data-l="home">Inicio</span></button>
-   <button type="button" data-v="nb"><span class="ic">❏</span><span data-l="nb">Cuaderno</span></button>
-   <button type="button" data-v="plans2d"><span class="ic">◈</span><span data-l="plans2d">Esquemas 2D/3D y Videos</span></button>
-   <button type="button" data-v="wb"><span class="ic">✎</span><span data-l="wb">Pizarra</span></button>
-   <button type="button" data-v="ex"><span class="ic">✦</span><span data-l="ex">Simulador de Exámenes</span></button>
-   <button type="button" data-v="plan"><span class="ic">▦</span><span data-l="plan">Calendario y Pomodoro</span></button>
-   <button type="button" data-v="dl"><span class="ic">⇩</span><span data-l="dl">Descargas</span></button>
+   <button type="button" data-v="home" class="on"><span class="ic">⌂</span><span data-l="home"></span></button>
+   <button type="button" data-v="nb"><span class="ic">❏</span><span data-l="nb"></span></button>
+   <button type="button" data-v="plans2d"><span class="ic">◈</span><span data-l="plans2d"></span></button>
+   <button type="button" data-v="wb"><span class="ic">✎</span><span data-l="wb"></span></button>
+   <button type="button" data-v="ex"><span class="ic">✦</span><span data-l="ex"></span></button>
+   <button type="button" data-v="plan"><span class="ic">▦</span><span data-l="plan"></span></button>
+   <button type="button" data-v="dl"><span class="ic">⇩</span><span data-l="dl"></span></button>
  </nav>
 </aside>
 
 <div id="wrap">
 <header>
- <span class="brand" data-l="app_title">WeBook</span>
- <select class="lg" aria-label="Language">
-   <option value="es">Español</option>
-   <option value="en">English</option>
- </select>
+ <span class="brand" data-l="app_title"></span>
+ <select class="lg" aria-label="Language"></select>
  <button type="button" class="th" aria-label="Theme">☾</button>
+ <button id="out" type="button" data-l="out"></button>
 </header>
 
 <main>
 <div class="card row" id="sbar">
-  <b data-l="subj">Materia:</b>
+  <b data-l="subj"></b>
   <select id="sbs" aria-label="Subject"></select>
   <span style="flex:1"></span>
   <input id="sn" size="18" autocomplete="off" data-p="newsub_p">
-  <button id="sa" type="button" class="p" data-l="newsub">Crear materia</button>
+  <button id="sa" type="button" class="p" data-l="newsub"></button>
 </div>
 
 <!-- INICIO -->
@@ -124,7 +139,7 @@ main{padding:16px;max-width:1200px;margin:auto}
        <div id="qc" style="max-height:260px;overflow:auto;margin:8px 0"></div>
        <div class="row">
          <input id="qi" style="flex:1" autocomplete="off" data-p="q_p">
-         <button id="qs" type="button" class="p" data-l="ask">Preguntar</button>
+         <button id="qs" type="button" class="p" data-l="ask"></button>
        </div>
      </div>
    </div>
@@ -142,16 +157,16 @@ main{padding:16px;max-width:1200px;margin:auto}
      <div class="card">
        <div class="row">
          <label class="btn-label">
-           <span data-l="file">Subir PDF/archivo/foto</span><input id="uf" type="file" hidden accept=".pdf,.txt,.md,.png,.jpg,.jpeg,.webp,image/*">
+           <span data-l="file"></span><input id="uf" type="file" hidden accept=".pdf,.txt,.md,.png,.jpg,.jpeg,.webp,image/*">
          </label>
          <select id="ds" aria-label="Document"></select>
-         <button id="sm" type="button" class="p" data-l="sum">Resumen y Notas Clave</button>
-         <button id="rec" type="button"><span data-l="rec">Grabar audio</span> <span id="rct">00:00</span></button>
+         <button id="sm" type="button" class="p" data-l="sum"></button>
+         <button id="rec" type="button"><span data-l="rec"></span> <span id="rct">00:00</span></button>
          <small id="st" role="status"></small>
        </div>
        <div class="row">
          <input id="q" style="flex:1" autocomplete="off" data-p="qdoc_p">
-         <button id="qa" type="button" class="p" data-l="ask_doc">Consultar material</button>
+         <button id="qa" type="button" class="p" data-l="ask_doc"></button>
        </div>
        <div id="ans" class="mg" hidden></div>
      </div>
@@ -159,8 +174,8 @@ main{padding:16px;max-width:1200px;margin:auto}
      <div class="card">
        <div class="row">
          <input id="nt" size="24" autocomplete="off" data-p="note_p">
-         <button id="mgn" type="button" data-l="add_note">Agregar nota</button>
-         <button id="pit" type="button" class="p" data-l="add_postit">Post-it</button>
+         <button id="mgn" type="button" data-l="add_note"></button>
+         <button id="pit" type="button" class="p" data-l="add_postit"></button>
        </div>
        <div id="rd" tabindex="0"></div>
      </div>
@@ -181,11 +196,11 @@ main{padding:16px;max-width:1200px;margin:auto}
    <p class="mut" data-l="plans2d_desc"></p>
    <div class="row">
      <label class="btn-label">
-       <span data-l="upload_plan">Subir 2D/3D/video</span><input id="mf" type="file" hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4,.webm,image/*,video/*">
+       <span data-l="upload_plan"></span><input id="mf" type="file" hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4,.webm,image/*,video/*">
      </label>
      <input id="anno-measure" size="16" autocomplete="off" data-p="measure_p">
      <input id="anno-text" style="flex:1;min-width:180px" autocomplete="off" data-p="anno_p">
-     <button id="anno-add" type="button" class="p" data-l="add_anno">Agregar anotación</button>
+     <button id="anno-add" type="button" class="p" data-l="add_anno"></button>
    </div>
    <div id="plan-viewer" style="min-height:280px;border:1px solid var(--ln);border-radius:8px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:var(--in);padding:14px">
      <span class="mut" data-l="no_plan"></span>
@@ -197,17 +212,17 @@ main{padding:16px;max-width:1200px;margin:auto}
 <section class="v" id="v-wb" hidden>
  <div class="card">
    <div class="row">
-     <button id="pn" type="button" class="on" data-l="pen">Lápiz</button>
-     <button id="er" type="button" data-l="era">Borrador</button>
+     <button id="pn" type="button" class="on" data-l="pen"></button>
+     <button id="er" type="button" data-l="era"></button>
      <input id="pc" type="color" value="#4A6B5B" aria-label="Color">
      <input id="pz" type="range" min="1" max="20" value="3" aria-label="Size">
-     <button id="wb-postit" type="button" data-l="board_postit">+ Post-it</button>
+     <button id="wb-postit" type="button" data-l="board_postit"></button>
      <input id="wb-txt-in" size="16" autocomplete="off" data-p="board_txt_p">
-     <button id="wb-txt-btn" type="button" data-l="board_txt_btn">Agregar texto</button>
+     <button id="wb-txt-btn" type="button" data-l="board_txt_btn"></button>
      <label class="btn-label">
-       <span data-l="up_img">Subir imagen</span><input id="img-upload" type="file" hidden accept="image/*">
+       <span data-l="up_img"></span><input id="img-upload" type="file" hidden accept="image/*">
      </label>
-     <button id="wc" type="button" data-l="clr">Limpiar</button>
+     <button id="wc" type="button" data-l="clr"></button>
      <small id="wb-status" class="mut"></small>
    </div>
    <div id="bd" style="position:relative;height:480px;border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:#fdfcea">
@@ -234,7 +249,7 @@ main{padding:16px;max-width:1200px;margin:auto}
        <option value="mid" data-l="topics_mid"></option>
        <option value="many" data-l="topics_many"></option>
      </select>
-     <button class="p" id="exg" type="button" data-l="gen">Generar simulacro</button>
+     <button class="p" id="exg" type="button" data-l="gen"></button>
      <small id="exs" role="status"></small>
    </div>
    <div id="ex-rec" class="mg" style="margin-bottom:0"></div>
@@ -257,8 +272,8 @@ main{padding:16px;max-width:1200px;margin:auto}
   </div>
   <div class="row">
     <div id="clk">25:00</div>
-    <button class="p" id="ps" type="button" data-l="start">Iniciar / Pausar</button>
-    <button id="pr" type="button" data-l="reset">Reiniciar</button>
+    <button class="p" id="ps" type="button" data-l="start"></button>
+    <button id="pr" type="button" data-l="reset"></button>
   </div>
  </div>
 
@@ -278,7 +293,7 @@ main{padding:16px;max-width:1200px;margin:auto}
     </select>
     <select id="ts" aria-label="Subject"></select>
     <input id="td" type="date">
-    <button id="ta" type="button" class="p" data-l="add">Agregar</button>
+    <button id="ta" type="button" class="p" data-l="add"></button>
   </div>
   <div id="study-guide" class="mg" style="margin-top:8px"></div>
  </div>
@@ -306,8 +321,8 @@ main{padding:16px;max-width:1200px;margin:auto}
       <option value="topics_notes_audio_media" data-l="ord_1"></option>
       <option value="audio_notes_topics_media" data-l="ord_2"></option>
     </select>
-    <button id="xt" type="button" class="p" data-l="txt">Descargar TXT</button>
-    <button id="xdoc" type="button" data-l="doc">Descargar Cuaderno (.doc)</button>
+    <button id="xt" type="button" class="p" data-l="txt"></button>
+    <button id="xdoc" type="button" data-l="doc"></button>
   </div>
   <div class="row" style="margin-bottom:12px">
     <label><input type="checkbox" id="inc-docs" checked> <span data-l="inc_docs"></span></label>
@@ -323,37 +338,18 @@ main{padding:16px;max-width:1200px;margin:auto}
 </main></div></div>
 
 <script>
+if(window.pdfjsLib && pdfjsLib.GlobalWorkerOptions){
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-const LG=["es","en"], LN={es:"Español",en:"English"};
+const LG=["en","es","pt","fr"], LN={en:"English",es:"Español",pt:"Português",fr:"Français"};
 const DICT={
-  es:{
-    app_title:"WeBook",home:"Inicio",nb:"Cuaderno",plans2d:"Esquemas 2D/3D y Videos",
-    wb:"Pizarra",ex:"Simulador de Exámenes",plan:"Calendario y Pomodoro",dl:"Descargas",subj:"Materia:",
-    newsub:"Crear materia",newsub_p:"Nombre de la materia...",hint:"Crea o selecciona una materia arriba para empezar.",
-    quick:"Asistente de Clase y Apuntes",q_p:"Pregunta un tema o duda según tus apuntes...",ask:"Preguntar",subs:"Materias",next:"Entregas priorizadas",
-    file:"Subir PDF/archivo/foto",sum:"Resumen y Notas Clave",rec:"Grabar audio",qdoc_p:"Pregunta estrictamente sobre el material subido...",
-    ask_doc:"Consultar material",note_p:"Escribe una nota o Post-it...",add_note:"Agregar nota",add_postit:"Post-it",notes_feed:"Notas, Post-its y Audios",
-    postit_rule:"En los Post-its se guarda únicamente lo clave (síntesis corta hasta 110 caracteres) para repaso rápido.",
-    plans2d_desc:"Sube planos 2D, capturas 3D/SketchUp o videos y agregá medidas de prueba y anotaciones.",
-    upload_plan:"Subir 2D/3D/video",no_plan:"Aún no cargaste esquemas 2D/3D ni videos.",
-    measure_p:"Medida (ej. 120 mm, 45°)",anno_p:"Anotación o prueba...",add_anno:"Agregar anotación",
-    pen:"Lápiz",era:"Borrador",board_postit:"+ Post-it",board_txt_p:"Texto para pizarra...",board_txt_btn:"Agregar texto",
-    up_img:"Subir imagen",clr:"Limpiar",
-    ex_desc:"Distintas versiones de simulacro por modo: debatí cada consigna y revelá respuestas una por una o todas juntas.",
-    mode_full:"Examen completo (Teoría + MC + Práctica)",mode_easy:"Simulacro fácil",mode_hard:"Simulacro difícil",mode_theory:"Enfoque teórico",
-    topics_few:"1 a 2 temas a rendir",topics_mid:"3 a 5 temas a rendir",topics_many:"6 o más temas a rendir",
-    gen:"Generar simulacro",pom:"Pomodoro Flexible",unit_min:"Minutos",unit_hr:"Horas",foc:"Estudio:",brk:"Descanso:",
-    start:"Iniciar / Pausar",reset:"Reiniciar",
-    task_p:"Parcial, entrega, examen o trabajo práctico...",add:"Agregar",
-    t_exam:"Parcial / Examen",t_delivery:"Entrega",t_tp:"Trabajo práctico",t_study:"Bloque de estudio",
-    deadlines_title:"Calendario Semanal de Estudio",dlc:"Descargar Cuaderno por Hojas",txt:"Descargar TXT",doc:"Descargar Cuaderno (.doc)",
-    ord_1:"Hojas: Temas → Notas → Audios → Esquemas/Videos",ord_2:"Hojas: Audios → Notas → Temas → Esquemas/Videos",
-    inc_docs:"Apuntes y temas",inc_notes:"Notas y Post-its",inc_voices:"Grabaciones de voz",inc_media:"Esquemas 2D/3D y Videos",
-    no_sub:"Sin materia seleccionada",no_subs_empty:"Aún no hay materias. Crea una arriba.",no_tasks:"Sin entregas"
-  },
   en:{
+    auth_hint:"Instant demo ready — click Continue to start.",
+    email:"Email",email_p:"you@example.com",pass:"Password",pass_p:"********",in:"Continue",out:"Sign out",
     app_title:"WeBook",home:"Dashboard",nb:"Notebook",plans2d:"2D/3D Schemes & Media",
     wb:"Whiteboard",ex:"Exam Simulator",plan:"Calendar & Pomodoro",dl:"Downloads",subj:"Subject:",
     newsub:"Create subject",newsub_p:"New subject name...",hint:"Create or select a subject above to start.",
@@ -366,8 +362,8 @@ const DICT={
     measure_p:"Measurement (e.g. 120 mm, 45°)",anno_p:"Annotation or test check...",add_anno:"Add annotation",
     pen:"Pen",era:"Eraser",board_postit:"+ Post-it",board_txt_p:"Text for board...",board_txt_btn:"Add text",
     up_img:"Add image",clr:"Clear",
-    ex_desc:"Varied mock exam versions per mode: debate each item, reveal answers one by one or all together.",
-    mode_full:"Full exam (Theory + MC + Practice)",mode_easy:"Easy guided practice",mode_hard:"Hard challenge",mode_theory:"Theory focus",
+    ex_desc:"Complete multi-question mock exams: debate each item first, reveal answers per question or all together.",
+    mode_full:"Full exam (Theory + MC + Practice)",mode_easy:"Easy practice",mode_hard:"Hard challenge",mode_theory:"Theory focus",
     topics_few:"1–2 topics to test",topics_mid:"3–5 topics to test",topics_many:"6+ topics to test",
     gen:"Generate mock exam",pom:"Flexible Pomodoro",unit_min:"Minutes",unit_hr:"Hours",foc:"Focus:",brk:"Break:",
     start:"Start / Pause",reset:"Reset",
@@ -377,30 +373,108 @@ const DICT={
     ord_1:"Sheet order: Topics → Notes → Audios → Schemes/Videos",ord_2:"Sheet order: Audios → Notes → Topics → Schemes/Videos",
     inc_docs:"Topics & notes",inc_notes:"Notes & Post-its",inc_voices:"Voice recordings",inc_media:"2D/3D & Videos",
     no_sub:"No subject selected",no_subs_empty:"No subjects yet. Create one above.",no_tasks:"No items"
+  },
+  es:{
+    auth_hint:"Listo para usar al instante — tocá Continuar para empezar.",
+    email:"Correo",email_p:"tu@correo.com",pass:"Contraseña",pass_p:"********",in:"Continuar",out:"Salir",
+    app_title:"WeBook",home:"Inicio",nb:"Cuaderno",plans2d:"Esquemas 2D/3D y Videos",
+    wb:"Pizarra",ex:"Simulador de Exámenes",plan:"Calendario y Pomodoro",dl:"Descargas",subj:"Materia:",
+    newsub:"Crear materia",newsub_p:"Nombre de la materia...",hint:"Crea o selecciona una materia arriba para empezar.",
+    quick:"Asistente de Clase y Apuntes",q_p:"Pregunta un tema o duda según tus apuntes...",ask:"Preguntar",subs:"Materias",next:"Entregas priorizadas",
+    file:"Subir PDF/archivo/foto",sum:"Resumen y Notas Clave",rec:"Grabar audio",qdoc_p:"Pregunta estrictamente sobre el material subido...",
+    ask_doc:"Consultar material",note_p:"Escribe una nota o Post-it...",add_note:"Agregar nota",add_postit:"Post-it",notes_feed:"Notas, Post-its y Audios",
+    postit_rule:"En los Post-its se guarda únicamente lo clave (síntesis corta hasta 110 caracteres) para repaso rápido.",
+    plans2d_desc:"Sube planos 2D, capturas 3D/SketchUp o videos y agregá medidas de prueba y anotaciones.",
+    upload_plan:"Subir 2D/3D/video",no_plan:"Aún no cargaste esquemas 2D/3D ni videos.",
+    measure_p:"Medida (ej. 120 mm, 45°)",anno_p:"Anotación o prueba...",add_anno:"Agregar anotación",
+    pen:"Lápiz",era:"Borrador",board_postit:"+ Post-it",board_txt_p:"Texto para pizarra...",board_txt_btn:"Agregar texto",
+    up_img:"Subir imagen",clr:"Limpiar",
+    ex_desc:"Simulacros completos con varias consignas: debatí cada punto y revelá respuestas una por una o todas juntas.",
+    mode_full:"Examen completo (Teoría + MC + Práctica)",mode_easy:"Simulacro fácil",mode_hard:"Simulacro difícil",mode_theory:"Enfoque teórico",
+    topics_few:"1 a 2 temas a rendir",topics_mid:"3 a 5 temas a rendir",topics_many:"6 o más temas a rendir",
+    gen:"Generar simulacro",pom:"Pomodoro Flexible",unit_min:"Minutos",unit_hr:"Horas",foc:"Estudio:",brk:"Descanso:",
+    start:"Iniciar / Pausar",reset:"Reiniciar",
+    task_p:"Parcial, entrega, examen o trabajo práctico...",add:"Agregar",
+    t_exam:"Parcial / Examen",t_delivery:"Entrega",t_tp:"Trabajo práctico",t_study:"Bloque de estudio",
+    deadlines_title:"Calendario Semanal de Estudio",dlc:"Descargar Cuaderno por Hojas",txt:"Descargar TXT",doc:"Descargar Cuaderno (.doc)",
+    ord_1:"Hojas: Temas → Notas → Audios → Esquemas/Videos",ord_2:"Hojas: Audios → Notas → Temas → Esquemas/Videos",
+    inc_docs:"Apuntes y temas",inc_notes:"Notas y Post-its",inc_voices:"Grabaciones de voz",inc_media:"Esquemas 2D/3D y Videos",
+    no_sub:"Sin materia seleccionada",no_subs_empty:"Aún no hay materias. Crea una arriba.",no_tasks:"Sin entregas"
+  },
+  pt:{
+    auth_hint:"Pronto para usar — clique em Continuar.",
+    email:"E-mail",email_p:"voce@exemplo.com",pass:"Senha",pass_p:"********",in:"Continuar",out:"Sair",
+    app_title:"WeBook",home:"Início",nb:"Caderno",plans2d:"Esquemas 2D/3D e Vídeos",
+    wb:"Quadro",ex:"Simulador de Provas",plan:"Calendário e Pomodoro",dl:"Downloads",subj:"Matéria:",
+    newsub:"Criar matéria",newsub_p:"Nome da matéria...",hint:"Crie ou selecione uma matéria acima.",
+    quick:"Assistente de Aula e Notas",q_p:"Pergunte sobre um tema ou suas anotações...",ask:"Perguntar",subs:"Matérias",next:"Prazos priorizados",
+    file:"Enviar PDF/arquivo/foto",sum:"Resumo e Notas-Chave",rec:"Gravar áudio",qdoc_p:"Pergunte estritamente sobre o material enviado...",
+    ask_doc:"Consultar material",note_p:"Escreva uma nota ou Post-it...",add_note:"Adicionar nota",add_postit:"Post-it",notes_feed:"Notas, Post-its e Áudios",
+    postit_rule:"Os Post-its guardam apenas o essencial (até 110 caracteres) para revisão rápida.",
+    plans2d_desc:"Envie esquemas 2D, capturas 3D/SketchUp ou vídeos e adicione medidas de teste e anotações.",
+    upload_plan:"Enviar 2D/3D/vídeo",no_plan:"Nenhum esquema 2D/3D ou vídeo carregado.",
+    measure_p:"Medida (ex. 120 mm, 45°)",anno_p:"Anotação ou teste...",add_anno:"Adicionar anotação",
+    pen:"Caneta",era:"Borracha",board_postit:"+ Post-it",board_txt_p:"Texto no quadro...",board_txt_btn:"Adicionar texto",
+    up_img:"Enviar imagem",clr:"Limpar",
+    ex_desc:"Simulados completos com várias questões: debata cada item e revele respostas uma a uma ou todas juntas.",
+    mode_full:"Prova completa (Teoria + MC + Prática)",mode_easy:"Simulado fácil",mode_hard:"Simulado difícil",mode_theory:"Foco teórico",
+    topics_few:"1 a 2 tópicos na prova",topics_mid:"3 a 5 tópicos na prova",topics_many:"6+ tópicos na prova",
+    gen:"Gerar simulado",pom:"Pomodoro Flexível",unit_min:"Minutos",unit_hr:"Horas",foc:"Foco:",brk:"Pausa:",
+    start:"Iniciar / Pausar",reset:"Reiniciar",
+    task_p:"Prova, entrega ou trabalho prático...",add:"Adicionar",
+    t_exam:"Prova / Exame",t_delivery:"Entrega",t_tp:"Trabalho prático",t_study:"Bloco de estudo",
+    deadlines_title:"Calendário Semanal de Estudos",dlc:"Baixar Caderno por Folhas",txt:"Baixar TXT",doc:"Baixar Caderno (.doc)",
+    ord_1:"Folhas: Temas → Notas → Áudios → Esquemas/Vídeos",ord_2:"Folhas: Áudios → Notas → Temas → Esquemas/Vídeos",
+    inc_docs:"Resumos e temas",inc_notes:"Notas e Post-its",inc_voices:"Gravações de voz",inc_media:"Esquemas 2D/3D e Vídeos",
+    no_sub:"Nenhuma matéria selecionada",no_subs_empty:"Nenhuma matéria ainda.",no_tasks:"Sem prazos"
+  },
+  fr:{
+    auth_hint:"Prêt immédiatement — cliquez sur Continuer.",
+    email:"E-mail",email_p:"vous@exemple.com",pass:"Mot de passe",pass_p:"********",in:"Continuer",out:"Quitter",
+    app_title:"WeBook",home:"Accueil",nb:"Cahier",plans2d:"Schémas 2D/3D et Vidéos",
+    wb:"Tableau",ex:"Simulateur d'Examens",plan:"Calendrier et Pomodoro",dl:"Téléchargements",subj:"Matière :",
+    newsub:"Créer matière",newsub_p:"Nom de la matière...",hint:"Créez ou sélectionnez une matière ci-dessus.",
+    quick:"Assistant Cours & Notes",q_p:"Posez une question sur un thème ou vos notes...",ask:"Demander",subs:"Matières",next:"Échéances priorisées",
+    file:"Importer PDF/fichier/photo",sum:"Résumé & Notes Clés",rec:"Enregistrer audio",qdoc_p:"Question strictement sur le document importé...",
+    ask_doc:"Interroger matériel",note_p:"Écrire une note ou un Post-it...",add_note:"Ajouter note",add_postit:"Post-it",notes_feed:"Notes, Post-its et Audios",
+    postit_rule:"Les Post-its gardent uniquement l'essentiel (max 110 caractères) pour réviser vite.",
+    plans2d_desc:"Importez des schémas 2D, captures 3D/SketchUp ou vidéos et ajoutez mesures de test et annotations.",
+    upload_plan:"Importer 2D/3D/vidéo",no_plan:"Aucun schéma 2D/3D ni vidéo chargé.",
+    measure_p:"Mesure (ex. 120 mm, 45°)",anno_p:"Annotation ou test...",add_anno:"Ajouter annotation",
+    pen:"Stylo",era:"Gomme",board_postit:"+ Post-it",board_txt_p:"Texte sur le tableau...",board_txt_btn:"Ajouter texte",
+    up_img:"Ajouter image",clr:"Effacer",
+    ex_desc:"Examens blancs complets à plusieurs consignes : débattez chaque point et révélez les réponses une à une ou toutes ensemble.",
+    mode_full:"Examen complet (Théorie + QCM + Pratique)",mode_easy:"Sujet facile",mode_hard:"Sujet difficile",mode_theory:"Focus théorie",
+    topics_few:"1–2 thèmes à réviser",topics_mid:"3–5 thèmes à réviser",topics_many:"6+ thèmes à réviser",
+    gen:"Générer un examen blanc",pom:"Pomodoro Flexible",unit_min:"Minutes",unit_hr:"Heures",foc:"Focus :",brk:"Pause :",
+    start:"Démarrer / Pause",reset:"Réinitialiser",
+    task_p:"Partiel, rendu, examen ou TP...",add:"Ajouter",
+    t_exam:"Partiel / Examen",t_delivery:"Rendu",t_tp:"Travaux pratiques",t_study:"Bloc d'étude",
+    deadlines_title:"Calendrier Hebdomadaire d'Étude",dlc:"Exporter le Cahier par Feuilles",txt:"Télécharger TXT",doc:"Télécharger Cahier (.doc)",
+    ord_1:"Feuilles : Thèmes → Notes → Audios → Schémas/Vidéos",ord_2:"Feuilles : Audios → Notes → Thèmes → Schémas/Vidéos",
+    inc_docs:"Notes et thèmes",inc_notes:"Notes et Post-its",inc_voices:"Enregistrements vocaux",inc_media:"Schémas 2D/3D et Vidéos",
+    no_sub:"Aucune matière sélectionnée",no_subs_empty:"Aucune matière pour l'instant.",no_tasks:"Aucune échéance"
   }
 };
 
-let L="es";
-try{if(localStorage.wbl==="en"||localStorage.wbl==="es")L=localStorage.wbl}catch{}
-const t=k=>(DICT[L]&&DICT[L][k])||DICT.es[k]||k;
+let L=localStorage.wbl||"en";
+const t=k=>(DICT[L]&&DICT[L][k])||DICT.en[k]||k;
 
 function applyStaticLabels(){
-  try{
-    document.documentElement.lang=L;
-    $$("[data-l]").forEach(el=>{const val=t(el.dataset.l);if(val)el.textContent=val});
-    $$("[data-p]").forEach(el=>{el.placeholder=t(el.dataset.p)});
-    $$(".lg").forEach(s=>{s.value=L});
-  }catch{}
+  document.documentElement.lang=L;
+  $$("[data-l]").forEach(el=>{el.textContent=t(el.dataset.l)});
+  $$("[data-p]").forEach(el=>{el.placeholder=t(el.dataset.p)});
+  $$(".lg").forEach(s=>{s.value=L});
 }
 
 $$(".lg").forEach(s=>{
   s.innerHTML=LG.map(code=>`<option value="${code}">${LN[code]}</option>`).join("");
   s.value=L;
   s.onchange=()=>{
-    L=s.value==="en"?"en":"es";
-    try{localStorage.wbl=L}catch{}
+    L=s.value;
+    localStorage.wbl=L;
     applyStaticLabels();
-    try{subsUI();home();renderCalendar();renderExams();drawPlans2D();previewExport()}catch{}
+    if(!$("#app").hidden){subsUI();home();renderCalendar();renderExams();drawPlans2D();previewExport()}
   };
 });
 
@@ -414,10 +488,10 @@ $$(".th").forEach(b=>{
   b.textContent=document.documentElement.dataset.theme=="dark"?"☀":"☾";
 });
 
-let S={docs:[],notes:[],voices:[],tasks:[],exams:[],subs:[],sub:null,plans:[],examSeed:0};
+let S={docs:[],notes:[],voices:[],tasks:[],exams:[],subs:[],sub:null,plans:[]};
 function loadSavedState(){
   try{
-    const raw=localStorage.webook_full_state_v13;
+    const raw=localStorage.webook_full_state_v8;
     if(raw){
       const parsed=JSON.parse(raw);
       S={...S,...parsed,
@@ -433,22 +507,15 @@ function loadSavedState(){
           revealed:e.revealed||{}
         })):[],
         subs:Array.isArray(parsed.subs)?parsed.subs:[],
-        plans:Array.isArray(parsed.plans)?parsed.plans.map(p=>({...p,annos:Array.isArray(p.annos)?p.annos:[]})):[],
-        examSeed:Number(parsed.examSeed||0)
+        plans:Array.isArray(parsed.plans)?parsed.plans.map(p=>({...p,annos:Array.isArray(p.annos)?p.annos:[]})):[]
       };
     }
   }catch{}
 }
 function save(){
-  try{localStorage.webook_full_state_v13=JSON.stringify(S)}catch{}
+  try{localStorage.webook_full_state_v8=JSON.stringify(S)}catch{}
 }
 loadSavedState();
-
-try{
-  if(window.pdfjsLib && pdfjsLib.GlobalWorkerOptions){
-    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  }
-}catch{}
 
 async function extractPdfText(file){
   if(!window.pdfjsLib)return "";
@@ -541,191 +608,240 @@ function buildTopicExamRecommendation(topicsBucket){
     : "Recommendation (1–2 topics): review core definitions and conditions in depth, solve varied difficulty exercises, and debate your answers to sharpen reasoning.";
 }
 
-function pickVariant(pool,seed,count){
-  const copy=[...pool];
-  const out=[];
-  let idx=Math.abs(seed)%copy.length;
-  while(out.length<count&&copy.length){
-    out.push(copy[idx%copy.length]);
-    copy.splice(idx%copy.length,1);
-    if(copy.length)idx=(idx+3)%copy.length;
+function pickCleanExamTopic(label){
+  const sb=S.subs.find(x=>String(x.id)===String(S.sub));
+  if(sb&&sb.name&&sb.name.trim())return sb.name.trim();
+  const cleaned=(label||"").replace(/\.[a-z0-9]{2,5}$/i,"").trim();
+  const autoFilePattern=/^(captura|screenshot|img_|dsc_|doc_|archivo|imagen|foto|simulacro|mock)/i;
+  if(!cleaned||autoFilePattern.test(cleaned)){
+    return L==="es"?"este tema del programa":"this course topic";
   }
-  return out.map((q,i)=>({...q,id:`q${i+1}`,label:`Consigna ${i+1} — ${q.tag}`}));
+  return cleaned;
 }
 
-function buildExtensiveExamQuestions(text,mode="full",seed=0){
-  const domain=detectSubjectDomain(text,"");
+function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
   const es=L==="es";
-  const subj=(S.subs.find(x=>String(x.id)===String(S.sub))?.name)||"";
-  const topicFocus=subj
-    ? (es?`los temas de ${subj}`:`${subj} topics`)
-    : (es?"los temas del parcial":"the exam topics");
+  const topic=pickCleanExamTopic(label);
+  const seed=Math.max(1,Number(variantSeed)||1);
 
-  const easyPool=[
-    {
-      tag:es?"Guía directa":"Guided check",
-      prompt:es
-        ? `En ${topicFocus}, elegí un concepto o fórmula que ya tengas claro y explicá en 2 o 3 líneas cuándo conviene aplicarlo.`
-        : `For ${topicFocus}, pick a concept or formula you already know and explain in 2–3 lines when it applies.`,
-      solution:es
-        ? `Respuesta orientativa: indicá qué representa el concepto, qué datos necesitás y qué condición debe cumplirse para aplicarlo.`
-        : `Guide answer: state what the concept represents, what data is needed, and which condition must hold.`
-    },
-    {
-      tag:es?"Verdadero / Falso simple":"Simple True / False",
-      prompt:es
-        ? `Verdadero o Falso: "Antes de resolver un ejercicio de ${topicFocus}, conviene identificar qué se pide y qué datos o unidades tenemos."`
-        : `True or False: "Before solving a ${topicFocus} problem, it helps to identify what is asked and what data or units are given."`,
-      solution:es
-        ? `Respuesta: Verdadero. Ordenar datos, incógnitas y condiciones evita equivocarse de procedimiento.`
-        : `Answer: True. Organizing givens, unknowns, and conditions prevents picking the wrong method.`
-    },
-    {
-      tag:es?"Opción guiada":"Guided multiple choice",
-      prompt:es
-        ? `Si en ${topicFocus} dudás entre dos procedimientos:\nA) Probás uno y verificás si cumple las condiciones\nB) Adivinás sin revisar el enunciado\nC) Ignorás las unidades o signos\nD) Salteás la verificación final`,
-        : `If unsure between two methods in ${topicFocus}:\nA) Test one and check if conditions hold\nB) Guess without re-reading the prompt\nC) Ignore units or signs\nD) Skip the final check`,
-      solution:es
-        ? `Respuesta: A. Verificar condiciones y coherencia del resultado es la forma más segura de elegir bien.`
-        : `Answer: A. Checking conditions and result consistency is the safest way to choose.`
-    },
-    {
-      tag:es?"Primer paso":"First step",
-      prompt:es
-        ? `Escribí cuál sería tu primer paso al empezar un problema de ${topicFocus} para no quedarte trabado.`
-        : `Write what your very first step would be when starting a ${topicFocus} problem so you do not get stuck.`,
-      solution:es
-        ? `Respuesta orientativa: traducir el enunciado a notación/datos conocidos y anotar la definición o fórmula base del tema.`
-        : `Guide answer: translate the prompt into known data/notation and write down the core definition or formula.`
-    },
-    {
-      tag:es?"Repaso rápido":"Quick recall",
-      prompt:es
-        ? `Mencioná dos palabras clave o ideas centrales de ${topicFocus} que suelas ver en clase.`
-        : `Name two key terms or central ideas from ${topicFocus} that often come up in class.`,
-      solution:es
-        ? `Respuesta orientativa: nombrá dos términos centrales y explicá con tus palabras cómo se relacionan entre sí.`
-        : `Guide answer: name two core terms and explain in your own words how they connect.`
-    }
-  ];
+  const banks={
+    easy: es ? [
+      {
+        tag:"Paso inicial",
+        prompt:`Empezando simple: ¿qué idea principal recordás o podés resumir en 2 líneas sobre ${topic}?`,
+        solution:`Guía: nombrar el concepto central de ${topic} y qué problema ayuda a resolver.`
+      },
+      {
+        tag:"Verdadero / Falso guiado",
+        prompt:`Pista: pensá en cómo se estudia sin confundirse.\nV o F: "Conviene comprender primero qué significa una idea o regla antes de intentar aplicarla de memoria."`,
+        solution:`Respuesta: Verdadero. Entender qué significa y cuándo se usa evita errores cuando el enunciado cambia.`
+      },
+      {
+        tag:"Opción guiada",
+        prompt:`Si un ejercicio de ${topic} parece difícil al principio, ¿qué ayuda más para destrabarlo?\nA) Anotar qué pide la pregunta, qué datos tenés y qué regla se relaciona\nB) Dejarlo en blanco sin probar ningún planteo\nC) Usar cualquier fórmula sin mirar las condiciones\nD) Adivinar al azar`,
+        solution:`Respuesta: A. Ordenar datos, consigna y concepto asociado da un primer paso claro.`
+      },
+      {
+        tag:"Ejemplo sencillo",
+        prompt:`Escribí un ejemplo simple o cotidiano donde se vea reflejado algún aspecto de ${topic}.`,
+        solution:`Guía: un ejemplo claro y cercano ayuda a fijar el concepto sin depender de memoria literal.`
+      },
+      {
+        tag:"Punto a reforzar",
+        prompt:`¿Qué parte de ${topic} sentís más floja hoy? Anotala para repasarla puntualmente.`,
+        solution:`Guía: ubicar qué punto cuesta más permite repasar justo ahí y volver a intentarlo.`
+      }
+    ] : [
+      {
+        tag:"First step",
+        prompt:`Starting simple: what main idea can you state in 2 lines about ${topic}?`,
+        solution:`Guide: state the central concept of ${topic} and what it is used for.`
+      },
+      {
+        tag:"Guided True / False",
+        prompt:`Hint: think about good study order.\nT or F: "Understanding what a rule means comes before trying to apply it from memory."`,
+        solution:`Answer: True. Knowing meaning and conditions prevents errors when wording changes.`
+      },
+      {
+        tag:"Guided Choice",
+        prompt:`When a ${topic} question looks tough at first, what helps you start?\nA) List what is asked, what data is given, and the matching concept\nB) Leave it blank without trying\nC) Pick a formula without checking conditions\nD) Guess randomly`,
+        solution:`Answer: A. Breaking down the prompt and matching concepts gives a clear starting step.`
+      },
+      {
+        tag:"Simple example",
+        prompt:`Give a simple or everyday example connected to ${topic}.`,
+        solution:`Guide: a straightforward example reinforces the idea naturally.`
+      },
+      {
+        tag:"Focus check",
+        prompt:`Which part of ${topic} feels least clear right now? Note it here to review first.`,
+        solution:`Guide: pinpointing unclear spots helps target your next review.`
+      }
+    ],
 
-  const theoryPool=[
-    {
-      tag:es?"Definición formal":"Formal definition",
-      prompt:es
-        ? `Enunciá con precisión la definición de un concepto central de ${topicFocus} y señalá sus hipótesis o condiciones necesarias.`
-        : `State precisely the definition of a core concept in ${topicFocus} and list its necessary hypotheses or conditions.`,
-      solution:es
-        ? `Respuesta orientativa: una definición correcta especifica tanto el objeto/propiedad como las condiciones bajo las cuales vale.`
-        : `Guide answer: a sound definition specifies both the concept/property and the conditions required for validity.`
-    },
-    {
-      tag:es?"Justificación teórica":"Theoretical justification",
-      prompt:es
-        ? `Explicá por qué en ${topicFocus} no alcanza con dar un resultado numérico o una respuesta suelta si el parcial pide justificar.`
-        : `Explain why in ${topicFocus} giving a bare answer or number is not enough when an exam asks for justification.`,
-      solution:es
-        ? `Respuesta orientativa: la justificación muestra qué propiedad, definición o criterio respalda cada paso y excluye casos inválidos.`
-        : `Guide answer: justification shows which definition, property, or criterion supports each step and rules out invalid cases.`
-    },
-    {
-      tag:es?"Comparación conceptual":"Conceptual contrast",
-      prompt:es
-        ? `Compará dos nociones relacionadas dentro de ${topicFocus} y explicá en qué se diferencian.`
-        : `Compare two related notions within ${topicFocus} and explain how they differ.`,
-      solution:es
-        ? `Respuesta orientativa: marcá el rasgo distintivo de cada una y un ejemplo o caso donde no se comportan igual.`
-        : `Guide answer: highlight what distinguishes each one and a case where they behave differently.`
-    },
-    {
-      tag:es?"Condición de validez":"Validity condition",
-      prompt:es
-        ? `¿Qué ocurre en ${topicFocus} si se aplica una regla o propiedad sin cumplir una condición previa? Justificá.`
-        : `What happens in ${topicFocus} if a rule or property is applied without meeting a prerequisite? Justify.`,
-      solution:es
-        ? `Respuesta orientativa: la conclusión puede dejar de ser válida o perder generalidad si falta una hipótesis requerida.`
-        : `Guide answer: the conclusion can become invalid or lose generality when a required condition is missing.`
-    },
-    {
-      tag:es?"Síntesis teórica":"Theory synthesis",
-      prompt:es
-        ? `Resumí en 3 líneas cómo se conecta la teoría de ${topicFocus} con la resolución de consignas de parcial.`
-        : `Summarize in 3 lines how theory in ${topicFocus} connects to solving exam items.`,
-      solution:es
-        ? `Respuesta orientativa: la teoría define qué herramienta corresponde usar y qué comprobar antes y después de operar.`
-        : `Guide answer: theory determines which tool to use and what to verify before and after working through it.`
-    }
-  ];
+    theory: es ? [
+      {
+        tag:"Definición y alcance",
+        prompt:`Definí con precisión el concepto central de ${topic} y explicá bajo qué condiciones o supuestos es válido.`,
+        solution:`Respuesta: definición clara, propiedades principales y condiciones necesarias para su validez.`
+      },
+      {
+        tag:"Comparación conceptual",
+        prompt:`Compará dos conceptos o criterios clave dentro de ${topic}: señalá en qué se parecen y en qué se diferencian.`,
+        solution:`Respuesta: indicar similitud base y diferencia concreta (definición, condición o efecto).`
+      },
+      {
+        tag:"Condiciones y límites",
+        prompt:`¿Qué ocurre si se aplica un resultado o procedimiento de ${topic} sin que se cumplan sus hipótesis?`,
+        solution:`Respuesta: el resultado puede dejar de ser válido o perder sentido teórico al faltar las hipótesis.`
+      },
+      {
+        tag:"Justificación teórica",
+        prompt:`Explicá por qué la justificación teórica es indispensable en un examen de ${topic} además del resultado final.`,
+        solution:`Respuesta: justificar muestra que se domina el criterio y no solo un cálculo o respuesta aislada.`
+      }
+    ] : [
+      {
+        tag:"Definition & scope",
+        prompt:`Define the core concept of ${topic} precisely and state the conditions required for it to hold.`,
+        solution:`Answer: clear definition, key properties, and required validity conditions.`
+      },
+      {
+        tag:"Conceptual comparison",
+        prompt:`Compare two key concepts or criteria in ${topic}: how are they similar and how do they differ?`,
+        solution:`Answer: state shared ground and exact distinction in definition, condition, or role.`
+      },
+      {
+        tag:"Conditions & limits",
+        prompt:`What happens if a rule or method in ${topic} is used when its hypotheses are not met?`,
+        solution:`Answer: conclusions can fail or lose validity when required assumptions do not hold.`
+      },
+      {
+        tag:"Theoretical justification",
+        prompt:`Explain why theoretical justification matters on a ${topic} exam beyond the final answer.`,
+        solution:`Answer: justification proves sound reasoning rather than lucky or unverified steps.`
+      }
+    ],
 
-  const hardPool=[
-    {
-      tag:es?"Caso límite":"Edge case",
-      prompt:es
-        ? `Planteá un caso límite o excepción en ${topicFocus} donde la intuición rápida suele fallar y explicá cómo analizarlo.`
-        : `Set up an edge case or exception in ${topicFocus} where quick intuition often fails, and explain how to analyze it.`,
-      solution:es
-        ? `Respuesta orientativa: identificá el caso frontera (cero, singularidad, dependencia o cambio de régimen) y verificá la definición.`
-        : `Guide answer: identify the boundary case (zero, singularity, dependence, or regime shift) and check the definition.`
-    },
-    {
-      tag:es?"Demo / Deducción":"Proof / Deduction",
-      prompt:es
-        ? `Mostrá el encadenamiento lógico paso a paso para deducir o demostrar una propiedad clave en ${topicFocus}.`
-        : `Show the step-by-step logical chain to deduce or prove a key property in ${topicFocus}.`,
-      solution:es
-        ? `Respuesta orientativa: partí de las hipótesis dadas, aplicá definiciones o propiedades válidas en cada paso y llegá a la tesis.`
-        : `Guide answer: start from given hypotheses, apply valid definitions or rules step by step, and reach the conclusion.`
-    },
-    {
-      tag:es?"Trampa de parcial":"Exam trap",
-      prompt:es
-        ? `En un parcial exigente de ${topicFocus}, ¿qué error sutil suele costar puntos y cómo lo detectás antes de entregar?`
-        : `On a demanding ${topicFocus} exam, what subtle error often costs points and how do you catch it before submitting?`,
-      solution:es
-        ? `Respuesta orientativa: revisar supuestos implícitos, signos/direcciones, casos no triviales y coherencia dimensional o lógica.`
-        : `Guide answer: check hidden assumptions, signs/directions, non-trivial cases, and dimensional or logical consistency.`
-    },
-    {
-      tag:es?"Planteo integral":"Full problem setup",
-      prompt:es
-        ? `Armá el planteo completo de un problema exigente de ${topicFocus}: qué variables definís, qué condiciones planteás y qué comprobás al final.`
-        : `Build a complete setup for a challenging ${topicFocus} problem: what variables you define, what conditions you write, and what you check at the end.`,
-      solution:es
-        ? `Respuesta orientativa: definí variables claramente, planteá ecuaciones/condiciones exactas y verificá la solución en el enunciado original.`
-        : `Guide answer: define variables clearly, set up exact equations/conditions, and check the solution against the original prompt.`
-    },
-    {
-      tag:es?"Análisis crítico":"Critical analysis",
-      prompt:es
-        ? `Evaluá la afirmación: "Si un procedimiento funciona en un ejemplo particular de ${topicFocus}, siempre es válido en general." Justificá.`
-        : `Evaluate: "If a procedure works on one specific example in ${topicFocus}, it is always valid in general." Justify.`,
-      solution:es
-        ? `Respuesta: Falso en general. Un ejemplo particular no prueba universalidad ni cubre todos los casos posibles.`
-        : `Answer: False in general. One specific example does not prove universality or cover all possible cases.`
-    }
-  ];
+    hard: es ? [
+      {
+        tag:"Caso límite / Trampa",
+        prompt:`Analizá un caso límite o extremo de ${topic} donde la intuición rápida suele llevar a error.`,
+        solution:`Respuesta: revisar bordes, ceros, casos degenerados o supuestos omitidos antes de responder.`
+      },
+      {
+        tag:"Contraejemplo o refutación",
+        prompt:`Evaluá y justificá (o proponé un contraejemplo): "Si una propiedad se cumple en un caso particular de ${topic}, siempre se cumple en todos los casos."`,
+        solution:`Respuesta: Falso. Que funcione en un caso particular no prueba validez general sin cumplir todas las condiciones.`
+      },
+      {
+        tag:"Error típico de parcial",
+        prompt:`¿Cuál es el error más frecuente y costoso al rendir ${topic} y cómo lo controlás antes de cerrar el examen?`,
+        solution:`Respuesta: omitir hipótesis, unidades, signos o casos especiales; se controla revisando supuestos y coherencia.`
+      },
+      {
+        tag:"Resolución rigurosa",
+        prompt:`Planteá la resolución completa y rigurosa de un problema exigente de ${topic}, justificando cada paso y validando el cierre.`,
+        solution:`Respuesta: planteo ordenado, justificación paso a paso y verificación de coherencia final.`
+      }
+    ] : [
+      {
+        tag:"Edge case / Trap",
+        prompt:`Analyze a boundary or edge case in ${topic} where quick intuition often fails.`,
+        solution:`Answer: check boundary values, special/degenerate cases, and hidden assumptions first.`
+      },
+      {
+        tag:"Counterexample check",
+        prompt:`Evaluate and justify (or give a counterexample): "If a property holds in one specific case of ${topic}, it always holds generally."`,
+        solution:`Answer: False. One specific case does not guarantee general validity without full conditions.`
+      },
+      {
+        tag:"Common exam trap",
+        prompt:`What is a frequent high-cost mistake on a ${topic} exam and how do you catch it before finishing?`,
+        solution:`Answer: missing assumptions, units, signs, or edge cases; caught by checking constraints and sanity.`
+      },
+      {
+        tag:"Rigorous solution",
+        prompt:`Set up a complete, rigorous solution for a demanding ${topic} problem, justifying each step and checking the result.`,
+        solution:`Answer: structured setup, justified steps, and final consistency check.`
+      }
+    ],
 
-  const fullPool=[easyPool[0],theoryPool[0],hardPool[1],easyPool[2],hardPool[2],theoryPool[2]];
+    full: es ? [
+      {
+        tag:"Teoría y aplicación",
+        prompt:`Explicá el concepto central de ${topic} y mostrá con un ejemplo concreto cómo se aplica.`,
+        solution:`Respuesta: definición clara del concepto + ejemplo concreto donde se vea su uso.`
+      },
+      {
+        tag:"Verdadero o Falso justificado",
+        prompt:`Indicá si es Verdadero o Falso y justificá: "En ${topic}, revisar las condiciones del enunciado antes de resolver ayuda a evitar errores."`,
+        solution:`Respuesta: Verdadero. Verificar condiciones evita aplicar métodos fuera de su alcance.`
+      },
+      {
+        tag:"Multiple Choice",
+        prompt:`¿Cuál es una estrategia sólida para resolver un ejercicio de ${topic}?\nA) Identificar datos y condiciones, elegir el criterio adecuado y verificar el resultado\nB) Aplicar una fórmula sin leer las condiciones\nC) Ignorar unidades o justificaciones\nD) Responder sin revisar lo pedido`,
+        solution:`Respuesta: A. Analizar condiciones, aplicar el criterio correcto y verificar es la forma más segura.`
+      },
+      {
+        tag:"Planteo práctico",
+        prompt:`Redactá el planteo completo (datos, incógnita, criterio/fórmula y verificación) para un ejercicio representativo de ${topic}.`,
+        solution:`Respuesta: datos, incógnita, planteo/método ordenado y comprobación final.`
+      }
+    ] : [
+      {
+        tag:"Theory & application",
+        prompt:`Explain the core concept of ${topic} and show with a concrete example how it applies.`,
+        solution:`Answer: clear definition plus a concrete example showing how it works.`
+      },
+      {
+        tag:"Justified True / False",
+        prompt:`State True or False and justify: "In ${topic}, checking the problem's conditions before solving helps prevent errors."`,
+        solution:`Answer: True. Checking conditions avoids applying methods outside their valid scope.`
+      },
+      {
+        tag:"Multiple Choice",
+        prompt:`What is a solid strategy for a ${topic} problem?\nA) Identify data and conditions, choose the right method, and check the result\nB) Apply a formula without checking conditions\nC) Skip units or justifications\nD) Answer without re-reading what is asked`,
+        solution:`Answer: A. Checking conditions, choosing the right method, and verifying works best.`
+      },
+      {
+        tag:"Practical setup",
+        prompt:`Write out a full setup (given data, unknown, method/formula, and check) for a representative ${topic} problem.`,
+        solution:`Answer: givens, unknown, structured setup/method, and final check.`
+      }
+    ]
+  };
 
-  const domainExtra=domain==="algebra"
-    ? [
-        {
-          tag:es?"Álgebra / Espacios":"Algebra / Spaces",
-          prompt:es?`Analizá cuándo un conjunto de vectores en R³ genera todo el espacio o es linealmente independiente, y qué relación tiene con el rango.`:`Analyze when vectors in R³ span the whole space or are linearly independent, and how that relates to rank.`,
-          solution:es?`Respuesta orientativa: vinculá cantidad de vectores, dimensión del espacio, rango de la matriz asociada y soluciones del sistema.`:`Guide answer: connect number of vectors, space dimension, rank of the associated matrix, and system solutions.`
-        },
-        {
-          tag:es?"Sistemas y Planos":"Systems & Planes",
-          prompt:es?`Explicá cómo interpretar geométricamente un sistema lineal o la ecuación normal de un plano en R³.`:`Explain how to interpret a linear system or the normal equation of a plane in R³ geometrically.`,
-          solution:es?`Respuesta orientativa: relacioná intersección de planos/rectas, ortogonalidad del vector normal y existencia/unicidad de solución.`:`Guide answer: connect intersection of planes/lines, normal vector orthogonality, and existence/uniqueness of solutions.`
-        }
-      ]
-    : [];
+  const baseList=banks[mode]||banks.full;
+  const rotated=baseList.map((_,idx)=>baseList[(idx+(seed-1))%baseList.length]);
+  const questions=rotated.map((item,idx)=>({
+    id:`q${idx+1}_v${seed}`,
+    label: es
+      ? `Consigna ${idx+1} — ${item.tag}`
+      : `Item ${idx+1} — ${item.tag}`,
+    prompt:item.prompt,
+    solution:item.solution
+  }));
 
-  if(mode==="easy")return pickVariant([...easyPool,...domainExtra],seed+1,4);
-  if(mode==="theory")return pickVariant([...theoryPool,...domainExtra],seed+5,4);
-  if(mode==="hard")return pickVariant([...hardPool,...domainExtra],seed+9,5);
-  return pickVariant([...fullPool,...domainExtra],seed+3,5);
+  const snippets=extractKeyPhrases(text||"",4);
+  if(snippets.length){
+    const chosen=snippets[(seed-1)%snippets.length];
+    const shortQuote=chosen.slice(0,130)+(chosen.length>130?"...":"");
+    questions.push({
+      id:`q_txt_v${seed}`,
+      label: es
+        ? `Consigna ${questions.length+1} — Según el texto cargado`
+        : `Item ${questions.length+1} — From Loaded Text`,
+      prompt: es
+        ? `A partir de este fragmento de tu apunte: "${shortQuote}", explicá qué implica y cómo se conecta con ${topic}.`
+        : `Based on this excerpt from your notes: "${shortQuote}", explain what it implies and how it connects to ${topic}.`,
+      solution: es
+        ? `Respuesta: vinculá la idea del fragmento con el concepto central de ${topic} y verificá sus condiciones.`
+        : `Answer: connect the excerpt's point to ${topic} and check its conditions.`
+    });
+  }
+
+  return questions;
 }
 
 function debateQuestionAttempt(qObj,userAttempt){
@@ -753,6 +869,7 @@ function debateQuestionAttempt(qObj,userAttempt){
   return lines.join("\n");
 }
 
+/* Administra exclusivamente lo clave en los Post-its (síntesis corta hasta 110 caracteres) */
 function addKeyPostitsFromSummary(doc,summaryText){
   const existingPostits=S.notes.filter(n=>n.doc===doc.id&&n.kind==="postit");
   const existingSet=new Set(existingPostits.map(n=>n.text));
@@ -774,6 +891,7 @@ function addKeyPostitsFromSummary(doc,summaryText){
   renderNotesPanel(doc.id);
 }
 
+/* Navegación */
 $$("#side nav button").forEach(b=>b.onclick=()=>{
   $$(".v").forEach(v=>v.hidden=v.id!="v-"+b.dataset.v);
   $$("#side nav button").forEach(x=>x.classList.toggle("on",x==b));
@@ -785,6 +903,7 @@ $$("#side nav button").forEach(b=>b.onclick=()=>{
   if(b.dataset.v=="home")home();
 });
 
+/* Materias */
 function subsUI(){
   const opts=`<option value="">${esc(t("no_sub"))}</option>`+S.subs.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");
   $("#sbs").innerHTML=opts;$("#sbs").value=S.sub||"";
@@ -794,7 +913,14 @@ function subsUI(){
 
 $("#sbs").onchange=()=>{
   S.sub=$("#sbs").value||null;
-  save();refreshDocSelect();drawNb();drawPlans2D();home();renderCalendar();renderExams();previewExport();
+  save();
+  refreshDocSelect();
+  drawNb();
+  drawPlans2D();
+  home();
+  renderCalendar();
+  renderExams();
+  previewExport();
 };
 
 $("#sa").onclick=()=>{
@@ -812,6 +938,7 @@ function refreshDocSelect(){
   }
 }
 
+/* Inicio */
 function home(){
   const sb=S.subs.find(x=>x.id==S.sub);
   $("#hi").textContent=sb?sb.name:"WeBook";
@@ -839,6 +966,7 @@ $("#qs").onclick=()=>{
 };
 $("#qi").onkeydown=e=>e.key=="Enter"&&$("#qs").click();
 
+/* Cuaderno */
 const curDoc=()=>S.docs.find(d=>String(d.id)===String($("#ds").value))||null;
 
 $("#uf").onchange=async e=>{
@@ -848,18 +976,32 @@ $("#uf").onchange=async e=>{
   const isPdf=f.type==="application/pdf"||/\.pdf$/i.test(f.name);
   const isText=f.type.startsWith("text/")||/\.(txt|md)$/i.test(f.name);
   try{
-    if(isText)content=await f.text();
-    else if(isPdf)content=await extractPdfText(f);
+    if(isText){
+      content=await f.text();
+    }else if(isPdf){
+      content=await extractPdfText(f);
+    }
     const doc={id:String(Date.now()),name:f.name,sub:S.sub,content,lastAiOutput:""};
-    S.docs.push(doc);save();refreshDocSelect();$("#ds").value=doc.id;drawNb();$("#st").textContent=f.name;
-  }catch(err){$("#st").textContent=err.message||"Error"}
+    S.docs.push(doc);
+    save();
+    refreshDocSelect();
+    $("#ds").value=doc.id;
+    drawNb();
+    $("#st").textContent=f.name;
+  }catch(err){
+    $("#st").textContent=err.message||"Error";
+  }
 };
 
 $("#ds").onchange=drawNb;
 
 function drawNb(){
   const d=curDoc();
-  if(!d){$("#rd").textContent="";renderNotesPanel(null);return}
+  if(!d){
+    $("#rd").textContent="";
+    renderNotesPanel(null);
+    return;
+  }
   $("#rd").textContent=d.content||`[${d.name}]`;
   renderNotesPanel(d.id);
 }
@@ -874,21 +1016,32 @@ function runDocStudy(promptText,isSummary=false){
   $("#ans").hidden=false;
   const out=isSummary?buildDocSummaryLocal(d):answerFromTextLocal(promptText,d);
   d.lastAiOutput=out;
-  if(isSummary)addKeyPostitsFromSummary(d,out);
+  if(isSummary){
+    addKeyPostitsFromSummary(d,out);
+  }
   save();
   $("#ans").textContent=out;
 }
 
 $("#sm").onclick=()=>runDocStudy("Summary & key notes",true);
-$("#qa").onclick=()=>{const q=$("#q").value.trim();if(!q)return;runDocStudy(q,false);$("#q").focus()};
+$("#qa").onclick=()=>{
+  const q=$("#q").value.trim();if(!q)return;
+  runDocStudy(q,false);
+  $("#q").focus();
+};
 $("#q").onkeydown=e=>e.key=="Enter"&&$("#qa").click();
 
 function saveTextNote(kind){
   let val=$("#nt").value.trim();if(!val)return;
-  if(kind==="postit"&&val.length>110)val=val.slice(0,107).trim()+"...";
+  if(kind==="postit"&&val.length>110){
+    val=val.slice(0,107).trim()+"...";
+  }
   const docId=curDoc()?.id||null;
   S.notes.push({id:String(Date.now()),doc:docId,sub:S.sub,kind,text:val});
-  $("#nt").value="";save();renderNotesPanel(docId);$("#nt").focus();
+  $("#nt").value="";
+  save();
+  renderNotesPanel(docId);
+  $("#nt").focus();
 }
 $("#mgn").onclick=()=>saveTextNote("note");
 $("#pit").onclick=()=>saveTextNote("postit");
@@ -902,11 +1055,14 @@ function fmtDur(s){
 function renderNotesPanel(docId){
   const listNotes=S.notes.filter(n=>n.doc==docId);
   const listVoices=S.voices.filter(v=>v.doc==docId||(!v.doc&&v.sub==S.sub));
-  let html=listNotes.map(n=>`
+  let html="";
+
+  html+=listNotes.map(n=>`
     <div class="${n.kind=="postit"?"pi":"mg"}">
       <button type="button" class="x" onclick="delNote('${n.id}')">×</button>
       ${esc(n.text)}
     </div>`).join("");
+
   html+=listVoices.map(v=>`
     <div class="voice-card">
       <button type="button" class="x" onclick="delVoice('${v.id}')">×</button>
@@ -914,64 +1070,117 @@ function renderNotesPanel(docId){
       <small class="mut">(${esc(v.duration)})</small>
       ${v.audioDataUrl?`<audio controls src="${v.audioDataUrl}" style="width:100%;height:32px;margin-top:6px"></audio>`:""}
     </div>`).join("");
+
   $("#nl").innerHTML=html;
 }
 
-window.delNote=id=>{S.notes=S.notes.filter(n=>String(n.id)!==String(id));save();renderNotesPanel(curDoc()?.id||null)};
-window.delVoice=id=>{S.voices=S.voices.filter(v=>String(v.id)!==String(id));save();renderNotesPanel(curDoc()?.id||null)};
-window.renameVoice=(id,val)=>{const item=S.voices.find(v=>String(v.id)===String(id));if(item){item.title=val.trim()||"Audio";save();previewExport()}};
+window.delNote=id=>{
+  S.notes=S.notes.filter(n=>String(n.id)!==String(id));
+  save();renderNotesPanel(curDoc()?.id||null);
+};
+window.delVoice=id=>{
+  S.voices=S.voices.filter(v=>String(v.id)!==String(id));
+  save();renderNotesPanel(curDoc()?.id||null);
+};
+window.renameVoice=(id,val)=>{
+  const item=S.voices.find(v=>String(v.id)===String(id));
+  if(item){item.title=val.trim()||"Audio";save();previewExport()}
+};
 
+/* Grabadora de voz */
 let mr,recT,sec=0,recStart=0;
 $("#rec").onclick=async()=>{
   if(mr&&mr.state=="recording"){mr.stop();return}
   try{
     const strm=await navigator.mediaDevices.getUserMedia({audio:true});
     mr=new MediaRecorder(strm);
-    const chunks=[];sec=0;recStart=Date.now();
-    $("#st").textContent="";$("#rec").classList.add("on");$("#rct").textContent="00:00";
+    const chunks=[];
+    sec=0;recStart=Date.now();
+    $("#st").textContent="";
+    $("#rec").classList.add("on");
+    $("#rct").textContent="00:00";
     recT=setInterval(()=>{sec++;$("#rct").textContent=fmtDur(sec)},1000);
     mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
     mr.onstop=async()=>{
-      clearInterval(recT);strm.getTracks().forEach(tr=>tr.stop());
+      clearInterval(recT);
+      strm.getTracks().forEach(tr=>tr.stop());
       const elapsed=Math.max(1,Math.round((Date.now()-recStart)/1000));
       const durStr=fmtDur(Math.max(sec,elapsed));
       const blob=chunks.length?new Blob(chunks,{type:mr.mimeType||"audio/webm"}):null;
       const audioDataUrl=blob?await new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result||""));r.onerror=()=>res("");r.readAsDataURL(blob)}):"";
-      S.voices.push({id:String(Date.now()),doc:curDoc()?.id||null,sub:S.sub,title:`Voice Note ${S.voices.length+1}`,duration:durStr,audioDataUrl});
-      save();renderNotesPanel(curDoc()?.id||null);$("#rec").classList.remove("on");$("#rct").textContent="00:00";
+      const idx=S.voices.length+1;
+      S.voices.push({
+        id:String(Date.now()),
+        doc:curDoc()?.id||null,
+        sub:S.sub,
+        title:`Voice Note ${idx}`,
+        duration:durStr,
+        audioDataUrl
+      });
+      save();
+      renderNotesPanel(curDoc()?.id||null);
+      $("#rec").classList.remove("on");
+      $("#rct").textContent="00:00";
     };
     mr.start();
   }catch{
-    clearInterval(recT);$("#rec").classList.remove("on");$("#rct").textContent="00:00";$("#st").textContent="Mic unavailable";
+    clearInterval(recT);
+    $("#rec").classList.remove("on");
+    $("#rct").textContent="00:00";
+    $("#st").textContent="Mic unavailable";
   }
 };
 
+/* Esquemas 2D/3D y Videos + Medidas y Anotaciones */
 $("#mf").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const reader=new FileReader();
   reader.onload=()=>{
-    S.plans.push({id:String(Date.now()),name:f.name,sub:S.sub,src:String(reader.result||""),isImg:f.type.startsWith("image/"),isVideo:f.type.startsWith("video/"),annos:[]});
+    S.plans.push({
+      id:String(Date.now()),
+      name:f.name,
+      sub:S.sub,
+      src:String(reader.result||""),
+      isImg:f.type.startsWith("image/"),
+      isVideo:f.type.startsWith("video/"),
+      annos:[]
+    });
     save();drawPlans2D();
   };
   reader.readAsDataURL(f);
 };
 
 $("#anno-add").onclick=()=>{
-  const measure=$("#anno-measure").value.trim(), note=$("#anno-text").value.trim();
+  const measure=$("#anno-measure").value.trim();
+  const note=$("#anno-text").value.trim();
   if(!measure&&!note)return;
   const list=S.plans.filter(p=>!S.sub||String(p.sub)===String(S.sub));
   const target=list[list.length-1];
   if(!target){
-    S.plans.push({id:String(Date.now()),name:"2D/3D Piece Sheet",sub:S.sub,src:"",isImg:false,isVideo:false,annos:[{id:String(Date.now()+1),measure,note}]});
+    S.plans.push({
+      id:String(Date.now()),
+      name:"2D/3D Piece Sheet",
+      sub:S.sub,
+      src:"",
+      isImg:false,
+      isVideo:false,
+      annos:[{id:String(Date.now()+1),measure,note}]
+    });
   }else{
-    target.annos=target.annos||[];target.annos.push({id:String(Date.now()+1),measure,note});
+    target.annos=target.annos||[];
+    target.annos.push({id:String(Date.now()+1),measure,note});
   }
-  $("#anno-measure").value="";$("#anno-text").value="";save();drawPlans2D();
+  $("#anno-measure").value="";
+  $("#anno-text").value="";
+  save();drawPlans2D();
 };
 
 function drawPlans2D(){
   const list=S.plans.filter(p=>!S.sub||String(p.sub)===String(S.sub));
-  if(!list.length){$("#plan-viewer").innerHTML=`<span class="mut">${esc(t("no_plan"))}</span>`;return}
+  if(!list.length){
+    $("#plan-viewer").innerHTML=`<span class="mut">${esc(t("no_plan"))}</span>`;
+    return;
+  }
   $("#plan-viewer").innerHTML=list.map(p=>`
     <div style="width:100%;border:1px solid var(--ln);border-radius:6px;padding:12px;background:var(--s)">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -982,26 +1191,39 @@ function drawPlans2D(){
       ${p.isVideo?`<video controls src="${p.src}" style="max-width:100%;max-height:340px;border-radius:4px;display:block;margin-bottom:8px"></video>`:""}
       ${(p.annos||[]).map(a=>`
         <div class="anno-box">
-          <div>${a.measure?`<span class="badge">${esc(a.measure)}</span>`:""} <span>${esc(a.note||"")}</span></div>
+          <div>
+            ${a.measure?`<span class="badge">${esc(a.measure)}</span>`:""}
+            <span>${esc(a.note||"")}</span>
+          </div>
           <button type="button" class="x" style="position:static" onclick="delAnno('${p.id}','${a.id}')">×</button>
         </div>`).join("")}
     </div>`).join("");
 }
 window.delPlan=id=>{S.plans=S.plans.filter(p=>String(p.id)!==String(id));save();drawPlans2D()};
-window.delAnno=(planId,annoId)=>{const p=S.plans.find(x=>String(x.id)===String(planId));if(p){p.annos=(p.annos||[]).filter(a=>String(a.id)!==String(annoId));save();drawPlans2D()}};
+window.delAnno=(planId,annoId)=>{
+  const p=S.plans.find(x=>String(x.id)===String(planId));
+  if(p){p.annos=(p.annos||[]).filter(a=>String(a.id)!==String(annoId));save();drawPlans2D()}
+};
 
+/* Pizarra con texto flotante movible y sin superponerse */
 function makeDraggable(el,container){
   let active=false,ox=0,oy=0;
   el.onpointerdown=e=>{
     if(e.target.closest(".x")||e.target.isContentEditable)return;
-    active=true;const rect=container.getBoundingClientRect();
-    ox=e.clientX-rect.left-el.offsetLeft;oy=e.clientY-rect.top-el.offsetTop;
-    el.setPointerCapture(e.pointerId);el.style.cursor="grabbing";
+    active=true;
+    const rect=container.getBoundingClientRect();
+    ox=e.clientX-rect.left-el.offsetLeft;
+    oy=e.clientY-rect.top-el.offsetTop;
+    el.setPointerCapture(e.pointerId);
+    el.style.cursor="grabbing";
   };
   el.onpointermove=e=>{
-    if(!active)return;const rect=container.getBoundingClientRect();
-    el.style.left=Math.max(0,Math.min(rect.width-el.offsetWidth,e.clientX-rect.left-ox))+"px";
-    el.style.top=Math.max(0,Math.min(rect.height-el.offsetHeight,e.clientY-rect.top-oy))+"px";
+    if(!active)return;
+    const rect=container.getBoundingClientRect();
+    const nx=Math.max(0,Math.min(rect.width-el.offsetWidth,e.clientX-rect.left-ox));
+    const ny=Math.max(0,Math.min(rect.height-el.offsetHeight,e.clientY-rect.top-oy));
+    el.style.left=nx+"px";
+    el.style.top=ny+"px";
   };
   el.onpointerup=()=>{active=false;el.style.cursor="grab"};
 }
@@ -1009,70 +1231,133 @@ function makeDraggable(el,container){
 let wb,textOffsetStep=0;
 function initWb(){
   if(wb)return;wb=1;
-  const c=$("#wbc"),bd=$("#bd");c.width=bd.clientWidth;c.height=bd.clientHeight;
+  const c=$("#wbc"),bd=$("#bd");
+  c.width=bd.clientWidth;c.height=bd.clientHeight;
   const x=c.getContext("2d");let d=0,er=0;
+
   $("#pn").onclick=()=>{er=0;$("#er").classList.remove("on");$("#pn").classList.add("on")};
   $("#er").onclick=()=>{er=1;$("#pn").classList.remove("on");$("#er").classList.add("on")};
+
   const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
   c.onpointerdown=e=>{d=1;const[a,b]=pos(e);x.beginPath();x.moveTo(a,b)};
-  c.onpointermove=e=>{if(!d)return;const[a,b]=pos(e);x.lineWidth=$("#pz").value;x.globalCompositeOperation=er?"destination-out":"source-over";x.strokeStyle=$("#pc").value;x.lineTo(a,b);x.stroke();x.beginPath();x.moveTo(a,b)};
+  c.onpointermove=e=>{
+    if(!d)return;
+    const[a,b]=pos(e);
+    x.lineWidth=$("#pz").value;
+    x.globalCompositeOperation=er?"destination-out":"source-over";
+    x.strokeStyle=$("#pc").value;
+    x.lineTo(a,b);x.stroke();x.beginPath();x.moveTo(a,b);
+  };
   c.onpointerup=()=>d=0;
+
   $("#wb-postit").onclick=()=>{
-    const note=document.createElement("div");note.className="wb-floating";
-    const topPos=64+((textOffsetStep*28)%260), leftPos=64+((textOffsetStep*36)%260);textOffsetStep++;
+    const note=document.createElement("div");
+    note.className="wb-floating";
+    const topPos=64+((textOffsetStep*28)%260);
+    const leftPos=64+((textOffsetStep*36)%260);
+    textOffsetStep++;
     note.style.cssText=`position:absolute;left:${leftPos}px;top:${topPos}px;width:180px;min-height:105px;padding:10px 24px 10px 10px;background:var(--pi);color:#2f2e22;border-radius:4px;box-shadow:0 3px 8px #0002;cursor:grab;z-index:3;white-space:pre-wrap`;
     note.innerHTML=`<button type="button" class="x">×</button><div contenteditable="true" style="outline:none;min-height:68px">Post-it</div>`;
-    makeDraggable(note,bd);note.querySelector(".x").onclick=()=>note.remove();bd.appendChild(note);
+    makeDraggable(note,bd);
+    note.querySelector(".x").onclick=()=>note.remove();
+    bd.appendChild(note);
   };
+
   const addBoardText=()=>{
     const txt=$("#wb-txt-in").value.trim();if(!txt)return;
-    const box=document.createElement("div");box.className="wb-floating";
-    const topPos=48+((textOffsetStep*38)%300), leftPos=48+((textOffsetStep*42)%280);textOffsetStep++;
-    box.style.cssText=`position:absolute;left:${leftPos}px;top:${topPos}px;padding:6px 24px 6px 10px;background:var(--s);border:1px dashed var(--ln);border-radius:6px;color:${$("#pc").value};font:600 18px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:grab;z-index:3;user-select:none`;
+    const box=document.createElement("div");
+    box.className="wb-floating";
+    const topPos=48+((textOffsetStep*38)%300);
+    const leftPos=48+((textOffsetStep*42)%280);
+    textOffsetStep++;
+    box.style.cssText=`position:absolute;left:${leftPos}px;top:${topPos}px;padding:6px 24px 6px 10px;background:color-mix(in srgb, var(--s) 88%, transparent);border:1px dashed var(--ln);border-radius:6px;color:${$("#pc").value};font:600 18px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:grab;z-index:3;user-select:none`;
     box.innerHTML=`<button type="button" class="x">×</button><span>${esc(txt)}</span>`;
-    makeDraggable(box,bd);box.querySelector(".x").onclick=()=>box.remove();bd.appendChild(box);
-    $("#wb-txt-in").value="";$("#wb-txt-in").focus();
+    makeDraggable(box,bd);
+    box.querySelector(".x").onclick=()=>box.remove();
+    bd.appendChild(box);
+    $("#wb-txt-in").value="";
+    $("#wb-txt-in").focus();
   };
   $("#wb-txt-btn").onclick=addBoardText;
   $("#wb-txt-in").onkeydown=e=>e.key=="Enter"&&addBoardText();
-  $("#wc").onclick=()=>{x.clearRect(0,0,c.width,c.height);bd.querySelectorAll(".wb-floating").forEach(el=>el.remove());textOffsetStep=0};
+
+  $("#wc").onclick=()=>{
+    x.clearRect(0,0,c.width,c.height);
+    bd.querySelectorAll(".wb-floating").forEach(el=>el.remove());
+    textOffsetStep=0;
+  };
+
   $("#img-upload").onchange=e=>{
     const f=e.target.files[0];if(!f)return;
     const reader=new FileReader();
     reader.onload=()=>{
-      const wrap=document.createElement("div");wrap.className="wb-floating";
+      const wrap=document.createElement("div");
+      wrap.className="wb-floating";
       wrap.style.cssText="position:absolute;left:40px;top:40px;max-width:260px;cursor:grab;z-index:2;border:1px solid var(--ln);border-radius:6px;background:var(--s);padding:4px;box-shadow:0 2px 6px #0002";
       wrap.innerHTML=`<button type="button" class="x">×</button><img src="${reader.result}" alt="${esc(f.name)}" style="display:block;max-width:100%;max-height:200px;border-radius:4px;pointer-events:none">`;
-      makeDraggable(wrap,bd);wrap.querySelector(".x").onclick=()=>wrap.remove();bd.appendChild(wrap);$("#wb-status").textContent=f.name;
+      makeDraggable(wrap,bd);
+      wrap.querySelector(".x").onclick=()=>wrap.remove();
+      bd.appendChild(wrap);
+      $("#wb-status").textContent=f.name;
     };
     reader.readAsDataURL(f);
   };
 }
 
-$("#ex-topics").onchange=()=>{$("#ex-rec").textContent=buildTopicExamRecommendation($("#ex-topics").value)};
+/* Simulador de Exámenes Extenso + Recomendación por Cantidad de Temas */
+$("#ex-topics").onchange=()=>{
+  $("#ex-rec").textContent=buildTopicExamRecommendation($("#ex-topics").value);
+};
+
 $("#exg").onclick=async()=>{
-  const files=[...($("#exf").files||[])], mode=$("#ex-mode").value||"full", topicsBucket=$("#ex-topics").value||"mid";
+  const files=[...($("#exf").files||[])];
+  const mode=$("#ex-mode").value||"full";
+  const topicsBucket=$("#ex-topics").value||"mid";
   $("#ex-rec").textContent=buildTopicExamRecommendation(topicsBucket);
-  const sb=S.subs.find(x=>String(x.id)===String(S.sub)), subDocs=S.docs.filter(d=>d.sub==S.sub);
+  const sb=S.subs.find(x=>String(x.id)===String(S.sub));
+  const subDocs=S.docs.filter(d=>d.sub==S.sub);
   $("#exs").textContent="...";
   let extractedTexts=[];
   for(const f of files){
-    const isPdf=f.type==="application/pdf"||/\.pdf$/i.test(f.name), isText=f.type.startsWith("text/")||/\.(txt|md)$/i.test(f.name);
-    if(isText)extractedTexts.push(await f.text());
-    else if(isPdf){const txt=await extractPdfText(f);if(txt)extractedTexts.push(txt)}
+    const isPdf=f.type==="application/pdf"||/\.pdf$/i.test(f.name);
+    const isText=f.type.startsWith("text/")||/\.(txt|md)$/i.test(f.name);
+    if(isText){
+      extractedTexts.push(await f.text());
+    }else if(isPdf){
+      const txt=await extractPdfText(f);
+      if(txt)extractedTexts.push(txt);
+    }
   }
-  if(!extractedTexts.length&&subDocs.length)extractedTexts=subDocs.map(d=>d.content||"").filter(Boolean);
-  S.examSeed=(Number(S.examSeed)||0)+1;
-  const verNum=S.examSeed;
-  const modeNames={full:L==="es"?"Examen completo":"Full exam",easy:L==="es"?"Simulacro fácil":"Easy practice",hard:L==="es"?"Simulacro difícil":"Hard challenge",theory:L==="es"?"Enfoque teórico":"Theory focus"};
-  const title=`${sb?.name||(L==="es"?"Simulacro":"Mock Exam")} — ${modeNames[mode]||mode} (v${verNum})`;
-  S.exams.unshift({id:String(Date.now()),sub:S.sub,title,questions:buildExtensiveExamQuestions(extractedTexts.join("\n"),mode,verNum),answers:{},debates:{},revealed:{}});
+  if(!extractedTexts.length&&subDocs.length){
+    extractedTexts=subDocs.map(d=>d.content||"").filter(Boolean);
+  }
+  const variantSeed=S.exams.filter(e=>String(e.sub)===String(S.sub)&&e.mode===mode).length+1;
+  const modeNames={
+    full: L==="es"?"Examen completo":"Full exam",
+    easy: L==="es"?"Simulacro fácil":"Easy practice",
+    hard: L==="es"?"Simulacro difícil":"Hard challenge",
+    theory: L==="es"?"Enfoque teórico":"Theory focus"
+  };
+  const baseTitle=sb?.name||(L==="es"?"Simulacro":"Mock Exam");
+  const label=`${baseTitle} — ${modeNames[mode]||mode} (v${variantSeed})`;
+  const questions=buildExtensiveExamQuestions(extractedTexts.join("\n"),label,mode,variantSeed);
+  S.exams.unshift({
+    id:String(Date.now()),
+    sub:S.sub,
+    mode,
+    title:label,
+    questions,
+    answers:{},
+    debates:{},
+    revealed:{}
+  });
   save();$("#exs").textContent="";renderExams();
 };
 
 function renderExams(){
   $("#ex-rec").textContent=buildTopicExamRecommendation($("#ex-topics")?.value||"mid");
-  const es=L==="es", list=S.exams.filter(e=>!S.sub||String(e.sub)===String(S.sub));
+  const es=L==="es";
+  const list=S.exams.filter(e=>!S.sub||String(e.sub)===String(S.sub));
   $("#eq").innerHTML=list.map(ex=>{
     const qs=Array.isArray(ex.questions)&&ex.questions.length?ex.questions:[];
     const allRevealed=qs.length>0&&qs.every(q=>!!ex.revealed?.[q.id]);
@@ -1086,7 +1371,9 @@ function renderExams(){
           </div>
         </div>
         ${qs.map(q=>{
-          const ansVal=ex.answers?.[q.id]||"", debVal=ex.debates?.[q.id]||"", isRev=!!ex.revealed?.[q.id];
+          const ansVal=ex.answers?.[q.id]||"";
+          const debVal=ex.debates?.[q.id]||"";
+          const isRev=!!ex.revealed?.[q.id];
           return `
             <div class="q-block">
               <b style="display:block;margin-bottom:4px">${esc(q.label)}</b>
@@ -1107,64 +1394,144 @@ function renderExams(){
   }).join("");
 }
 
-window.onQuestionAnswer=(examId,qId,val)=>{const ex=S.exams.find(e=>String(e.id)===String(examId));if(ex){ex.answers=ex.answers||{};ex.answers[qId]=val;save()}};
-window.debateQuestion=(examId,qId)=>{const ex=S.exams.find(e=>String(e.id)===String(examId));if(!ex)return;const qObj=(ex.questions||[]).find(q=>q.id===qId);if(!qObj)return;ex.debates=ex.debates||{};ex.debates[qId]=debateQuestionAttempt(qObj,ex.answers?.[qId]||"");save();renderExams()};
-window.toggleQuestionAnswer=(examId,qId)=>{const ex=S.exams.find(e=>String(e.id)===String(examId));if(!ex)return;ex.revealed=ex.revealed||{};ex.revealed[qId]=!ex.revealed[qId];save();renderExams()};
-window.toggleAllAnswers=examId=>{const ex=S.exams.find(e=>String(e.id)===String(examId));if(!ex)return;const qs=ex.questions||[];const allRevealed=qs.length>0&&qs.every(q=>!!ex.revealed?.[q.id]);ex.revealed={};if(!allRevealed)qs.forEach(q=>{ex.revealed[q.id]=true});save();renderExams()};
-window.delExam=id=>{S.exams=S.exams.filter(e=>String(e.id)!==String(id));save();renderExams()};
+window.onQuestionAnswer=(examId,qId,val)=>{
+  const ex=S.exams.find(e=>String(e.id)===String(examId));
+  if(ex){ex.answers=ex.answers||{};ex.answers[qId]=val;save()}
+};
+window.debateQuestion=(examId,qId)=>{
+  const ex=S.exams.find(e=>String(e.id)===String(examId));
+  if(!ex)return;
+  const qObj=(ex.questions||[]).find(q=>q.id===qId);
+  if(!qObj)return;
+  ex.debates=ex.debates||{};
+  ex.debates[qId]=debateQuestionAttempt(qObj,ex.answers?.[qId]||"");
+  save();renderExams();
+};
+window.toggleQuestionAnswer=(examId,qId)=>{
+  const ex=S.exams.find(e=>String(e.id)===String(examId));
+  if(!ex)return;
+  ex.revealed=ex.revealed||{};
+  ex.revealed[qId]=!ex.revealed[qId];
+  save();renderExams();
+};
+window.toggleAllAnswers=examId=>{
+  const ex=S.exams.find(e=>String(e.id)===String(examId));
+  if(!ex)return;
+  const qs=ex.questions||[];
+  const allRevealed=qs.length>0&&qs.every(q=>!!ex.revealed?.[q.id]);
+  ex.revealed={};
+  if(!allRevealed){
+    qs.forEach(q=>{ex.revealed[q.id]=true});
+  }
+  save();renderExams();
+};
+window.delExam=id=>{
+  S.exams=S.exams.filter(e=>String(e.id)!==String(id));
+  save();renderExams();
+};
 
+/* Calendario Semanal con Prioridad y Plan Diario + Pomodoro Flexible */
 let pt=0,left=1500,weekOffset=0;
 const fmtClock=s=>{
-  const n=Math.max(0,Math.floor(s)), h=Math.floor(n/3600), m=Math.floor((n%3600)/60), sec=n%60;
-  return h>0?`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`:`${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+  const n=Math.max(0,Math.floor(s));
+  const h=Math.floor(n/3600);
+  const m=Math.floor((n%3600)/60);
+  const sec=n%60;
+  return h>0
+    ? `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`
+    : `${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
 };
-function getPomodoroSeconds(inputId,defaultVal){const raw=Math.max(1,+($(inputId)?.value||defaultVal));return ($("#pom-unit")?.value||"min")==="hr"?raw*3600:raw*60}
-function resetPomodoro(){clearInterval(pt);pt=0;left=getPomodoroSeconds("#fm",25);$("#clk").textContent=fmtClock(left)}
+
+function getPomodoroSeconds(inputId,defaultVal){
+  const raw=Math.max(1,+($(inputId)?.value||defaultVal));
+  const unit=$("#pom-unit")?.value||"min";
+  return unit==="hr"?raw*3600:raw*60;
+}
+
+function resetPomodoro(){
+  clearInterval(pt);pt=0;
+  left=getPomodoroSeconds("#fm",25);
+  $("#clk").textContent=fmtClock(left);
+}
+
 $("#ps").onclick=()=>{
   if(pt){clearInterval(pt);pt=0;return}
   if(!left)resetPomodoro();
-  pt=setInterval(()=>{if(--left<=0){clearInterval(pt);pt=0;left=getPomodoroSeconds("#bm",5);$("#pom-label").textContent=L==="es"?"Descanso":"Break"}$("#clk").textContent=fmtClock(left)},1000);
+  pt=setInterval(()=>{
+    if(--left<=0){
+      clearInterval(pt);pt=0;
+      left=getPomodoroSeconds("#bm",5);
+      $("#pom-label").textContent=L==="es"?"Descanso":"Break";
+    }
+    $("#clk").textContent=fmtClock(left);
+  },1000);
 };
-$("#pr").onclick=resetPomodoro;$("#fm").onchange=resetPomodoro;$("#pom-unit").onchange=resetPomodoro;
-window.startTaskPomodoro=title=>{$("#pom-label").textContent=title;resetPomodoro();$("#ps").click()};
+$("#pr").onclick=resetPomodoro;
+$("#fm").onchange=resetPomodoro;
+$("#pom-unit").onchange=resetPomodoro;
+
+window.startTaskPomodoro=title=>{
+  $("#pom-label").textContent=title;
+  resetPomodoro();
+  $("#ps").click();
+};
 
 const TYPE_WEIGHT={exam:1,delivery:2,tp:3,study:4};
-function taskTypeLabel(kind){const map={exam:"t_exam",delivery:"t_delivery",tp:"t_tp",study:"t_study"};return t(map[kind]||"t_study")}
+function taskTypeLabel(kind){
+  const map={exam:"t_exam",delivery:"t_delivery",tp:"t_tp",study:"t_study"};
+  return t(map[kind]||"t_study");
+}
+
 function getPrioritizedTasks(){
   return [...S.tasks].sort((a,b)=>{
     if(a.done!==b.done)return a.done?1:-1;
     const d=(a.due||"9999-99-99").localeCompare(b.due||"9999-99-99");
-    return d!==0?d:(TYPE_WEIGHT[a.kind]||9)-(TYPE_WEIGHT[b.kind]||9);
+    if(d!==0)return d;
+    return (TYPE_WEIGHT[a.kind]||9)-(TYPE_WEIGHT[b.kind]||9);
   });
 }
 
 function renderStudyGuide(){
-  const rec=buildTopicExamRecommendation($("#tk-topics")?.value||"mid");
+  const topicsBucket=$("#tk-topics")?.value||"mid";
+  const rec=buildTopicExamRecommendation(topicsBucket);
   const pending=getPrioritizedTasks().filter(x=>!x.done);
-  if(!pending.length){$("#study-guide").textContent=rec;return}
+  if(!pending.length){
+    $("#study-guide").textContent=rec;
+    return;
+  }
   const lines=pending.slice(0,4).map((x,idx)=>{
-    const sb=S.subs.find(s=>String(s.id)===String(x.sub)), subjName=sb?sb.name:(L==="es"?"Materia general":"General");
+    const sb=S.subs.find(s=>String(s.id)===String(x.sub));
+    const subjName=sb?sb.name:(L==="es"?"Materia general":"General");
     return L==="es"
       ? `${idx+1}. [${taskTypeLabel(x.kind)}] ${x.title} (${subjName} — fecha: ${x.due||"—"}) → Repasar conceptos clave y resolver 2 ejercicios hoy.`
       : `${idx+1}. [${taskTypeLabel(x.kind)}] ${x.title} (${subjName} — due: ${x.due||"—"}) → Review core topics and solve 2 practice items today.`;
   });
   $("#study-guide").textContent=rec+"\n\n"+lines.join("\n");
 }
+
 $("#tk-topics").onchange=renderStudyGuide;
+
 $("#ta").onclick=()=>{
   const title=$("#tk").value.trim();if(!title)return;
-  S.tasks.push({id:String(Date.now()),title,kind:$("#tk-type").value||"study",sub:$("#ts").value||S.sub||null,due:$("#td").value||new Date().toISOString().slice(0,10),done:false});
-  $("#tk").value="";save();renderCalendar();home();$("#tk").focus();
+  const kind=$("#tk-type").value||"study";
+  const due=$("#td").value||new Date().toISOString().slice(0,10);
+  S.tasks.push({id:String(Date.now()),title,kind,sub:$("#ts").value||S.sub||null,due,done:false});
+  $("#tk").value="";
+  save();renderCalendar();home();$("#tk").focus();
 };
 $("#tk").onkeydown=e=>e.key=="Enter"&&$("#ta").click();
 
 function getWeekDays(offset){
-  const now=new Date(), monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)+offset*7);
+  const now=new Date();
+  const monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)+offset*7);
   return Array.from({length:7},(_,i)=>{
     const d=new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i);
-    return{iso:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,label:d.toLocaleDateString(L,{weekday:"short",day:"numeric",month:"short"})};
+    const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const label=d.toLocaleDateString(L,{weekday:"short",day:"numeric",month:"short"});
+    return{iso,label};
   });
 }
+
 $("#wk-prev").onclick=()=>{weekOffset--;renderCalendar()};
 $("#wk-next").onclick=()=>{weekOffset++;renderCalendar()};
 
@@ -1173,13 +1540,15 @@ function renderCalendar(){
   const days=getWeekDays(weekOffset);
   $("#wk-range").textContent=`${days[0].label} — ${days[6].label}`;
   const today=new Date().toISOString().slice(0,10);
+
   $("#bo").innerHTML=days.map(day=>{
     const items=getPrioritizedTasks().filter(x=>x.due===day.iso);
     return `
       <div class="day-col">
         <div class="day-head"><b>${esc(day.label)}</b><small>${items.length}</small></div>
         ${items.map(x=>{
-          const sb=S.subs.find(s=>String(s.id)===String(x.sub)), urgent=!x.done&&x.due<=today;
+          const sb=S.subs.find(s=>String(s.id)===String(x.sub));
+          const urgent=!x.done&&x.due<=today;
           return `
             <div class="tc ${x.done?"dn":""} ${urgent?"urgent":""}" style="border-left-color:${sb?sb.color:"var(--ac)"}">
               <div class="tc-top">
@@ -1199,82 +1568,201 @@ function renderCalendar(){
       </div>`;
   }).join("");
 }
-window.toggleTask=id=>{const item=S.tasks.find(x=>String(x.id)===String(id));if(item){item.done=!item.done;save();renderCalendar();home()}};
-window.delTask=id=>{S.tasks=S.tasks.filter(x=>String(x.id)!==String(id));save();renderCalendar();home()};
 
+window.toggleTask=id=>{
+  const item=S.tasks.find(x=>String(x.id)===String(id));
+  if(item){item.done=!item.done;save();renderCalendar();home()}
+};
+window.delTask=id=>{
+  S.tasks=S.tasks.filter(x=>String(x.id)!==String(id));
+  save();renderCalendar();home();
+};
+
+/* Descargas estilo Cuaderno dividido por Hojas */
 function buildExportData(subId){
   const sb=S.subs.find(x=>String(x.id)===String(subId));
   if(!sb)return{text:"",html:"",voices:[],plans:[],subjectName:"WeBook"};
-  const docs=S.docs.filter(d=>String(d.sub)===String(sb.id)), docIds=new Set(docs.map(d=>String(d.id)));
+
+  const docs=S.docs.filter(d=>String(d.sub)===String(sb.id));
+  const docIds=new Set(docs.map(d=>String(d.id)));
   const notes=S.notes.filter(n=>!n.doc||docIds.has(String(n.doc)));
   const voices=S.voices.filter(v=>!v.doc||docIds.has(String(v.doc))||String(v.sub)===String(sb.id));
   const plans=S.plans.filter(p=>!p.sub||String(p.sub)===String(sb.id));
+
   const sections={};
+
   if($("#inc-docs")?.checked){
-    const arr=["------------------------------------------------------------","HOJA / SHEET — APUNTES Y TEMAS","------------------------------------------------------------"];
-    if(!docs.length)arr.push("Sin apuntes cargados en esta materia.");
-    else docs.forEach((d,idx)=>{arr.push(`\n[Hoja ${idx+1}: ${d.name}]`);const body=(d.content||"").trim();if(body)arr.push(body);if(d.lastAiOutput)arr.push("\nResumen / Notas:\n"+d.lastAiOutput)});
+    const arr=[
+      "------------------------------------------------------------",
+      "HOJA / SHEET — APUNTES Y TEMAS",
+      "------------------------------------------------------------"
+    ];
+    if(!docs.length){
+      arr.push("Sin apuntes cargados en esta materia.");
+    }else{
+      docs.forEach((d,idx)=>{
+        arr.push(`\n[Hoja ${idx+1}: ${d.name}]`);
+        const body=(d.content||"").trim();
+        if(body)arr.push(body);
+        if(d.lastAiOutput)arr.push("\nResumen / Notas:\n"+d.lastAiOutput);
+      });
+    }
     sections.topics=arr.join("\n");
   }
+
   if($("#inc-notes")?.checked){
-    const arr=["------------------------------------------------------------","HOJA / SHEET — NOTAS Y POST-ITS","------------------------------------------------------------"];
-    if(!notes.length)arr.push("Sin notas ni Post-its registrados.");
-    else notes.forEach(n=>arr.push(`• [${n.kind==="postit"?"POST-IT":"NOTA"}] ${n.text}`));
+    const arr=[
+      "------------------------------------------------------------",
+      "HOJA / SHEET — NOTAS Y POST-ITS",
+      "------------------------------------------------------------"
+    ];
+    if(!notes.length){
+      arr.push("Sin notas ni Post-its registrados.");
+    }else{
+      notes.forEach(n=>{
+        const tag=n.kind==="postit"?"POST-IT":"NOTA";
+        arr.push(`• [${tag}] ${n.text}`);
+      });
+    }
     sections.notes=arr.join("\n");
   }
+
   if($("#inc-voices")?.checked){
-    const arr=["------------------------------------------------------------","HOJA / SHEET — GRABACIONES DE VOZ","------------------------------------------------------------"];
-    if(!voices.length)arr.push("Sin grabaciones de voz guardadas.");
-    else voices.forEach(v=>arr.push(`• ${v.title} — Duración: ${v.duration}`));
+    const arr=[
+      "------------------------------------------------------------",
+      "HOJA / SHEET — GRABACIONES DE VOZ",
+      "------------------------------------------------------------"
+    ];
+    if(!voices.length){
+      arr.push("Sin grabaciones de voz guardadas.");
+    }else{
+      voices.forEach(v=>{
+        arr.push(`• ${v.title} — Duración: ${v.duration}`);
+      });
+    }
     sections.audio=arr.join("\n");
   }
+
   if($("#inc-media")?.checked){
-    const arr=["------------------------------------------------------------","HOJA / SHEET — ESQUEMAS 2D/3D Y VIDEOS","------------------------------------------------------------"];
-    if(!plans.length)arr.push("Sin esquemas ni videos guardados.");
-    else plans.forEach(p=>{const kind=p.isVideo?"Video":(p.isImg?"Esquema/Imagen":"Archivo");const annos=(p.annos||[]).map(a=>`${a.measure||""} ${a.note||""}`.trim()).filter(Boolean).join(" | ");arr.push(`• [${kind}] ${p.name}${annos?` — Medidas/Notas: ${annos}`:""}`)});
+    const arr=[
+      "------------------------------------------------------------",
+      "HOJA / SHEET — ESQUEMAS 2D/3D Y VIDEOS",
+      "------------------------------------------------------------"
+    ];
+    if(!plans.length){
+      arr.push("Sin esquemas ni videos guardados.");
+    }else{
+      plans.forEach(p=>{
+        const kind=p.isVideo?"Video":(p.isImg?"Esquema/Imagen":"Archivo");
+        const annos=(p.annos||[]).map(a=>`${a.measure||""} ${a.note||""}`.trim()).filter(Boolean).join(" | ");
+        arr.push(`• [${kind}] ${p.name}${annos?` — Medidas/Notas: ${annos}`:""}`);
+      });
+    }
     sections.media=arr.join("\n");
   }
-  const orderMap={topics_notes_audio_media:["topics","notes","audio","media"],audio_notes_topics_media:["audio","notes","topics","media"]}[$("#x-order")?.value||"topics_notes_audio_media"]||["topics","notes","audio","media"];
+
+  const orderMode=$("#x-order")?.value||"topics_notes_audio_media";
+  const orderMap={
+    topics_notes_audio_media:["topics","notes","audio","media"],
+    audio_notes_topics_media:["audio","notes","topics","media"]
+  }[orderMode]||["topics","notes","audio","media"];
+
   const orderedBlocks=orderMap.map(k=>sections[k]).filter(Boolean);
-  const fullText=["============================================================",`CUADERNO WEBOOK — ${sb.name.toUpperCase()}`,`Fecha: ${new Date().toLocaleDateString()}`,"============================================================","",orderedBlocks.map((blk,i)=>`=== HOJA ${i+1} ===\n${blk}`).join("\n\n\f\n\n")].join("\n");
-  const htmlDoc=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(sb.name)}</title><style>body{font-family:Calibri,Arial,sans-serif;line-height:1.5;color:#222;padding:24px}.sheet{page-break-after:always;margin-bottom:24px;border-bottom:1px dashed #999;padding-bottom:16px}.sheet:last-child{page-break-after:auto}pre{white-space:pre-wrap;font-family:inherit}</style></head><body><h1>Cuaderno WeBook — ${esc(sb.name)}</h1>${orderedBlocks.map((blk,i)=>`<div class="sheet"><h2>Hoja ${i+1}</h2><pre>${esc(blk)}</pre></div>`).join("")}</body></html>`;
+  const numberedSheets=orderedBlocks.map((blk,i)=>`=== HOJA ${i+1} ===\n${blk}`).join("\n\n\f\n\n");
+
+  const header=[
+    "============================================================",
+    `CUADERNO WEBOOK — ${sb.name.toUpperCase()}`,
+    `Fecha: ${new Date().toLocaleDateString()}`,
+    "============================================================",
+    ""
+  ].join("\n");
+
+  const fullText=header+numberedSheets;
+  const htmlPages=orderedBlocks.map((blk,i)=>`<div class="sheet"><h2>Hoja ${i+1}</h2><pre>${esc(blk)}</pre></div>`).join("");
+  const htmlDoc=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(sb.name)}</title><style>body{font-family:Calibri,Arial,sans-serif;line-height:1.5;color:#222;padding:24px}.sheet{page-break-after:always;margin-bottom:24px;border-bottom:1px dashed #999;padding-bottom:16px}.sheet:last-child{page-break-after:auto}pre{white-space:pre-wrap;font-family:inherit}</style></head><body><h1>Cuaderno WeBook — ${esc(sb.name)}</h1>${htmlPages}</body></html>`;
   return{text:fullText,html:htmlDoc,voices,plans,subjectName:sb.name};
 }
 
 function previewExport(){
   const res=buildExportData($("#xs").value);
   $("#xv").textContent=res.text;
-  $("#dl-media-links").innerHTML=[
+  const mediaHtml=[
     ...res.voices.filter(v=>v.audioDataUrl).map(v=>`<a download="${esc(v.title)}.webm" href="${v.audioDataUrl}" class="btn-label" style="text-decoration:none">⬇ ${esc(v.title)} (${esc(v.duration)})</a>`),
     ...res.plans.filter(p=>p.src).map(p=>`<a download="${esc(p.name)}" href="${p.src}" class="btn-label" style="text-decoration:none">⬇ ${esc(p.name)}</a>`)
   ].join("");
+  $("#dl-media-links").innerHTML=mediaHtml;
 }
 
 function triggerDownload(content,mime,filename){
-  const blob=new Blob([content],{type:mime});const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  const blob=new Blob([content],{type:mime});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 
-$("#xs").onchange=previewExport;$("#x-order").onchange=previewExport;
-["#inc-docs","#inc-notes","#inc-voices","#inc-media"].forEach(sel=>{$(sel).onchange=previewExport});
-$("#xt").onclick=()=>{const res=buildExportData($("#xs").value);const content=$("#xv").textContent||res.text;if(content)triggerDownload(content,"text/plain;charset=utf-8",`webook-cuaderno-${(res.subjectName||"estudio").toLowerCase().replace(/\s+/g,"-")}.txt`)};
-$("#xdoc").onclick=()=>{const res=buildExportData($("#xs").value);if(res.html)triggerDownload(res.html,"application/msword;charset=utf-8",`webook-cuaderno-${(res.subjectName||"estudio").toLowerCase().replace(/\s+/g,"-")}.doc`)};
+$("#xs").onchange=previewExport;
+$("#x-order").onchange=previewExport;
+["#inc-docs","#inc-notes","#inc-voices","#inc-media"].forEach(sel=>{
+  $(sel).onchange=previewExport;
+});
 
+$("#xt").onclick=()=>{
+  const res=buildExportData($("#xs").value);
+  const content=$("#xv").textContent||res.text;
+  if(!content)return;
+  triggerDownload(content,"text/plain;charset=utf-8",`webook-cuaderno-${(res.subjectName||"estudio").toLowerCase().replace(/\s+/g,"-")}.txt`);
+};
+
+$("#xdoc").onclick=()=>{
+  const res=buildExportData($("#xs").value);
+  if(!res.html)return;
+  triggerDownload(res.html,"application/msword;charset=utf-8",`webook-cuaderno-${(res.subjectName||"estudio").toLowerCase().replace(/\s+/g,"-")}.doc`);
+};
+
+/* Acceso */
+$("#auth").onsubmit=e=>{
+  e.preventDefault();
+  $("#auth").hidden=true;
+  $("#app").hidden=false;
+  subsUI();
+  refreshDocSelect();
+  drawNb();
+  drawPlans2D();
+  home();
+  renderCalendar();
+  renderExams();
+  previewExport();
+};
+$("#out").onclick=()=>{
+  $("#app").hidden=true;
+  $("#auth").hidden=false;
+};
+
+/* Blindaje de escritura y borrado ante interferencias externas */
 document.addEventListener("pointerdown",e=>{
   const field=e.target.closest("input, textarea, select, [contenteditable='true']");
-  if(!field)return;field.disabled=false;field.readOnly=false;
-  requestAnimationFrame(()=>{if(document.activeElement!==field)field.focus()});
+  if(!field)return;
+  field.disabled=false;
+  field.readOnly=false;
+  requestAnimationFrame(()=>{
+    if(document.activeElement!==field)field.focus();
+  });
 },true);
 
 document.addEventListener("keydown",e=>{
   const field=e.target.closest("input, textarea, [contenteditable='true']");
   if(!field)return;
   const isPrintable=e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
-  if(isPrintable||e.key==="Backspace"||e.key==="Delete")e.stopImmediatePropagation();
+  const isEditingKey=e.key==="Backspace"||e.key==="Delete";
+  if(isPrintable||isEditingKey){
+    e.stopImmediatePropagation();
+  }
 },true);
 
 applyStaticLabels();
-try{subsUI();refreshDocSelect();drawNb();drawPlans2D();home();renderCalendar();renderExams();previewExport()}catch{}
 </script>
 </body>
 </html>
