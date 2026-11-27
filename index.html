@@ -531,30 +531,45 @@ async function extractPdfText(file){
   return pages.join("\n\n").trim();
 }
 
-function detectSubjectDomain(text,fallback){
-  const sb=S.subs.find(x=>String(x.id)===String(S.sub));
-  const blob=`${sb?.name||""} ${fallback||""} ${text||""}`.toLowerCase();
-  if(/matriz|matrices|determinante|vector|vectores|álgebra|algebra|rango|sistema|lineal|subespacio|plano|recta/.test(blob))return "algebra";
-  if(/derivada|integral|límite|limite|función|funcion|análisis|analisis|sucesión|sucesion|derivative|integral|limit/.test(blob))return "analisis";
-  if(/fuerza|cinemática|cinematica|dinámica|dinamica|energía|energia|física|fisica|campo|force|motion|energy/.test(blob))return "fisica";
-  if(/plano|sketchup|cota|medida|escala|2d|3d|pieza|diseño|diseno|arquitectura|mecánica|mecanica|scale|tolerance/.test(blob))return "design";
-  return "general";
+function cleanExtractedStudyText(rawText){
+  return (rawText||"")
+    .replace(/---\s*Page\s*\d+\s*---/gi," ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+
+function fitCleanSnippet(str,maxLen=110){
+  const clean=(str||"").replace(/\s+/g," ").trim();
+  if(clean.length<=maxLen)return clean;
+  const cut=clean.slice(0,maxLen-1);
+  const lastSpace=cut.lastIndexOf(" ");
+  const base=lastSpace>35?cut.slice(0,lastSpace):cut;
+  return base.replace(/[,;:\-]+$/,"").trim()+".";
 }
 
 function extractKeyPhrases(text,limit=5){
-  const clean=(text||"").replace(/\s+/g," ").trim();
+  const clean=cleanExtractedStudyText(text);
   if(!clean)return[];
-  const parts=clean.split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>12);
-  const scored=parts.map(s=>{
+  const rawSentences=clean
+    .split(/(?<=[.!?])\s+/)
+    .map(s=>s.trim())
+    .filter(s=>s.length>=25);
+
+  const pool=rawSentences.length
+    ? rawSentences
+    : clean.split(/(?<=[.;:])\s+/).map(s=>s.trim()).filter(s=>s.length>=20);
+
+  const scored=pool.map(s=>{
     const words=s.split(/\s+/).length;
-    const score=(words>=6&&words<=32?2:1)+(/[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+/.test(s)?1:0);
+    const score=(words>=7&&words<=36?2:1)+(/[a-záéíóúñ]{4,}/i.test(s)?1:0);
     return{s,score};
   }).sort((a,b)=>b.score-a.score);
+
   return scored.slice(0,limit).map(x=>x.s);
 }
 
 function buildDocSummaryLocal(doc){
-  const body=(doc?.content||"").trim();
+  const body=cleanExtractedStudyText(doc?.content||"");
   const es=L==="es";
   if(!body){
     return es
@@ -562,11 +577,11 @@ function buildDocSummaryLocal(doc){
       : `Uploaded file: ${doc?.name||"material"}. You can write notes or Post-its on the right to record what you observe in this file.`;
   }
   const keyPoints=extractKeyPhrases(body,5);
-  const topics=keyPoints.slice(0,3).map((pt,i)=>`${i+1}. ${pt.slice(0,95)}${pt.length>95?"...":""}`).join("\n");
-  const notes=keyPoints.map(pt=>"• "+pt).join("\n");
+  const topics=keyPoints.slice(0,3).map((pt,i)=>`${i+1}. ${fitCleanSnippet(pt,105)}`).join("\n");
+  const notes=keyPoints.map(pt=>"• "+fitCleanSnippet(pt,150)).join("\n");
   return es
-    ? `Temas principales (${doc.name}):\n${topics}\n\nResumen y notas clave:\n${notes}`
-    : `Main topics (${doc.name}):\n${topics}\n\nSummary & key notes:\n${notes}`;
+    ? `Temas principales:\n${topics}\n\nResumen y notas clave:\n${notes}`
+    : `Main topics:\n${topics}\n\nSummary & key notes:\n${notes}`;
 }
 
 function answerFromTextLocal(query,doc,extraContext=""){
@@ -608,206 +623,184 @@ function buildTopicExamRecommendation(topicsBucket){
     : "Recommendation (1–2 topics): review core definitions and conditions in depth, solve varied difficulty exercises, and debate your answers to sharpen reasoning.";
 }
 
-function pickCleanExamTopic(label){
-  const sb=S.subs.find(x=>String(x.id)===String(S.sub));
-  if(sb&&sb.name&&sb.name.trim())return sb.name.trim();
-  const cleaned=(label||"").replace(/\.[a-z0-9]{2,5}$/i,"").trim();
-  const autoFilePattern=/^(captura|screenshot|img_|dsc_|doc_|archivo|imagen|foto|simulacro|mock)/i;
-  if(!cleaned||autoFilePattern.test(cleaned)){
-    return L==="es"?"este tema del programa":"this course topic";
-  }
-  return cleaned;
+function detectTpTopics(text,label){
+  const blob=`${label||""} ${text||""}`.toLowerCase();
+  const found=[];
+  if(/recta|vectorial|param[eé]tric|sim[eé]tric/.test(blob))found.push("ecuaciones de rectas (vectorial, paramétrica y simétrica)");
+  if(/plano|s\.?e\.?l\.?|compatibil|posici[oó]n relativa/.test(blob))found.push("planos, sistemas lineales y posición relativa");
+  if(/paralel|perpendicular|alabeada|ortogonal|normal/.test(blob))found.push("paralelismo, perpendicularidad y rectas alabeadas");
+  if(/distancia|punto|proyecci[oó]n|vector/.test(blob))found.push("vectores, puntos y distancias en R² y R³");
+  return found;
 }
 
 function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
   const es=L==="es";
-  const topic=pickCleanExamTopic(label);
   const seed=Math.max(1,Number(variantSeed)||1);
+  const cleanText=cleanExtractedStudyText(text||"");
+  const tpTopics=detectTpTopics(cleanText,label);
+  const focusTopic=tpTopics[(seed-1)%Math.max(1,tpTopics.length)]
+    ||(S.subs.find(x=>String(x.id)===String(S.sub))?.name)
+    ||(es?"los contenidos del trabajo práctico":"the practical assignment topics");
 
   const banks={
     easy: es ? [
       {
-        tag:"Paso inicial",
-        prompt:`Empezando simple: ¿qué idea principal recordás o podés resumir en 2 líneas sobre ${topic}?`,
-        solution:`Guía: nombrar el concepto central de ${topic} y qué problema ayuda a resolver.`
+        tag:"Primer paso guiado",
+        prompt:`Empezando por lo básico sobre ${focusTopic}: ¿qué datos o elementos necesitás identificar primero antes de plantear una ecuación o resolver?`,
+        solution:`Guía: identificar puntos de paso, vectores dirección o normales, y qué pide exactamente la consigna antes de operar.`
       },
       {
-        tag:"Verdadero / Falso guiado",
-        prompt:`Pista: pensá en cómo se estudia sin confundirse.\nV o F: "Conviene comprender primero qué significa una idea o regla antes de intentar aplicarla de memoria."`,
-        solution:`Respuesta: Verdadero. Entender qué significa y cuándo se usa evita errores cuando el enunciado cambia.`
+        tag:"Verdadero / Falso con pista",
+        prompt:`Pista: pensá en el rol de un vector director frente a un vector normal.\nV o F: "Un vector paralelo a una recta indica su dirección, mientras que un vector normal es perpendicular a un plano."`,
+        solution:`Respuesta: Verdadero. La recta queda orientada por su vector director y el plano queda determinado por un punto y su vector normal.`
       },
       {
         tag:"Opción guiada",
-        prompt:`Si un ejercicio de ${topic} parece difícil al principio, ¿qué ayuda más para destrabarlo?\nA) Anotar qué pide la pregunta, qué datos tenés y qué regla se relaciona\nB) Dejarlo en blanco sin probar ningún planteo\nC) Usar cualquier fórmula sin mirar las condiciones\nD) Adivinar al azar`,
-        solution:`Respuesta: A. Ordenar datos, consigna y concepto asociado da un primer paso claro.`
+        prompt:`Para armar la ecuación de una recta si conocés un punto P₀ y un vector director v, ¿qué necesitás combinar?\nA) Un punto de paso y un vector paralelo a la recta\nB) Solo dos escalares sin dirección\nC) Un plano perpendicular sin punto\nD) Únicamente la intersección con los ejes`,
+        solution:`Respuesta: A. Con un punto P₀ y un vector director v ya podés escribir las formas vectorial, paramétrica y simétrica.`
       },
       {
-        tag:"Ejemplo sencillo",
-        prompt:`Escribí un ejemplo simple o cotidiano donde se vea reflejado algún aspecto de ${topic}.`,
-        solution:`Guía: un ejemplo claro y cercano ayuda a fijar el concepto sin depender de memoria literal.`
-      },
-      {
-        tag:"Punto a reforzar",
-        prompt:`¿Qué parte de ${topic} sentís más floja hoy? Anotala para repasarla puntualmente.`,
-        solution:`Guía: ubicar qué punto cuesta más permite repasar justo ahí y volver a intentarlo.`
+        tag:"Reconocimiento de conceptos",
+        prompt:`Explicá con tus palabras qué diferencia hay entre que dos rectas sean paralelas y que sean alabeadas en el espacio.`,
+        solution:`Guía: las rectas paralelas tienen vectores directores proporcionales; las alabeadas no se cortan ni son paralelas (no son coplanares).`
       }
     ] : [
       {
-        tag:"First step",
-        prompt:`Starting simple: what main idea can you state in 2 lines about ${topic}?`,
-        solution:`Guide: state the central concept of ${topic} and what it is used for.`
+        tag:"Guided first step",
+        prompt:`Starting with ${focusTopic}: what elements or given data should you identify first before setting up equations?`,
+        solution:`Guide: identify points, direction or normal vectors, and what the prompt asks before calculating.`
       },
       {
         tag:"Guided True / False",
-        prompt:`Hint: think about good study order.\nT or F: "Understanding what a rule means comes before trying to apply it from memory."`,
-        solution:`Answer: True. Knowing meaning and conditions prevents errors when wording changes.`
+        prompt:`Hint: compare direction and normal vectors.\nT or F: "A direction vector aligns with a line, while a normal vector is perpendicular to a plane."`,
+        solution:`Answer: True. A line uses a direction vector; a plane uses a point and a normal vector.`
       },
       {
         tag:"Guided Choice",
-        prompt:`When a ${topic} question looks tough at first, what helps you start?\nA) List what is asked, what data is given, and the matching concept\nB) Leave it blank without trying\nC) Pick a formula without checking conditions\nD) Guess randomly`,
-        solution:`Answer: A. Breaking down the prompt and matching concepts gives a clear starting step.`
-      },
-      {
-        tag:"Simple example",
-        prompt:`Give a simple or everyday example connected to ${topic}.`,
-        solution:`Guide: a straightforward example reinforces the idea naturally.`
-      },
-      {
-        tag:"Focus check",
-        prompt:`Which part of ${topic} feels least clear right now? Note it here to review first.`,
-        solution:`Guide: pinpointing unclear spots helps target your next review.`
+        prompt:`To write a line given point P₀ and direction vector v, what do you use?\nA) A point on the line and a direction vector\nB) Two scalars with no direction\nC) A normal vector with no point\nD) Only axis intercepts`,
+        solution:`Answer: A. A point P₀ and direction vector v define the line.`
       }
     ],
 
     theory: es ? [
       {
-        tag:"Definición y alcance",
-        prompt:`Definí con precisión el concepto central de ${topic} y explicá bajo qué condiciones o supuestos es válido.`,
-        solution:`Respuesta: definición clara, propiedades principales y condiciones necesarias para su validez.`
+        tag:"Fundamento teórico",
+        prompt:`Desarrollá el marco teórico de ${focusTopic}: definiciones, condiciones necesarias y relación entre las distintas formas de expresar el objeto geométrico/algebraico.`,
+        solution:`Respuesta: definir los elementos involucrados, explicar cómo se vinculan las distintas representaciones y qué condiciones deben cumplirse.`
       },
       {
-        tag:"Comparación conceptual",
-        prompt:`Compará dos conceptos o criterios clave dentro de ${topic}: señalá en qué se parecen y en qué se diferencian.`,
-        solution:`Respuesta: indicar similitud base y diferencia concreta (definición, condición o efecto).`
+        tag:"Relación y equivalencia",
+        prompt:`Explicá cómo se pasan las ecuaciones de una recta de forma vectorial a paramétrica y simétrica (y cuándo existe la forma simétrica).`,
+        solution:`Respuesta: de (x,y,z) = P₀ + t·v se igualan coordenadas para x = x₀ + t·v₁, etc., y al despejar t se obtiene la simétrica si v₁, v₂, v₃ ≠ 0.`
       },
       {
-        tag:"Condiciones y límites",
-        prompt:`¿Qué ocurre si se aplica un resultado o procedimiento de ${topic} sin que se cumplan sus hipótesis?`,
-        solution:`Respuesta: el resultado puede dejar de ser válido o perder sentido teórico al faltar las hipótesis.`
+        tag:"Sistemas y posición relativa",
+        prompt:`¿Cómo se vincula la compatibilidad de un sistema de ecuaciones lineales con la posición relativa de los planos o rectas asociados?`,
+        solution:`Respuesta: sistema compatible determinado (intersección única), compatible indeterminado (infinitas soluciones / coincidencia o recta común) e incompatible (sin solución / disjuntos).`
       },
       {
-        tag:"Justificación teórica",
-        prompt:`Explicá por qué la justificación teórica es indispensable en un examen de ${topic} además del resultado final.`,
-        solution:`Respuesta: justificar muestra que se domina el criterio y no solo un cálculo o respuesta aislada.`
+        tag:"Condiciones de incidencia",
+        prompt:`Enunciá las condiciones para determinar si un punto pertenece a una recta o a un plano, o si dos rectas se intersectan.`,
+        solution:`Respuesta: un punto satisface la ecuación de la recta/plano; dos rectas se intersectan si existe un parámetro/solución común que verifique ambas.`
       }
     ] : [
       {
-        tag:"Definition & scope",
-        prompt:`Define the core concept of ${topic} precisely and state the conditions required for it to hold.`,
-        solution:`Answer: clear definition, key properties, and required validity conditions.`
+        tag:"Theoretical framework",
+        prompt:`Explain the theory behind ${focusTopic}: definitions, required conditions, and links between representations.`,
+        solution:`Answer: state core definitions, conditions, and how representations relate.`
       },
       {
-        tag:"Conceptual comparison",
-        prompt:`Compare two key concepts or criteria in ${topic}: how are they similar and how do they differ?`,
-        solution:`Answer: state shared ground and exact distinction in definition, condition, or role.`
+        tag:"Equivalent forms",
+        prompt:`Explain how to move between vector, parametric, and symmetric forms of a line and when symmetric form applies.`,
+        solution:`Answer: expand (x,y,z) = P₀ + t·v into coordinates and solve for t when direction components are nonzero.`
       },
       {
-        tag:"Conditions & limits",
-        prompt:`What happens if a rule or method in ${topic} is used when its hypotheses are not met?`,
-        solution:`Answer: conclusions can fail or lose validity when required assumptions do not hold.`
-      },
-      {
-        tag:"Theoretical justification",
-        prompt:`Explain why theoretical justification matters on a ${topic} exam beyond the final answer.`,
-        solution:`Answer: justification proves sound reasoning rather than lucky or unverified steps.`
+        tag:"Systems & relative position",
+        prompt:`How does linear system consistency relate to the relative position of planes or lines?`,
+        solution:`Answer: unique solution (single intersection), infinitely many solutions (shared line/plane), or inconsistent (no intersection).`
       }
     ],
 
     hard: es ? [
       {
-        tag:"Caso límite / Trampa",
-        prompt:`Analizá un caso límite o extremo de ${topic} donde la intuición rápida suele llevar a error.`,
-        solution:`Respuesta: revisar bordes, ceros, casos degenerados o supuestos omitidos antes de responder.`
+        tag:"Caso límite / Denominadores nulos",
+        prompt:`¿Qué ocurre si al escribir la ecuación simétrica de una recta en el espacio una o dos componentes del vector director son cero? ¿Cómo debe expresarse correctamente?`,
+        solution:`Respuesta: no se puede dividir por cero; la coordenada correspondiente permanece constante (por ejemplo z = z₀) junto con las razones de las componentes no nulas.`
       },
       {
-        tag:"Contraejemplo o refutación",
-        prompt:`Evaluá y justificá (o proponé un contraejemplo): "Si una propiedad se cumple en un caso particular de ${topic}, siempre se cumple en todos los casos."`,
-        solution:`Respuesta: Falso. Que funcione en un caso particular no prueba validez general sin cumplir todas las condiciones.`
+        tag:"Distinción crítica en R³",
+        prompt:`Dado un par de rectas en R³ que no se cortan, explicá el procedimiento para decidir si son paralelas o alabeadas y qué error es habitual cometer.`,
+        solution:`Respuesta: primero se verifica si los vectores directores son múltiplos escalares; si no lo son y no tienen punto de intersección, son alabeadas (no basta con decir que no se cortan).`
       },
       {
-        tag:"Error típico de parcial",
-        prompt:`¿Cuál es el error más frecuente y costoso al rendir ${topic} y cómo lo controlás antes de cerrar el examen?`,
-        solution:`Respuesta: omitir hipótesis, unidades, signos o casos especiales; se controla revisando supuestos y coherencia.`
+        tag:"Distancia y proyección",
+        prompt:`Planteá cómo calcular la distancia de un punto a una recta o entre rectas paralelas evitando confundir el vector entre puntos con la distancia perpendicular.`,
+        solution:`Respuesta: usar la componente ortogonal al vector director (por ejemplo mediante producto vectorial o proyección ortogonal) y no solo la distancia euclídea entre dos puntos arbitrarios.`
       },
       {
-        tag:"Resolución rigurosa",
-        prompt:`Planteá la resolución completa y rigurosa de un problema exigente de ${topic}, justificando cada paso y validando el cierre.`,
-        solution:`Respuesta: planteo ordenado, justificación paso a paso y verificación de coherencia final.`
+        tag:"Resolución integral de parcial",
+        prompt:`Planteá paso a paso cómo hallar la recta que pasa por un punto dado, es perpendicular a una recta dada y se apoya o corta en otra condición geométrica.`,
+        solution:`Respuesta: parametrizar la recta dada, plantear ortogonalidad mediante producto escalar nulo y resolver el parámetro para obtener el punto y vector director.`
       }
     ] : [
       {
-        tag:"Edge case / Trap",
-        prompt:`Analyze a boundary or edge case in ${topic} where quick intuition often fails.`,
-        solution:`Answer: check boundary values, special/degenerate cases, and hidden assumptions first.`
+        tag:"Zero-component edge case",
+        prompt:`What happens in symmetric line equations when a direction vector component is zero, and how should it be written?`,
+        solution:`Answer: avoid division by zero; keep that coordinate fixed (e.g., z = z₀) alongside the ratios for nonzero components.`
       },
       {
-        tag:"Counterexample check",
-        prompt:`Evaluate and justify (or give a counterexample): "If a property holds in one specific case of ${topic}, it always holds generally."`,
-        solution:`Answer: False. One specific case does not guarantee general validity without full conditions.`
+        tag:"Parallel vs. skew in R³",
+        prompt:`For two non-intersecting lines in R³, how do you distinguish parallel from skew lines without a common mistake?`,
+        solution:`Answer: check if direction vectors are scalar multiples first; if not and they don't intersect, they are skew.`
       },
       {
-        tag:"Common exam trap",
-        prompt:`What is a frequent high-cost mistake on a ${topic} exam and how do you catch it before finishing?`,
-        solution:`Answer: missing assumptions, units, signs, or edge cases; caught by checking constraints and sanity.`
-      },
-      {
-        tag:"Rigorous solution",
-        prompt:`Set up a complete, rigorous solution for a demanding ${topic} problem, justifying each step and checking the result.`,
-        solution:`Answer: structured setup, justified steps, and final consistency check.`
+        tag:"Perpendicular distance",
+        prompt:`How do you set up the distance from a point to a line without confusing raw point-to-point distance with perpendicular distance?`,
+        solution:`Answer: extract the component orthogonal to the direction vector (e.g., via cross product or orthogonal projection).`
       }
     ],
 
     full: es ? [
       {
-        tag:"Teoría y aplicación",
-        prompt:`Explicá el concepto central de ${topic} y mostrá con un ejemplo concreto cómo se aplica.`,
-        solution:`Respuesta: definición clara del concepto + ejemplo concreto donde se vea su uso.`
+        tag:"Planteo de recta en R² / R³",
+        prompt:`Explicá cómo obtener las ecuaciones vectorial, paramétrica y simétrica de una recta a partir de un punto y un vector director (o dos puntos).`,
+        solution:`Respuesta: si hay dos puntos P y Q, v = Q − P; luego r: X = P + t·v, paramétricas x = x₀ + t·v₁, etc., y simétricas despejando t.`
       },
       {
         tag:"Verdadero o Falso justificado",
-        prompt:`Indicá si es Verdadero o Falso y justificá: "En ${topic}, revisar las condiciones del enunciado antes de resolver ayuda a evitar errores."`,
-        solution:`Respuesta: Verdadero. Verificar condiciones evita aplicar métodos fuera de su alcance.`
+        prompt:`Indicá si es Verdadero o Falso y justificá: "Dos planos en R³ que no tienen puntos en común son paralelos."`,
+        solution:`Respuesta: Verdadero. Si su intersección es vacía, los planos no se cortan y son paralelos (sus vectores normales son paralelos).`
       },
       {
         tag:"Multiple Choice",
-        prompt:`¿Cuál es una estrategia sólida para resolver un ejercicio de ${topic}?\nA) Identificar datos y condiciones, elegir el criterio adecuado y verificar el resultado\nB) Aplicar una fórmula sin leer las condiciones\nC) Ignorar unidades o justificaciones\nD) Responder sin revisar lo pedido`,
-        solution:`Respuesta: A. Analizar condiciones, aplicar el criterio correcto y verificar es la forma más segura.`
+        prompt:`Si dos rectas tienen vectores directores v₁ y v₂ no paralelos, ¿qué posiciones relativas pueden tener en R³?\nA) Secantes (se cortan en un punto) o alabeadas\nB) Únicamente paralelas coincidentes\nC) Siempre perpendiculares entre sí\nD) No pueden existir en R³`,
+        solution:`Respuesta: A. Si v₁ y v₂ no son paralelos, las rectas tampoco son paralelas: o se intersectan en un punto o son alabeadas.`
       },
       {
-        tag:"Planteo práctico",
-        prompt:`Redactá el planteo completo (datos, incógnita, criterio/fórmula y verificación) para un ejercicio representativo de ${topic}.`,
-        solution:`Respuesta: datos, incógnita, planteo/método ordenado y comprobación final.`
+        tag:"Ejercicio práctico planteado",
+        prompt:`Redactá el planteo completo (datos, incógnitas, ecuaciones/condiciones y verificación) para analizar la intersección o posición relativa entre una recta y un plano o entre planos.`,
+        solution:`Respuesta: expresar la recta en forma paramétrica o el sistema de planos, sustituir/resolver el sistema y clasificar según exista solución única, infinitas o ninguna.`
       }
     ] : [
       {
-        tag:"Theory & application",
-        prompt:`Explain the core concept of ${topic} and show with a concrete example how it applies.`,
-        solution:`Answer: clear definition plus a concrete example showing how it works.`
+        tag:"Line equations setup",
+        prompt:`Explain how to write vector, parametric, and symmetric equations of a line from a point and direction vector (or two points).`,
+        solution:`Answer: from two points P and Q, set v = Q − P; write X = P + t·v, parametric equations, and symmetric form.`
       },
       {
         tag:"Justified True / False",
-        prompt:`State True or False and justify: "In ${topic}, checking the problem's conditions before solving helps prevent errors."`,
-        solution:`Answer: True. Checking conditions avoids applying methods outside their valid scope.`
+        prompt:`True or False and justify: "Two planes in R³ with no points in common are parallel."`,
+        solution:`Answer: True. Empty intersection means the planes do not meet and are parallel.`
       },
       {
         tag:"Multiple Choice",
-        prompt:`What is a solid strategy for a ${topic} problem?\nA) Identify data and conditions, choose the right method, and check the result\nB) Apply a formula without checking conditions\nC) Skip units or justifications\nD) Answer without re-reading what is asked`,
-        solution:`Answer: A. Checking conditions, choosing the right method, and verifying works best.`
+        prompt:`If two lines have non-parallel direction vectors v₁ and v₂ in R³, what relative positions are possible?\nA) Intersecting at a point or skew\nB) Only coincident parallel\nC) Always perpendicular\nD) Impossible in R³`,
+        solution:`Answer: A. Non-parallel direction vectors rule out parallelism, leaving intersecting or skew lines.`
       },
       {
-        tag:"Practical setup",
-        prompt:`Write out a full setup (given data, unknown, method/formula, and check) for a representative ${topic} problem.`,
-        solution:`Answer: givens, unknown, structured setup/method, and final check.`
+        tag:"Practical problem setup",
+        prompt:`Write out a full setup (given data, unknowns, equations/conditions, and check) for testing intersection or relative position of lines/planes.`,
+        solution:`Answer: substitute parametric line equations or solve the linear system and classify solution existence/uniqueness.`
       }
     ]
   };
@@ -823,21 +816,21 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
     solution:item.solution
   }));
 
-  const snippets=extractKeyPhrases(text||"",4);
+  const snippets=extractKeyPhrases(cleanText,4);
   if(snippets.length){
     const chosen=snippets[(seed-1)%snippets.length];
-    const shortQuote=chosen.slice(0,130)+(chosen.length>130?"...":"");
+    const cleanQuote=fitCleanSnippet(chosen,145);
     questions.push({
-      id:`q_txt_v${seed}`,
+      id:`q_tp_v${seed}`,
       label: es
-        ? `Consigna ${questions.length+1} — Según el texto cargado`
-        : `Item ${questions.length+1} — From Loaded Text`,
+        ? `Consigna ${questions.length+1} — Según el TP cargado`
+        : `Item ${questions.length+1} — From Loaded Assignment`,
       prompt: es
-        ? `A partir de este fragmento de tu apunte: "${shortQuote}", explicá qué implica y cómo se conecta con ${topic}.`
-        : `Based on this excerpt from your notes: "${shortQuote}", explain what it implies and how it connects to ${topic}.`,
+        ? `A partir de este punto extraído del material: "${cleanQuote}" explicá qué implica y cómo lo aplicarías en un ejercicio de ${focusTopic}.`
+        : `Based on this point from the loaded material: "${cleanQuote}" explain what it implies and how you would apply it to ${focusTopic}.`,
       solution: es
-        ? `Respuesta: vinculá la idea del fragmento con el concepto central de ${topic} y verificá sus condiciones.`
-        : `Answer: connect the excerpt's point to ${topic} and check its conditions.`
+        ? `Respuesta: conectá esta afirmación con la definición o ecuación correspondiente de ${focusTopic} y verificá sus condiciones.`
+        : `Answer: link this statement to the matching definition or equation for ${focusTopic} and check its conditions.`
     });
   }
 
@@ -875,8 +868,8 @@ function addKeyPostitsFromSummary(doc,summaryText){
   const existingSet=new Set(existingPostits.map(n=>n.text));
   const candidates=summaryText.split("\n")
     .map(l=>l.replace(/^[-•*\d.)\s]+/,"").trim())
-    .filter(l=>l.length>=12&&!/^(temas principales|resumen y notas clave|main topics|summary & key notes)/i.test(l))
-    .map(l=>l.length>110?l.slice(0,107).trim()+"...":l);
+    .filter(l=>l.length>=15&&!/^(temas principales|resumen y notas clave|main topics|summary & key notes)/i.test(l))
+    .map(l=>fitCleanSnippet(l,110));
 
   let slotsLeft=Math.max(0,4-existingPostits.length);
   for(const c of candidates){
@@ -1034,7 +1027,7 @@ $("#q").onkeydown=e=>e.key=="Enter"&&$("#qa").click();
 function saveTextNote(kind){
   let val=$("#nt").value.trim();if(!val)return;
   if(kind==="postit"&&val.length>110){
-    val=val.slice(0,107).trim()+"...";
+    val=fitCleanSnippet(val,110);
   }
   const docId=curDoc()?.id||null;
   S.notes.push({id:String(Date.now()),doc:docId,sub:S.sub,kind,text:val});
@@ -1340,7 +1333,8 @@ $("#exg").onclick=async()=>{
   };
   const baseTitle=sb?.name||(L==="es"?"Simulacro":"Mock Exam");
   const label=`${baseTitle} — ${modeNames[mode]||mode} (v${variantSeed})`;
-  const questions=buildExtensiveExamQuestions(extractedTexts.join("\n"),label,mode,variantSeed);
+  const sourceHint=files.length?files.map(f=>f.name).join(" "):baseTitle;
+  const questions=buildExtensiveExamQuestions(extractedTexts.join("\n"),sourceHint,mode,variantSeed);
   S.exams.unshift({
     id:String(Date.now()),
     sub:S.sub,
