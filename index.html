@@ -517,13 +517,12 @@ function save(){
 }
 loadSavedState();
 
-/* Limpieza profunda de glifos/fuentes matemáticas de PDFs y símbolos raros */
+/* Limpieza de caracteres raros y puntuación suelta sin destruir comas/puntos legítimos */
 function normalizeMathText(raw){
   let s=(raw||"")
     .replace(/\uFFFD/g," ")
     .replace(/[\uE000-\uF8FF]/g," ")
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g," ")
-    .replace(/[ıİîïĩīĭįı]/gi,m=>m)
     .replace(/[ȷ]/g,"j")
     .replace(/[\u0300-\u036F\u20D0-\u20FF]/g,"")
     .replace(/[·•∙⋅]/g," · ")
@@ -534,16 +533,21 @@ function normalizeMathText(raw){
     .replace(/[≥]/g," >= ")
     .replace(/[∈]/g," en ")
     .replace(/[θϑ]/g,"theta")
-    .replace(/[φϕ]/g,"phi")
-    .replace(/[α]/g,"alpha")
-    .replace(/[β]/g,"beta")
-    .replace(/[γ]/g,"gamma");
+    .replace(/[φϕ]/g,"phi");
 
-  // Elimina caracteres fuera del rango legible básico + acentos/símbolos matemáticos estándar
-  s=s.replace(/[^\x20-\x7E\u00A0-\u024F\u2010-\u2015\u2022\u2030\u2190-\u21FF\u2200-\u22FF]/g," ");
-  return s.replace(/\s{2,}/g," ").trim();
+  s=s.replace(/[^\x20-\x7E\u00A0-\u024F\u2010-\u2015\u2030\u2190-\u21FF\u2200-\u22FF]/g," ");
+  // Limpia secuencias rotas de puntuación/símbolos huérfanos
+  s=s
+    .replace(/\(\s*[,;:\-]+\s*\)/g," ")
+    .replace(/\(\s*,\s*/g,"(")
+    .replace(/,\s*\)/g,")")
+    .replace(/(?:\s+[·×=+\-*/<>.,:;]){3,}/g," ")
+    .replace(/\s{2,}/g," ")
+    .trim();
+  return s;
 }
 
+/* Reconstrucción de líneas por coordenada vertical (y) y orden horizontal (x) en PDF */
 async function extractPdfText(file){
   if(!window.pdfjsLib)return "";
   const buf=await file.arrayBuffer();
@@ -552,8 +556,51 @@ async function extractPdfText(file){
   for(let p=1;p<=pdf.numPages;p++){
     const page=await pdf.getPage(p);
     const tc=await page.getTextContent();
-    const pageText=normalizeMathText(tc.items.map(item=>item.str).join(" "));
-    if(pageText)pages.push(`--- Page ${p} ---\n${pageText}`);
+    const items=(tc.items||[])
+      .map(it=>{
+        const tr=it.transform||[1,0,0,1,0,0];
+        const str=normalizeMathText(it.str||"");
+        if(!str)return null;
+        return{
+          str,
+          x:Number(tr[4])||0,
+          y:Number(tr[5])||0,
+          h:Math.max(8,Math.hypot(Number(tr[2])||0,Number(tr[3])||0)||10)
+        };
+      })
+      .filter(Boolean);
+
+    // Agrupa por cercanía en el eje Y (misma línea)
+    items.sort((a,b)=>Math.abs(b.y-a.y)>Math.min(a.h,b.h)*0.6 ? b.y-a.y : a.x-b.x);
+    const lines=[];
+    for(const it of items){
+      let line=lines.find(l=>Math.abs(l.y-it.y)<=Math.max(4,it.h*0.55));
+      if(!line){
+        line={y:it.y,h:it.h,parts:[it]};
+        lines.push(line);
+      }else{
+        line.parts.push(it);
+      }
+    }
+
+    const lineTexts=lines.map(line=>{
+      line.parts.sort((a,b)=>a.x-b.x);
+      let out="";
+      let prevEnd=null;
+      for(const part of line.parts){
+        if(prevEnd!==null){
+          const gap=part.x-prevEnd;
+          const needSpace=gap>Math.max(1.8,part.h*0.22)&&!/^[,.;:)\]]/.test(part.str)&&!/[([\-]$/.test(out);
+          if(needSpace&&!out.endsWith(" "))out+=" ";
+        }
+        out+=part.str;
+        const approxW=part.str.length*(part.h*0.45);
+        prevEnd=part.x+approxW;
+      }
+      return normalizeMathText(out);
+    }).filter(Boolean);
+
+    if(lineTexts.length)pages.push(`--- Page ${p} ---\n${lineTexts.join("\n")}`);
   }
   return pages.join("\n\n").trim();
 }
@@ -562,30 +609,64 @@ function cleanExtractedStudyText(rawText){
   return normalizeMathText((rawText||"").replace(/---\s*Page\s*\d+\s*---/gi," "));
 }
 
+/* Evalúa si un fragmento tiene sentido y no es un trozo roto de fórmula/puntuación */
+function isCoherentFragment(str){
+  const s=normalizeMathText(str);
+  if(!s||s.length<22)return false;
+  const words=s.split(/\s+/).filter(Boolean);
+  if(words.length<4)return false;
+  const alphaChars=(s.match(/[a-záéíóúñA-ZÁÉÍÓÚÑ]/g)||[]).length;
+  const symChars=(s.match(/[·×=+\-*/<>.,:;()\[\]]/g)||[]).length;
+  if(alphaChars<14)return false;
+  if(symChars>alphaChars*0.75)return false;
+  // Evita fragmentos que empiezan o terminan con conectores/operadores sueltos o paréntesis desbalanceados
+  const opens=(s.match(/\(/g)||[]).length;
+  const closes=(s.match(/\)/g)||[]).length;
+  if(opens!==closes)return false;
+  if(/^(y|o|e|u|de|del|la|el|los|las|en|con|por|para|si|que|un|una|×|·|=|\+|-|,|\.)\b/i.test(s))return false;
+  if(/\b(y|o|e|u|de|del|la|el|los|las|en|con|por|para|si|que|un|una|×|·|=|\+|-|,)$/i.test(s))return false;
+  return true;
+}
+
 function fitCleanSnippet(str,maxLen=110){
-  const clean=normalizeMathText(str);
-  if(clean.length<=maxLen)return clean;
-  const cut=clean.slice(0,maxLen-1);
-  const lastSpace=cut.lastIndexOf(" ");
-  const base=lastSpace>35?cut.slice(0,lastSpace):cut;
-  return base.replace(/[,;:\-]+$/,"").trim()+".";
+  let clean=normalizeMathText(str);
+  if(!clean)return"";
+  if(clean.length>maxLen){
+    const cut=clean.slice(0,maxLen);
+    // Corta preferentemente en signo de cierre o espacio sin romper palabras ni paréntesis
+    const cutSpace=cut.lastIndexOf(" ");
+    const base=(cutSpace>35?cut.slice(0,cutSpace):cut).trim();
+    const opens=(base.match(/\(/g)||[]).length;
+    const closes=(base.match(/\)/g)||[]).length;
+    clean=opens>closes?base.replace(/\([^()]*$/,"").trim():base;
+  }
+  clean=clean.replace(/^[,;:\-]+|[,;:\-]+$/g,"").trim();
+  if(!clean)return"";
+  return /[.!?]$/.test(clean)?clean:clean+".";
 }
 
 function extractKeyPhrases(text,limit=5){
   const clean=cleanExtractedStudyText(text);
   if(!clean)return[];
-  const rawSentences=clean
-    .split(/(?<=[.!?])\s+/)
-    .map(s=>s.trim())
-    .filter(s=>s.length>=25);
+  // Divide por salto de línea o fin de oración sin romper decimales como 1.5
+  const rawChunks=clean
+    .split(/\n+|(?<=[!?])\s+|(?<=[a-záéíóúñA-ZÁÉÍÓÚÑ]{2,}\.)\s+/)
+    .map(s=>normalizeMathText(s))
+    .filter(isCoherentFragment);
 
-  const pool=rawSentences.length
-    ? rawSentences
-    : clean.split(/(?<=[.;:])\s+/).map(s=>s.trim()).filter(s=>s.length>=20);
+  const unique=[];
+  const seen=new Set();
+  for(const chunk of rawChunks){
+    const key=chunk.toLowerCase();
+    if(!seen.has(key)){
+      seen.add(key);
+      unique.push(chunk);
+    }
+  }
 
-  const scored=pool.map(s=>{
+  const scored=unique.map(s=>{
     const words=s.split(/\s+/).length;
-    const score=(words>=7&&words<=36?2:1)+(/[a-záéíóúñ]{4,}/i.test(s)?1:0);
+    const score=(words>=6&&words<=32?2:1)+(/[a-záéíóúñ]{4,}/i.test(s)?1:0);
     return{s,score};
   }).sort((a,b)=>b.score-a.score);
 
@@ -601,6 +682,11 @@ function buildDocSummaryLocal(doc){
       : `Uploaded file: ${doc?.name||"material"}. You can write notes or Post-its on the right to record what you observe in this file.`;
   }
   const keyPoints=extractKeyPhrases(body,5);
+  if(!keyPoints.length){
+    return es
+      ? `El archivo "${doc?.name||"material"}" contiene fórmulas o texto difícil de separar en oraciones limpias. Podés escribir tus notas o Post-its a la derecha.`
+      : `The file "${doc?.name||"material"}" contains formulas or text hard to split into clean sentences. You can add notes or Post-its on the right.`;
+  }
   const topics=keyPoints.slice(0,3).map((pt,i)=>`${i+1}. ${fitCleanSnippet(pt,105)}`).join("\n\n");
   const notes=keyPoints.map(pt=>"• "+fitCleanSnippet(pt,150)).join("\n\n");
   return es
@@ -634,7 +720,6 @@ function getShortConceptSupport(query,es){
   return "";
 }
 
-/* Combina fragmentos relevantes del material del usuario y, si falta definición directa, suma apoyo breve */
 function answerFromTextLocal(query,doc,extraContext=""){
   const combined=normalizeMathText([doc?.content||"",extraContext||""].filter(Boolean).join("\n\n"));
   const es=L==="es";
@@ -649,9 +734,9 @@ function answerFromTextLocal(query,doc,extraContext=""){
   }
 
   const sentences=combined
-    .split(/(?<=[.!?])\s+|\n+/)
+    .split(/\n+|(?<=[!?])\s+|(?<=[a-záéíóúñA-ZÁÉÍÓÚÑ]{2,}\.)\s+/)
     .map(s=>normalizeMathText(s.replace(/^---\s*Page\s*\d+\s*---/gi,"").trim()))
-    .filter(s=>s.length>=12);
+    .filter(isCoherentFragment);
 
   const rawTerms=query.toLowerCase().split(/\W+/).filter(w=>w.length>2&&!["que","qué","es","son","una","uno","las","los","del","con","por","para","the","what","are"].includes(w));
   const scored=sentences.map(s=>{
@@ -995,14 +1080,16 @@ function debateQuestionAttempt(qObj,userAttempt){
   return lines.join("\n");
 }
 
-/* Administra exclusivamente lo clave en los Post-its (síntesis corta hasta 110 caracteres) */
+/* Administra exclusivamente lo clave en los Post-its (síntesis corta hasta 110 caracteres y sin fragmentos rotos) */
 function addKeyPostitsFromSummary(doc,summaryText){
   const existingPostits=S.notes.filter(n=>n.doc===doc.id&&n.kind==="postit");
   const existingSet=new Set(existingPostits.map(n=>n.text));
   const candidates=summaryText.split("\n")
     .map(l=>l.replace(/^[-•*\d.)\s]+/,"").trim())
     .filter(l=>l.length>=15&&!/^(temas principales|resumen y notas clave|main topics|summary & key notes)/i.test(l))
-    .map(l=>fitCleanSnippet(l,110));
+    .filter(isCoherentFragment)
+    .map(l=>fitCleanSnippet(l,110))
+    .filter(isCoherentFragment);
 
   let slotsLeft=Math.max(0,4-existingPostits.length);
   for(const c of candidates){
