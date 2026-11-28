@@ -354,7 +354,7 @@ const DICT={
     wb:"Whiteboard",ex:"Exam Simulator",plan:"Calendar & Pomodoro",dl:"Downloads",subj:"Subject:",
     newsub:"Create subject",newsub_p:"New subject name...",hint:"Create or select a subject above to start.",
     quick:"Class & Notes Study Assistant",q_p:"Ask a topic or question based on your notes...",ask:"Ask",subs:"Subjects",next:"Prioritized deadlines",
-    file:"Upload PDF/file/photo",sum:"Summary & Key Notes",rec:"Record audio",qdoc_p:"Ask strictly based on the uploaded material...",
+    file:"Upload PDF/file/photo",sum:"Summary & Key Notes",rec:"Record audio",qdoc_p:"Ask about your uploaded material or a concept...",
     ask_doc:"Ask material",note_p:"Write a note or Post-it...",add_note:"Add note",add_postit:"Post-it",notes_feed:"Notes, Post-its & Audios",
     postit_rule:"Post-its keep only concise key points (up to 110 chars) for quick review.",
     plans2d_desc:"Upload 2D schemes, 3D/SketchUp captures, or videos and add test measurements & annotations.",
@@ -381,7 +381,7 @@ const DICT={
     wb:"Pizarra",ex:"Simulador de Exámenes",plan:"Calendario y Pomodoro",dl:"Descargas",subj:"Materia:",
     newsub:"Crear materia",newsub_p:"Nombre de la materia...",hint:"Crea o selecciona una materia arriba para empezar.",
     quick:"Asistente de Clase y Apuntes",q_p:"Pregunta un tema o duda según tus apuntes...",ask:"Preguntar",subs:"Materias",next:"Entregas priorizadas",
-    file:"Subir PDF/archivo/foto",sum:"Resumen y Notas Clave",rec:"Grabar audio",qdoc_p:"Pregunta estrictamente sobre el material subido...",
+    file:"Subir PDF/archivo/foto",sum:"Resumen y Notas Clave",rec:"Grabar audio",qdoc_p:"Pregunta sobre tu material o algún concepto...",
     ask_doc:"Consultar material",note_p:"Escribe una nota o Post-it...",add_note:"Agregar nota",add_postit:"Post-it",notes_feed:"Notas, Post-its y Audios",
     postit_rule:"En los Post-its se guarda únicamente lo clave (síntesis corta hasta 110 caracteres) para repaso rápido.",
     plans2d_desc:"Sube planos 2D, capturas 3D/SketchUp o videos y agregá medidas de prueba y anotaciones.",
@@ -408,7 +408,7 @@ const DICT={
     wb:"Quadro",ex:"Simulador de Provas",plan:"Calendário e Pomodoro",dl:"Downloads",subj:"Matéria:",
     newsub:"Criar matéria",newsub_p:"Nome da matéria...",hint:"Crie ou selecione uma matéria acima.",
     quick:"Assistente de Aula e Notas",q_p:"Pergunte sobre um tema ou suas anotações...",ask:"Perguntar",subs:"Matérias",next:"Prazos priorizados",
-    file:"Enviar PDF/arquivo/foto",sum:"Resumo e Notas-Chave",rec:"Gravar áudio",qdoc_p:"Pergunte estritamente sobre o material enviado...",
+    file:"Enviar PDF/arquivo/foto",sum:"Resumo e Notas-Chave",rec:"Gravar áudio",qdoc_p:"Pergunte sobre seu material ou um conceito...",
     ask_doc:"Consultar material",note_p:"Escreva uma nota ou Post-it...",add_note:"Adicionar nota",add_postit:"Post-it",notes_feed:"Notas, Post-its e Áudios",
     postit_rule:"Os Post-its guardam apenas o essencial (até 110 caracteres) para revisão rápida.",
     plans2d_desc:"Envie esquemas 2D, capturas 3D/SketchUp ou vídeos e adicione medidas de teste e anotações.",
@@ -435,7 +435,7 @@ const DICT={
     wb:"Tableau",ex:"Simulateur d'Examens",plan:"Calendrier et Pomodoro",dl:"Téléchargements",subj:"Matière :",
     newsub:"Créer matière",newsub_p:"Nom de la matière...",hint:"Créez ou sélectionnez une matière ci-dessus.",
     quick:"Assistant Cours & Notes",q_p:"Posez une question sur un thème ou vos notes...",ask:"Demander",subs:"Matières",next:"Échéances priorisées",
-    file:"Importer PDF/fichier/photo",sum:"Résumé & Notes Clés",rec:"Enregistrer audio",qdoc_p:"Question strictement sur le document importé...",
+    file:"Importer PDF/fichier/photo",sum:"Résumé & Notes Clés",rec:"Enregistrer audio",qdoc_p:"Question sur votre document ou une notion...",
     ask_doc:"Interroger matériel",note_p:"Écrire une note ou un Post-it...",add_note:"Ajouter note",add_postit:"Post-it",notes_feed:"Notes, Post-its et Audios",
     postit_rule:"Les Post-its gardent uniquement l'essentiel (max 110 caractères) pour réviser vite.",
     plans2d_desc:"Importez des schémas 2D, captures 3D/SketchUp ou vidéos et ajoutez mesures de test et annotations.",
@@ -517,18 +517,15 @@ function save(){
 }
 loadSavedState();
 
-/* Limpieza de glifos/fuentes matemáticas de PDFs para evitar símbolos raros o versores ilegibles */
+/* Limpieza profunda de glifos/fuentes matemáticas de PDFs y símbolos raros */
 function normalizeMathText(raw){
-  return (raw||"")
+  let s=(raw||"")
     .replace(/\uFFFD/g," ")
     .replace(/[\uE000-\uF8FF]/g," ")
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g," ")
-    // Glifos habituales en fuentes matemáticas PDF que sustituyen versores i, j, k o símbolos
-    .replace(/[ıİîïĩīĭįı]/gi, m => m)
+    .replace(/[ıİîïĩīĭįı]/gi,m=>m)
     .replace(/[ȷ]/g,"j")
-    .replace(/[\u0302\u0306\u0304\u20D7\u20E1]/g,"")
-    .replace(/([ijk])\s*([ijk])\s*([ijk])/gi, "$1, $2, $3")
-    .replace(/([a-zA-Z])\s*=\s*([a-zA-Z])\s*\+\s*([a-zA-Z])\s*\+\s*([a-zA-Z])/g, "$1 = $2 + $3 + $4")
+    .replace(/[\u0300-\u036F\u20D0-\u20FF]/g,"")
     .replace(/[·•∙⋅]/g," · ")
     .replace(/[×✕✖]/g," × ")
     .replace(/[→➔➜➡]/g," -> ")
@@ -536,8 +533,15 @@ function normalizeMathText(raw){
     .replace(/[≤]/g," <= ")
     .replace(/[≥]/g," >= ")
     .replace(/[∈]/g," en ")
-    .replace(/\s{2,}/g," ")
-    .trim();
+    .replace(/[θϑ]/g,"theta")
+    .replace(/[φϕ]/g,"phi")
+    .replace(/[α]/g,"alpha")
+    .replace(/[β]/g,"beta")
+    .replace(/[γ]/g,"gamma");
+
+  // Elimina caracteres fuera del rango legible básico + acentos/símbolos matemáticos estándar
+  s=s.replace(/[^\x20-\x7E\u00A0-\u024F\u2010-\u2015\u2022\u2030\u2190-\u21FF\u2200-\u22FF]/g," ");
+  return s.replace(/\s{2,}/g," ").trim();
 }
 
 async function extractPdfText(file){
@@ -604,26 +608,69 @@ function buildDocSummaryLocal(doc){
     : `Main topics:\n\n${topics}\n\nSummary & key notes:\n\n${notes}`;
 }
 
+/* Ayuda conceptual breve cuando el PDF no trae la definición directa */
+function getShortConceptSupport(query,es){
+  const q=(query||"").toLowerCase();
+  if(/\bplano\b/.test(q)){
+    return es
+      ? "Idea clave (plano): es una superficie infinita en 2 dimensiones. En R3 queda definido por un punto y un vector normal (ax + by + cz + d = 0), o por dos rectas/vectores no paralelos."
+      : "Key idea (plane): an infinite 2D surface. In R3 it is set by a point and a normal vector (ax + by + cz + d = 0), or non-parallel directions.";
+  }
+  if(/intersecci[oó]n/.test(q)){
+    return es
+      ? "Idea clave (intersección): es el conjunto de puntos en común entre dos o más objetos (rectas, planos o ejes). Puede ser un punto, una recta, otro plano o vacío."
+      : "Key idea (intersection): the points shared by two or more objects (lines, planes, or axes) — a point, a line, a plane, or empty.";
+  }
+  if(/coordenada/.test(q)){
+    return es
+      ? "Idea clave (coordenadas): son los valores numéricos que ubican un punto respecto a un sistema de referencia (por ejemplo (x, y) en el plano o (x, y, z) en el espacio)."
+      : "Key idea (coordinates): numerical values locating a point relative to a reference frame, such as (x, y) or (x, y, z).";
+  }
+  if(/\bvector\b/.test(q)){
+    return es
+      ? "Idea clave (vector): magnitud con módulo (longitud), dirección y sentido; en R3 se suele escribir como v = (vx, vy, vz) = vx·i + vy·j + vz·k."
+      : "Key idea (vector): a quantity with magnitude, direction, and sense; in R3 it is written v = (vx, vy, vz) = vx*i + vy*j + vz*k.";
+  }
+  return "";
+}
+
+/* Combina fragmentos relevantes del material del usuario y, si falta definición directa, suma apoyo breve */
 function answerFromTextLocal(query,doc,extraContext=""){
   const combined=normalizeMathText([doc?.content||"",extraContext||""].filter(Boolean).join("\n\n"));
   const es=L==="es";
+  const support=getShortConceptSupport(query,es);
+
   if(!combined){
-    return es
-      ? "Todavía no hay texto cargado en esta materia/documento. Subí un apunte o escribí tus notas y Post-its en el cuaderno."
-      : "No text is loaded in this subject/document yet. Upload notes or write notes and Post-its in the notebook.";
+    return support
+      ? `${support}\n\n(${es?"Sin texto cargado aún en este material.":"No text loaded yet in this material."})`
+      : (es
+          ? "Todavía no hay texto cargado en esta materia/documento. Subí un apunte o escribí tus notas y Post-its en el cuaderno."
+          : "No text is loaded in this subject/document yet. Upload notes or write notes and Post-its in the notebook.");
   }
-  const sentences=combined.split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(Boolean);
-  const terms=query.toLowerCase().split(/\W+/).filter(w=>w.length>2);
+
+  const sentences=combined
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map(s=>normalizeMathText(s.replace(/^---\s*Page\s*\d+\s*---/gi,"").trim()))
+    .filter(s=>s.length>=12);
+
+  const rawTerms=query.toLowerCase().split(/\W+/).filter(w=>w.length>2&&!["que","qué","es","son","una","uno","las","los","del","con","por","para","the","what","are"].includes(w));
   const scored=sentences.map(s=>{
     const sl=s.toLowerCase();
-    const hits=terms.reduce((acc,w)=>acc+(sl.includes(w)?1:0),0);
+    const hits=rawTerms.reduce((acc,w)=>acc+(sl.includes(w)?1:0),0);
     return{s,hits};
   }).filter(x=>x.hits>0).sort((a,b)=>b.hits-a.hits);
 
+  const parts=[];
+  if(support)parts.push(support);
+
   if(scored.length){
-    return (es?"Según tu material y notas:\n\n":"Based on your material and notes:\n\n")+scored.slice(0,5).map(x=>"• "+x.s).join("\n\n");
+    const docLines=scored.slice(0,3).map(x=>"• "+fitCleanSnippet(x.s,160));
+    parts.push((es?"Según tu material:\n":"From your material:\n")+docLines.join("\n"));
+  }else if(!support){
+    parts.push((es?"Puntos cercanos en tu material:\n":"Nearby points in your material:\n")+sentences.slice(0,3).map(s=>"• "+fitCleanSnippet(s,160)).join("\n"));
   }
-  return (es?"Puntos relacionados en tu material:\n\n":"Related points in your material:\n\n")+sentences.slice(0,4).map(s=>"• "+s).join("\n\n");
+
+  return parts.join("\n\n");
 }
 
 function buildTopicExamRecommendation(topicsBucket){
@@ -653,7 +700,6 @@ function detectTpTopics(text,label){
   return found;
 }
 
-/* Banco amplio y rotativo para evitar repetición exacta en sucesivos simulacros */
 function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
   const es=L==="es";
   const seed=Math.max(1,Number(variantSeed)||1);
