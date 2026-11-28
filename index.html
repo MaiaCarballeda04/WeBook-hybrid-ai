@@ -517,7 +517,7 @@ function save(){
 }
 loadSavedState();
 
-/* Limpieza de caracteres raros, símbolos huérfanos y expresiones rotas como "es ortogonal a · = 0" */
+/* Limpieza de caracteres raros y puntuación suelta sin destruir comas/puntos legítimos */
 function normalizeMathText(raw){
   let s=(raw||"")
     .replace(/\uFFFD/g," ")
@@ -536,12 +536,8 @@ function normalizeMathText(raw){
     .replace(/[φϕ]/g,"phi");
 
   s=s.replace(/[^\x20-\x7E\u00A0-\u024F\u2010-\u2015\u2030\u2190-\u21FF\u2200-\u22FF]/g," ");
-
-  // Repara expresiones de ortogonalidad donde faltan los vectores u y v en el PDF
+  // Limpia secuencias rotas de puntuación/símbolos huérfanos
   s=s
-    .replace(/\b(es|son)\s+ortogonal(?:es)?(?:\s*\([^)]*\))?\s+a\s*(?:[a-zA-Z0-9_]+\s*)?·\s*[a-zA-Z0-9_]*\s*=\s*0/gi,
-      (_,v)=>`${v.toLowerCase()==="son"?"dos vectores son ortogonales cuando u · v = 0":"ortogonal si u · v = 0"}`)
-    .replace(/(?:^|[\s(])·\s*=\s*0\b/g," u · v = 0 ")
     .replace(/\(\s*[,;:\-]+\s*\)/g," ")
     .replace(/\(\s*,\s*/g,"(")
     .replace(/,\s*\)/g,")")
@@ -574,6 +570,7 @@ async function extractPdfText(file){
       })
       .filter(Boolean);
 
+    // Agrupa por cercanía en el eje Y (misma línea)
     items.sort((a,b)=>Math.abs(b.y-a.y)>Math.min(a.h,b.h)*0.6 ? b.y-a.y : a.x-b.x);
     const lines=[];
     for(const it of items){
@@ -612,16 +609,17 @@ function cleanExtractedStudyText(rawText){
   return normalizeMathText((rawText||"").replace(/---\s*Page\s*\d+\s*---/gi," "));
 }
 
-/* Evalúa si un fragmento está completo y tiene sentido para resúmenes y Post-its */
+/* Evalúa si un fragmento tiene sentido y no es un trozo roto de fórmula/puntuación */
 function isCoherentFragment(str){
   const s=normalizeMathText(str);
-  if(!s||s.length<20)return false;
+  if(!s||s.length<22)return false;
   const words=s.split(/\s+/).filter(Boolean);
   if(words.length<4)return false;
   const alphaChars=(s.match(/[a-záéíóúñA-ZÁÉÍÓÚÑ]/g)||[]).length;
   const symChars=(s.match(/[·×=+\-*/<>.,:;()\[\]]/g)||[]).length;
-  if(alphaChars<12)return false;
+  if(alphaChars<14)return false;
   if(symChars>alphaChars*0.75)return false;
+  // Evita fragmentos que empiezan o terminan con conectores/operadores sueltos o paréntesis desbalanceados
   const opens=(s.match(/\(/g)||[]).length;
   const closes=(s.match(/\)/g)||[]).length;
   if(opens!==closes)return false;
@@ -635,22 +633,22 @@ function fitCleanSnippet(str,maxLen=110){
   if(!clean)return"";
   if(clean.length>maxLen){
     const cut=clean.slice(0,maxLen);
+    // Corta preferentemente en signo de cierre o espacio sin romper palabras ni paréntesis
     const cutSpace=cut.lastIndexOf(" ");
     const base=(cutSpace>35?cut.slice(0,cutSpace):cut).trim();
     const opens=(base.match(/\(/g)||[]).length;
     const closes=(base.match(/\)/g)||[]).length;
     clean=opens>closes?base.replace(/\([^()]*$/,"").trim():base;
   }
-  // Evita cortar dejando una palabra conectora colgada al final
-  clean=clean.replace(/\b(y|o|e|u|de|del|la|el|los|las|en|con|por|para|si|que|un|una)$/i,"").trim();
   clean=clean.replace(/^[,;:\-]+|[,;:\-]+$/g,"").trim();
-  if(!clean||!isCoherentFragment(clean))return"";
+  if(!clean)return"";
   return /[.!?]$/.test(clean)?clean:clean+".";
 }
 
-function extractKeyPhrases(text,limit=6){
+function extractKeyPhrases(text,limit=5){
   const clean=cleanExtractedStudyText(text);
   if(!clean)return[];
+  // Divide por salto de línea o fin de oración sin romper decimales como 1.5
   const rawChunks=clean
     .split(/\n+|(?<=[!?])\s+|(?<=[a-záéíóúñA-ZÁÉÍÓÚÑ]{2,}\.)\s+/)
     .map(s=>normalizeMathText(s))
@@ -659,8 +657,8 @@ function extractKeyPhrases(text,limit=6){
   const unique=[];
   const seen=new Set();
   for(const chunk of rawChunks){
-    const key=chunk.toLowerCase().replace(/[^a-z0-9áéíóúñ]+/g," ").trim();
-    if(key&&!seen.has(key)){
+    const key=chunk.toLowerCase();
+    if(!seen.has(key)){
       seen.add(key);
       unique.push(chunk);
     }
@@ -668,7 +666,7 @@ function extractKeyPhrases(text,limit=6){
 
   const scored=unique.map(s=>{
     const words=s.split(/\s+/).length;
-    const score=(words>=6&&words<=30?2:1)+(/[a-záéíóúñ]{4,}/i.test(s)?1:0);
+    const score=(words>=6&&words<=32?2:1)+(/[a-záéíóúñ]{4,}/i.test(s)?1:0);
     return{s,score};
   }).sort((a,b)=>b.score-a.score);
 
@@ -683,14 +681,14 @@ function buildDocSummaryLocal(doc){
       ? `Archivo cargado: ${doc?.name||"material"}. Podés escribir tus notas o Post-its a la derecha para registrar lo que observaste en este archivo.`
       : `Uploaded file: ${doc?.name||"material"}. You can write notes or Post-its on the right to record what you observe in this file.`;
   }
-  const keyPoints=extractKeyPhrases(body,6).map(pt=>fitCleanSnippet(pt,135)).filter(Boolean);
+  const keyPoints=extractKeyPhrases(body,5);
   if(!keyPoints.length){
     return es
       ? `El archivo "${doc?.name||"material"}" contiene fórmulas o texto difícil de separar en oraciones limpias. Podés escribir tus notas o Post-its a la derecha.`
       : `The file "${doc?.name||"material"}" contains formulas or text hard to split into clean sentences. You can add notes or Post-its on the right.`;
   }
   const topics=keyPoints.slice(0,3).map((pt,i)=>`${i+1}. ${fitCleanSnippet(pt,105)}`).join("\n\n");
-  const notes=keyPoints.map(pt=>"• "+pt).join("\n\n");
+  const notes=keyPoints.map(pt=>"• "+fitCleanSnippet(pt,150)).join("\n\n");
   return es
     ? `Temas principales:\n\n${topics}\n\nResumen y notas clave:\n\n${notes}`
     : `Main topics:\n\n${topics}\n\nSummary & key notes:\n\n${notes}`;
@@ -751,11 +749,10 @@ function answerFromTextLocal(query,doc,extraContext=""){
   if(support)parts.push(support);
 
   if(scored.length){
-    const docLines=scored.slice(0,3).map(x=>"• "+fitCleanSnippet(x.s,160)).filter(Boolean);
-    if(docLines.length)parts.push((es?"Según tu material:\n":"From your material:\n")+docLines.join("\n"));
+    const docLines=scored.slice(0,3).map(x=>"• "+fitCleanSnippet(x.s,160));
+    parts.push((es?"Según tu material:\n":"From your material:\n")+docLines.join("\n"));
   }else if(!support){
-    const nearLines=sentences.slice(0,3).map(s=>"• "+fitCleanSnippet(s,160)).filter(Boolean);
-    if(nearLines.length)parts.push((es?"Puntos cercanos en tu material:\n":"Nearby points in your material:\n")+nearLines.join("\n"));
+    parts.push((es?"Puntos cercanos en tu material:\n":"Nearby points in your material:\n")+sentences.slice(0,3).map(s=>"• "+fitCleanSnippet(s,160)).join("\n"));
   }
 
   return parts.join("\n\n");
@@ -1041,20 +1038,18 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
   if(snippets.length){
     const chosen=snippets[(seed-1)%snippets.length];
     const cleanQuote=fitCleanSnippet(chosen,145);
-    if(cleanQuote){
-      questions.push({
-        id:`q_tp_v${seed}`,
-        label: es
-          ? `Consigna ${questions.length+1} — Según el TP cargado`
-          : `Item ${questions.length+1} — From Loaded Assignment`,
-        prompt: es
-          ? `A partir de este punto extraído del material: "${cleanQuote}" explicá qué implica y cómo lo aplicarías en un ejercicio de ${focusTopic}.`
-          : `Based on this point from the loaded material: "${cleanQuote}" explain what it implies and how you would apply it to ${focusTopic}.`,
-        solution: es
-          ? `Respuesta: conectá esta afirmación con la definición o ecuación correspondiente de ${focusTopic} y verificá sus condiciones.`
-          : `Answer: link this statement to the matching definition or equation for ${focusTopic} and check its conditions.`
-      });
-    }
+    questions.push({
+      id:`q_tp_v${seed}`,
+      label: es
+        ? `Consigna ${questions.length+1} — Según el TP cargado`
+        : `Item ${questions.length+1} — From Loaded Assignment`,
+      prompt: es
+        ? `A partir de este punto extraído del material: "${cleanQuote}" explicá qué implica y cómo lo aplicarías en un ejercicio de ${focusTopic}.`
+        : `Based on this point from the loaded material: "${cleanQuote}" explain what it implies and how you would apply it to ${focusTopic}.`,
+      solution: es
+        ? `Respuesta: conectá esta afirmación con la definición o ecuación correspondiente de ${focusTopic} y verificá sus condiciones.`
+        : `Answer: link this statement to the matching definition or equation for ${focusTopic} and check its conditions.`
+    });
   }
 
   return questions;
@@ -1085,27 +1080,23 @@ function debateQuestionAttempt(qObj,userAttempt){
   return lines.join("\n");
 }
 
-/* Administra exclusivamente lo clave en los Post-its (síntesis corta hasta 110 caracteres, sin duplicados ni fragmentos rotos) */
+/* Administra exclusivamente lo clave en los Post-its (síntesis corta hasta 110 caracteres y sin fragmentos rotos) */
 function addKeyPostitsFromSummary(doc,summaryText){
   const existingPostits=S.notes.filter(n=>n.doc===doc.id&&n.kind==="postit");
-  const existingKeys=new Set(existingPostits.map(n=>n.text.toLowerCase().replace(/[^a-z0-9áéíóúñ·=]+/g," ").trim()));
-  const rawLines=summaryText.split("\n")
+  const existingSet=new Set(existingPostits.map(n=>n.text));
+  const candidates=summaryText.split("\n")
     .map(l=>l.replace(/^[-•*\d.)\s]+/,"").trim())
-    .filter(l=>l.length>=15&&!/^(temas principales|resumen y notas clave|main topics|summary & key notes)/i.test(l));
-
-  const candidates=[];
-  for(const l of rawLines){
-    const fitted=fitCleanSnippet(l,110);
-    if(fitted)candidates.push(fitted);
-  }
+    .filter(l=>l.length>=15&&!/^(temas principales|resumen y notas clave|main topics|summary & key notes)/i.test(l))
+    .filter(isCoherentFragment)
+    .map(l=>fitCleanSnippet(l,110))
+    .filter(isCoherentFragment);
 
   let slotsLeft=Math.max(0,4-existingPostits.length);
   for(const c of candidates){
     if(slotsLeft<=0)break;
-    const key=c.toLowerCase().replace(/[^a-z0-9áéíóúñ·=]+/g," ").trim();
-    if(key&&!existingKeys.has(key)){
+    if(!existingSet.has(c)){
       S.notes.push({id:String(Date.now()+Math.random()),doc:doc.id,sub:doc.sub,kind:"postit",text:c,keyOnly:true});
-      existingKeys.add(key);
+      existingSet.add(c);
       slotsLeft--;
     }
   }
@@ -1257,7 +1248,7 @@ $("#q").onkeydown=e=>e.key=="Enter"&&$("#qa").click();
 function saveTextNote(kind){
   let val=normalizeMathText($("#nt").value.trim());if(!val)return;
   if(kind==="postit"&&val.length>110){
-    val=fitCleanSnippet(val,110)||val.slice(0,110);
+    val=fitCleanSnippet(val,110);
   }
   const docId=curDoc()?.id||null;
   S.notes.push({id:String(Date.now()),doc:docId,sub:S.sub,kind,text:val});
