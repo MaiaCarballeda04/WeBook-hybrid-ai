@@ -353,8 +353,8 @@ const DICT={
     app_title:"WeBook",home:"Dashboard",nb:"Notebook",plans2d:"2D/3D Schemes & Media",
     wb:"Whiteboard",ex:"Exam Simulator",plan:"Calendar & Pomodoro",dl:"Downloads",subj:"Subject:",
     newsub:"Create subject",newsub_p:"New subject name...",hint:"Create or select a subject above to start.",
-    quick:"Class & Notes Study Assistant",q_p:"Ask a topic or question based on your notes...",ask:"Ask",subs:"Subjects",next:"Prioritized deadlines",
-    file:"Upload PDF/file/photo",sum:"Summary & Key Notes",rec:"Record audio",qdoc_p:"Ask about your uploaded material or a concept...",
+    quick:"Class & Notes Study Assistant",q_p:"Ask any question about your subject, notes, or concepts...",ask:"Ask",subs:"Subjects",next:"Prioritized deadlines",
+    file:"Upload PDF/file/photo",sum:"Summary & Key Notes",rec:"Record audio",qdoc_p:"Ask any doubt or concept across any subject...",
     ask_doc:"Ask material",note_p:"Write a note or Post-it...",add_note:"Add note",add_postit:"Post-it",notes_feed:"Notes, Post-its & Audios",
     postit_rule:"Post-its keep only concise key points (up to 110 chars) for quick review.",
     plans2d_desc:"Upload 2D schemes, 3D/SketchUp captures, or videos and add test measurements & annotations.",
@@ -380,8 +380,8 @@ const DICT={
     app_title:"WeBook",home:"Inicio",nb:"Cuaderno",plans2d:"Esquemas 2D/3D y Videos",
     wb:"Pizarra",ex:"Simulador de Exámenes",plan:"Calendario y Pomodoro",dl:"Descargas",subj:"Materia:",
     newsub:"Crear materia",newsub_p:"Nombre de la materia...",hint:"Crea o selecciona una materia arriba para empezar.",
-    quick:"Asistente de Clase y Apuntes",q_p:"Pregunta un tema o duda según tus apuntes...",ask:"Preguntar",subs:"Materias",next:"Entregas priorizadas",
-    file:"Subir PDF/archivo/foto",sum:"Resumen y Notas Clave",rec:"Grabar audio",qdoc_p:"Pregunta sobre tu material o algún concepto...",
+    quick:"Asistente de Clase y Apuntes",q_p:"Hacé cualquier duda sobre tu materia, apuntes o conceptos...",ask:"Preguntar",subs:"Materias",next:"Entregas priorizadas",
+    file:"Subir PDF/archivo/foto",sum:"Resumen y Notas Clave",rec:"Grabar audio",qdoc_p:"Hacé cualquier duda o consulta de cualquier materia...",
     ask_doc:"Consultar material",note_p:"Escribe una nota o Post-it...",add_note:"Agregar nota",add_postit:"Post-it",notes_feed:"Notas, Post-its y Audios",
     postit_rule:"En los Post-its se guarda únicamente lo clave (síntesis corta hasta 110 caracteres) para repaso rápido.",
     plans2d_desc:"Sube planos 2D, capturas 3D/SketchUp o videos y agregá medidas de prueba y anotaciones.",
@@ -407,8 +407,8 @@ const DICT={
     app_title:"WeBook",home:"Início",nb:"Caderno",plans2d:"Esquemas 2D/3D e Vídeos",
     wb:"Quadro",ex:"Simulador de Provas",plan:"Calendário e Pomodoro",dl:"Downloads",subj:"Matéria:",
     newsub:"Criar matéria",newsub_p:"Nome da matéria...",hint:"Crie ou selecione uma matéria acima.",
-    quick:"Assistente de Aula e Notas",q_p:"Pergunte sobre um tema ou suas anotações...",ask:"Perguntar",subs:"Matérias",next:"Prazos priorizados",
-    file:"Enviar PDF/arquivo/foto",sum:"Resumo e Notas-Chave",rec:"Gravar áudio",qdoc_p:"Pergunte sobre seu material ou um conceito...",
+    quick:"Assistente de Aula e Notas",q_p:"Pergunte qualquer dúvida sobre sua matéria ou conceitos...",ask:"Perguntar",subs:"Matérias",next:"Prazos priorizados",
+    file:"Enviar PDF/arquivo/foto",sum:"Resumo e Notas-Chave",rec:"Gravar áudio",qdoc_p:"Pergunte qualquer dúvida de qualquer matéria...",
     ask_doc:"Consultar material",note_p:"Escreva uma nota ou Post-it...",add_note:"Adicionar nota",add_postit:"Post-it",notes_feed:"Notas, Post-its e Áudios",
     postit_rule:"Os Post-its guardam apenas o essencial (até 110 caracteres) para revisão rápida.",
     plans2d_desc:"Envie esquemas 2D, capturas 3D/SketchUp ou vídeos e adicione medidas de teste e anotações.",
@@ -434,8 +434,8 @@ const DICT={
     app_title:"WeBook",home:"Accueil",nb:"Cahier",plans2d:"Schémas 2D/3D et Vidéos",
     wb:"Tableau",ex:"Simulateur d'Examens",plan:"Calendrier et Pomodoro",dl:"Téléchargements",subj:"Matière :",
     newsub:"Créer matière",newsub_p:"Nom de la matière...",hint:"Créez ou sélectionnez une matière ci-dessus.",
-    quick:"Assistant Cours & Notes",q_p:"Posez une question sur un thème ou vos notes...",ask:"Demander",subs:"Matières",next:"Échéances priorisées",
-    file:"Importer PDF/fichier/photo",sum:"Résumé & Notes Clés",rec:"Enregistrer audio",qdoc_p:"Question sur votre document ou une notion...",
+    quick:"Assistant Cours & Notes",q_p:"Posez vos questions sur la matière ou des notions...",ask:"Demander",subs:"Matières",next:"Échéances priorisées",
+    file:"Importer PDF/fichier/photo",sum:"Résumé & Notes Clés",rec:"Enregistrer audio",qdoc_p:"Posez vos questions sur n'importe quelle matière...",
     ask_doc:"Interroger matériel",note_p:"Écrire une note ou un Post-it...",add_note:"Ajouter note",add_postit:"Post-it",notes_feed:"Notes, Post-its et Audios",
     postit_rule:"Les Post-its gardent uniquement l'essentiel (max 110 caractères) pour réviser vite.",
     plans2d_desc:"Importez des schémas 2D, captures 3D/SketchUp ou vidéos et ajoutez mesures de test et annotations.",
@@ -491,7 +491,7 @@ $$(".th").forEach(b=>{
 let S={docs:[],notes:[],voices:[],tasks:[],exams:[],subs:[],sub:null,plans:[]};
 function loadSavedState(){
   try{
-    const raw=localStorage.webook_full_state_v9;
+    const raw=localStorage.webook_full_state_v10;
     if(raw){
       const parsed=JSON.parse(raw);
       S={...S,...parsed,
@@ -513,11 +513,11 @@ function loadSavedState(){
   }catch{}
 }
 function save(){
-  try{localStorage.webook_full_state_v9=JSON.stringify(S)}catch{}
+  try{localStorage.webook_full_state_v10=JSON.stringify(S)}catch{}
 }
 loadSavedState();
 
-/* Separa palabras pegadas por el PDF y repara expresiones rotas */
+/* Limpieza general de palabras pegadas y expresiones rotas */
 function normalizeMathText(raw){
   let s=(raw||"")
     .replace(/\uFFFD/g," ")
@@ -537,7 +537,6 @@ function normalizeMathText(raw){
 
   s=s.replace(/[^\x20-\x7E\u00A0-\u024F\u2010-\u2015\u2030\u2190-\u21FF\u2200-\u22FF]/g," ");
 
-  // Separa palabras pegadas comunes del PDF (ej: enA -> en A, elplano -> el plano, unsentidoy -> un sentido y)
   s=s
     .replace(/\bR\s+n\b/g,"R^n")
     .replace(/\bR\s+2\b/g,"R^2")
@@ -556,7 +555,6 @@ function normalizeMathText(raw){
     .replace(/([a-záéíóúñ]{2,})([A-ZÁÉÍÓÚÑ])/g,"$1 $2")
     .replace(/\b(en|de|del|el|la|los|las|un|una|con|por|para)([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\b/g,"$1 $2");
 
-  // Repara expresiones de ortogonalidad incompletas
   s=s
     .replace(/\b(es|son)\s+ortogonal(?:es)?(?:\s*\([^)]*\))?\s+a\s*(?:[a-zA-Z0-9_]+\s*)?·\s*[a-zA-Z0-9_]*\s*=\s*0/gi,
       (_,v)=>`${v.toLowerCase()==="son"?"dos vectores son ortogonales cuando u · v = 0":"ortogonal si u · v = 0"}`)
@@ -570,7 +568,6 @@ function normalizeMathText(raw){
   return s;
 }
 
-/* Reconstrucción de líneas por coordenada vertical (y) y orden horizontal (x) en PDF */
 async function extractPdfText(file){
   if(!window.pdfjsLib)return "";
   const buf=await file.arrayBuffer();
@@ -631,20 +628,17 @@ function cleanExtractedStudyText(rawText){
   return normalizeMathText((rawText||"").replace(/---\s*Page\s*\d+\s*---/gi," "));
 }
 
-/* Evalúa si una oración/fragmento es legible, limpio y no es un bloque repetido de fórmulas */
 function isCoherentFragment(str){
   const s=normalizeMathText(str);
-  if(!s||s.length<20)return false;
+  if(!s||s.length<18)return false;
   const words=s.split(/\s+/).filter(Boolean);
-  if(words.length<4)return false;
-  // Descarta fragmentos con palabras gigantes pegadas sin espacios
-  if(words.some(w=>w.length>18))return false;
-  // Descarta secuencias repetitivas de símbolos/fórmulas
+  if(words.length<3)return false;
+  if(words.some(w=>w.length>20))return false;
   if(/(?:\bu\b|\bv\b|\bproy\b|\|\s*proy\b){5,}/i.test(s))return false;
   const alphaChars=(s.match(/[a-záéíóúñA-ZÁÉÍÓÚÑ]/g)||[]).length;
   const symChars=(s.match(/[·×=+\-*/<>.,:;()\[\]|]/g)||[]).length;
-  if(alphaChars<14)return false;
-  if(symChars>alphaChars*0.65)return false;
+  if(alphaChars<12)return false;
+  if(symChars>alphaChars*0.7)return false;
   const opens=(s.match(/\(/g)||[]).length;
   const closes=(s.match(/\)/g)||[]).length;
   if(opens!==closes)return false;
@@ -653,7 +647,11 @@ function isCoherentFragment(str){
   return true;
 }
 
-function fitCleanSnippet(str,maxLen=110){
+function isChoiceOptionLine(str){
+  return /^\s*(?:[A-Da-d]\s*[).]|cu[aá]l de las siguientes opciones)/i.test(str||"");
+}
+
+function fitCleanSnippet(str,maxLen=125){
   let clean=normalizeMathText(str);
   if(!clean)return"";
   if(clean.length>maxLen){
@@ -676,7 +674,7 @@ function extractKeyPhrases(text,limit=6){
   const rawChunks=clean
     .split(/\n+|(?<=[!?])\s+|(?<=[a-záéíóúñA-ZÁÉÍÓÚÑ]{2,}\.)\s+/)
     .map(s=>normalizeMathText(s))
-    .filter(isCoherentFragment);
+    .filter(s=>isCoherentFragment(s)&&!isChoiceOptionLine(s));
 
   const unique=[];
   const seen=new Set();
@@ -718,43 +716,91 @@ function buildDocSummaryLocal(doc){
     : `Main topics:\n\n${topics}\n\nSummary & key notes:\n\n${notes}`;
 }
 
-/* Ayuda conceptual breve cuando el PDF no trae la definición directa */
-function getShortConceptSupport(query,es){
-  const q=(query||"").toLowerCase();
-  if(/\bplano\b/.test(q)){
-    return es
-      ? "Idea clave (plano): es una superficie infinita en 2 dimensiones. En R3 queda definido por un punto y un vector normal (ax + by + cz + d = 0), o por dos rectas/vectores no paralelos."
-      : "Key idea (plane): an infinite 2D surface. In R3 it is set by a point and a normal vector (ax + by + cz + d = 0), or non-parallel directions.";
-  }
-  if(/intersecci[oó]n/.test(q)){
-    return es
-      ? "Idea clave (intersección): es el conjunto de puntos en común entre dos o más objetos (rectas, planos o ejes). Puede ser un punto, una recta, otro plano o vacío."
-      : "Key idea (intersection): the points shared by two or more objects (lines, planes, or axes) — a point, a line, a plane, or empty.";
-  }
-  if(/coordenada/.test(q)){
-    return es
-      ? "Idea clave (coordenadas): son los valores numéricos que ubican un punto respecto a un sistema de referencia (por ejemplo (x, y) en el plano o (x, y, z) en el espacio)."
-      : "Key idea (coordinates): numerical values locating a point relative to a reference frame, such as (x, y) or (x, y, z).";
-  }
-  if(/\bvector\b/.test(q)){
-    return es
-      ? "Idea clave (vector): magnitud con módulo (longitud), dirección y sentido; en R3 se suele escribir como v = (vx, vy, vz) = vx·i + vy·j + vz·k."
-      : "Key idea (vector): a quantity with magnitude, direction, and sense; in R3 it is written v = (vx, vy, vz) = vx*i + vy*j + vz*k.";
-  }
-  return "";
+/* Motor general de respuesta directa para cualquier materia o carrera */
+function normalizeTermKey(str){
+  return (str||"")
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/\b(paretto|pareto)\b/g,"pareto")
+    .replace(/\b(ott|ot)\b/g,"ot")
+    .replace(/\b(recta|rectas)\b/g,"recta")
+    .replace(/\b(falla|fallas)\b/g,"falla")
+    .replace(/\b(bomba|bombas)\b/g,"bomba")
+    .replace(/\b(plano|planos)\b/g,"plano")
+    .replace(/\b(vector|vectores)\b/g,"vector");
 }
 
-function answerFromTextLocal(query,doc,extraContext=""){
+function buildDirectConceptExplanation(query,subjectName,es){
+  const qNorm=normalizeTermKey(query);
+  const subjTag=subjectName?` (${subjectName})`: "";
+
+  // Conceptos habituales transversales o de gestión/mantenimiento/ciencias sin limitar a una sola carrera
+  if(/\b(ot|orden de trabajo)\b/.test(qNorm)){
+    return es
+      ? `Respuesta directa${subjTag}: una OT (Orden de Trabajo) es el documento o registro formal que autoriza, describe y da seguimiento a una tarea de mantenimiento (preventivo, correctivo o predictivo), indicando equipo, falla/requerimiento, prioridad, recursos, tiempos y cierre.`
+      : `Direct answer${subjTag}: a WO (Work Order) is the formal record used to plan, assign, track, and close maintenance tasks, specifying equipment, issue, priority, materials, and labor.`;
+  }
+  if(/\bpareto\b/.test(qNorm)){
+    return es
+      ? `Respuesta directa${subjTag}: un diagrama de Pareto combina barras (frecuencia, costo o tiempo de parada por causa/falla) ordenadas de mayor a menor con una línea acumulada (80/20), para detectar qué pocas causas concentran la mayor parte del problema.`
+      : `Direct answer${subjTag}: a Pareto chart pairs sorted bars (by frequency, cost, or downtime per cause) with a cumulative percentage line (80/20 rule) to pinpoint the vital few causes.`;
+  }
+  if(/\b(recta)\b/.test(qNorm)&&/\b(cuantas|cantidad|tipos|clasificacion|como identificar|identificar)\b/.test(qNorm)){
+    return es
+      ? `Respuesta directa${subjTag}: no hay un número fijo de rectas en el espacio (son infinitas), pero según su posición relativa se clasifican en: paralelas (misma dirección, sin puntos en común o coincidentes), secantes/concurrentes (se cortan en un punto) y alabeadas (en el espacio no se cortan ni son paralelas). Para identificarlas, compará sus vectores directores y fijate si tienen intersección.`
+      : `Direct answer${subjTag}: there is no fixed count of lines (infinitely many exist), but by relative position they are classified as parallel, intersecting, or skew (non-intersecting, non-parallel in 3D). Compare direction vectors and check for a shared point to identify them.`;
+  }
+  if(/\b(recta)\b/.test(qNorm)){
+    return es
+      ? `Respuesta directa${subjTag}: una recta queda determinada por un punto de paso y una dirección (vector director), o por dos puntos distintos; en el plano o el espacio se expresa en forma vectorial, paramétrica o simétrica.`
+      : `Direct answer${subjTag}: a line is defined by a point and a direction vector (or two distinct points) and can be written in vector, parametric, or symmetric form.`;
+  }
+
+  // Respuesta directa general adaptada a lo que pregunta el usuario en cualquier materia
+  const cleanTopic=query
+    .replace(/^(que|qué|cual|cuál|cuantas|cuántas|cuantos|cuántos|como|cómo|para que|para qué|por que|por qué)\s+(es|son|se|la|el|los|las|un|una|unos|unas|de|del|en)?\s*/i,"")
+    .replace(/[?¿!¡]+$/g,"")
+    .trim();
+
+  if(!cleanTopic)return"";
+
+  if(/^(\s*(cuantas|cuántas|cuantos|cuántos|cuantos tipos|cuántos tipos|clasificacion|clasificación)\b)/i.test(query)){
+    return es
+      ? `Respuesta directa sobre "${cleanTopic}"${subjTag}: para responder cuántas o qué clasificación aplica en tu cursada, revisá el criterio o variable de clasificación que usa tu cátedra (por ejemplo: por función, estado, origen, frecuencia o condición) y separá cada categoría con su definición y ejemplo.`
+      : `Direct answer on "${cleanTopic}"${subjTag}: check the classification criterion used in your course (such as function, state, origin, or condition) and separate each category with its rule and example.`;
+  }
+
+  if(/^(\s*(como|cómo)\b)/i.test(query)){
+    return es
+      ? `Respuesta directa sobre cómo abordar "${cleanTopic}"${subjTag}: 1) identificá los datos o condiciones iniciales del caso, 2) aplicá la regla, fórmula o procedimiento correspondiente del tema, y 3) verificá que el resultado tenga sentido físico/práctico y responda lo pedido.`
+      : `Direct answer on how to approach "${cleanTopic}"${subjTag}: 1) identify given inputs and conditions, 2) apply the relevant method/formula/rule, and 3) check that the result makes practical sense.`;
+  }
+
+  return es
+    ? `Respuesta directa sobre "${cleanTopic}"${subjTag}: definí primero qué es "${cleanTopic}", cuál es su función o rol principal dentro del tema y qué condiciones o variables lo determinan según tus apuntes.`
+    : `Direct answer on "${cleanTopic}"${subjTag}: start by defining what "${cleanTopic}" is, its main role in the topic, and the key conditions or variables involved in your notes.`;
+}
+
+function answerFromTextLocal(query,doc,extraContext="",subjectName=""){
   const combined=normalizeMathText([doc?.content||"",extraContext||""].filter(Boolean).join("\n\n"));
   const es=L==="es";
-  const support=getShortConceptSupport(query,es);
+  const directAns=buildDirectConceptExplanation(query,subjectName,es);
+
+  const qNorm=normalizeTermKey(query);
+  const rawTerms=qNorm
+    .split(/[^a-z0-9áéíóúñ]+/)
+    .filter(w=>w.length>1&&!["que","es","son","una","uno","las","los","del","con","por","para","como","cual","cuantas","cuantos","hay","y","o","el","la","en","de","un","the","what","are","how"].includes(w));
+
+  const parts=[];
+  if(directAns)parts.push(directAns);
 
   if(!combined){
-    return support
-      ? `${support}\n\n(${es?"Sin texto cargado aún en este material.":"No text loaded yet in this material."})`
-      : (es
-          ? "Todavía no hay texto cargado en esta materia/documento. Subí un apunte o escribí tus notas y Post-its en el cuaderno."
-          : "No text is loaded in this subject/document yet. Upload notes or write notes and Post-its in the notebook.");
+    if(!directAns){
+      parts.push(es
+        ? "Todavía no hay texto cargado en esta materia/documento. Subí un apunte o escribí tus notas y Post-its para que use ese contenido."
+        : "No text is loaded in this subject/document yet. Upload notes or write notes and Post-its to use that material.");
+    }
+    return parts.join("\n\n");
   }
 
   const sentences=combined
@@ -762,22 +808,26 @@ function answerFromTextLocal(query,doc,extraContext=""){
     .map(s=>normalizeMathText(s.replace(/^---\s*Page\s*\d+\s*---/gi,"").trim()))
     .filter(isCoherentFragment);
 
-  const rawTerms=query.toLowerCase().split(/\W+/).filter(w=>w.length>2&&!["que","qué","es","son","una","uno","las","los","del","con","por","para","the","what","are"].includes(w));
-  const scored=sentences.map(s=>{
-    const sl=s.toLowerCase();
-    const hits=rawTerms.reduce((acc,w)=>acc+(sl.includes(w)?1:0),0);
-    return{s,hits};
-  }).filter(x=>x.hits>0).sort((a,b)=>b.hits-a.hits);
-
-  const parts=[];
-  if(support)parts.push(support);
+  const scored=sentences
+    .map(s=>{
+      const sNorm=normalizeTermKey(s);
+      const hits=rawTerms.reduce((acc,w)=>acc+(sNorm.includes(w)?1:0),0);
+      const optionPenalty=isChoiceOptionLine(s)?-1.5:0;
+      return{s,score:hits+optionPenalty,hits};
+    })
+    .filter(x=>x.hits>0)
+    .sort((a,b)=>b.score-a.score);
 
   if(scored.length){
-    const docLines=scored.slice(0,3).map(x=>"• "+fitCleanSnippet(x.s,160)).filter(Boolean);
-    if(docLines.length)parts.push((es?"Según tu material:\n":"From your material:\n")+docLines.join("\n"));
-  }else if(!support){
-    const nearLines=sentences.slice(0,3).map(s=>"• "+fitCleanSnippet(s,160)).filter(Boolean);
-    if(nearLines.length)parts.push((es?"Puntos cercanos en tu material:\n":"Nearby points in your material:\n")+nearLines.join("\n"));
+    const docLines=scored.slice(0,3).map(x=>"• "+fitCleanSnippet(x.s,165)).filter(Boolean);
+    if(docLines.length){
+      parts.push((es?"Lo que aparece en tu material:\n":"From your material:\n")+docLines.join("\n"));
+    }
+  }else if(!directAns){
+    const fallback=sentences.filter(s=>!isChoiceOptionLine(s)).slice(0,2).map(s=>"• "+fitCleanSnippet(s,160)).filter(Boolean);
+    if(fallback.length){
+      parts.push((es?"Puntos del material cargado:\n":"Loaded material points:\n")+fallback.join("\n"));
+    }
   }
 
   return parts.join("\n\n");
@@ -803,10 +853,10 @@ function buildTopicExamRecommendation(topicsBucket){
 function detectTpTopics(text,label){
   const blob=`${label||""} ${text||""}`.toLowerCase();
   const found=[];
-  if(/recta|vectorial|param[eé]tric|sim[eé]tric/.test(blob))found.push("ecuaciones de rectas (vectorial, paramétrica y simétrica)");
+  if(/recta|vectorial|param[eé]tric|sim[eé]tric/.test(blob))found.push("ecuaciones y posiciones relativas de rectas");
   if(/plano|s\.?e\.?l\.?|compatibil|posici[oó]n relativa/.test(blob))found.push("planos, sistemas lineales y posición relativa");
-  if(/paralel|perpendicular|alabeada|ortogonal|normal/.test(blob))found.push("paralelismo, perpendicularidad y rectas alabeadas");
-  if(/distancia|punto|proyecci[oó]n|vector|versor|can[oó]nic|producto/.test(blob))found.push("vectores, versores canónicos (i, j, k), productos y distancias");
+  if(/falla|mantenimiento|ot|orden de trabajo|pareto|bomba|preventiv|correctiv/.test(blob))found.push("gestión de mantenimiento, fallas, órdenes de trabajo y equipos");
+  if(/vector|versor|can[oó]nic|producto/.test(blob))found.push("vectores, versores y productos");
   return found;
 }
 
@@ -817,233 +867,110 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
   const tpTopics=detectTpTopics(cleanText,label);
   const focusTopic=tpTopics[(seed-1)%Math.max(1,tpTopics.length)]
     ||(S.subs.find(x=>String(x.id)===String(S.sub))?.name)
-    ||(es?"los contenidos del trabajo práctico":"the practical assignment topics");
+    ||(es?"los contenidos del material":"the study material topics");
 
   const banks={
     easy: es ? [
       {
         tag:"Primer paso guiado",
-        prompt:`Empezando por lo básico sobre ${focusTopic}: ¿qué datos o elementos necesitás identificar primero antes de plantear una ecuación o resolver?`,
-        solution:`Guía: identificar puntos de paso, vectores dirección o normales, y qué pide exactamente la consigna antes de operar.`
+        prompt:`Empezando por lo básico sobre ${focusTopic}: ¿qué datos, conceptos o condiciones necesitás identificar primero antes de responder o resolver?`,
+        solution:`Guía: identificar conceptos clave, condiciones del enunciado y qué pide exactamente la consigna.`
       },
       {
         tag:"Verdadero / Falso con pista",
-        prompt:`Pista: pensá en el rol de un vector director frente a un vector normal.\nV o F: "Un vector paralelo a una recta indica su dirección, mientras que un vector normal es perpendicular a un plano."`,
-        solution:`Respuesta: Verdadero. La recta queda orientada por su vector director y el plano queda determinado por un punto y su vector normal.`
+        prompt:`Pista: pensá en el propósito práctico de ordenar y clasificar la información antes de actuar.\nV o F: "Identificar bien el problema y su criterio antes de intervenir reduce errores y retrabajos."`,
+        solution:`Respuesta: Verdadero. Diagnosticar y clasificar correctamente evita aplicar soluciones equivocadas.`
       },
       {
         tag:"Opción guiada",
-        prompt:`Para armar la ecuación de una recta si conocés un punto P0 y un vector director v, ¿qué necesitás combinar?\nA) Un punto de paso y un vector paralelo a la recta\nB) Solo dos escalares sin dirección\nC) Un plano perpendicular sin punto\nD) Únicamente la intersección con los ejes`,
-        solution:`Respuesta: A. Con un punto P0 y un vector director v ya podés escribir las formas vectorial, paramétrica y simétrica.`
+        prompt:`Cuando estudiás ${focusTopic}, ¿qué enfoque es más útil para fijar el tema?\nA) Comprender el concepto, sus criterios y cómo aplicarlo a un caso\nB) Memorizar palabras sueltas sin relación\nC) Ignorar las condiciones del problema\nD) Saltar directo al final sin revisar`,
+        solution:`Respuesta: A. Relacionar definición, criterio y aplicación práctica permite resolver consignas nuevas.`
       },
       {
         tag:"Reconocimiento de conceptos",
-        prompt:`Explicá con tus palabras qué diferencia hay entre que dos rectas sean paralelas y que sean alabeadas en el espacio.`,
-        solution:`Guía: las rectas paralelas tienen vectores directores proporcionales; las alabeadas no se cortan ni son paralelas (no son coplanares).`
-      },
-      {
-        tag:"Versores canónicos i, j, k",
-        prompt:`¿Cómo se expresa un vector v = (a, b, c) en R3 usando los versores canónicos i, j y k, y qué módulo tiene cada versor?`,
-        solution:`Respuesta: v = a·i + b·j + c·k, donde i = (1,0,0), j = (0,1,0) y k = (0,0,1), todos de módulo 1 y perpendiculares entre sí.`
-      },
-      {
-        tag:"Signo del producto escalar",
-        prompt:`Si el producto escalar entre dos vectores no nulos u y v es negativo, ¿qué te indica sobre el ángulo entre ambos?`,
-        solution:`Respuesta: que el ángulo entre u y v es obtuso (mayor a 90° y menor o igual a 180°), ya que cos(theta) < 0.`
+        prompt:`Explicá con tus palabras qué diferencia hay entre describir un problema/fenómeno y proponer cómo resolverlo o clasificarlo.`,
+        solution:`Guía: describir identifica qué ocurre y bajo qué condiciones; clasificar o resolver ordena criterios y aplica el procedimiento adecuado.`
       }
     ] : [
       {
         tag:"Guided first step",
-        prompt:`Starting with ${focusTopic}: what elements or given data should you identify first before setting up equations?`,
-        solution:`Guide: identify points, direction or normal vectors, and what the prompt asks before calculating.`
+        prompt:`Starting with ${focusTopic}: what key concepts or given conditions should you identify first?`,
+        solution:`Guide: identify core concepts, conditions, and what the prompt asks.`
       },
       {
         tag:"Guided True / False",
-        prompt:`Hint: compare direction and normal vectors.\nT or F: "A direction vector aligns with a line, while a normal vector is perpendicular to a plane."`,
-        solution:`Answer: True. A line uses a direction vector; a plane uses a point and a normal vector.`
-      },
-      {
-        tag:"Guided Choice",
-        prompt:`To write a line given point P0 and direction vector v, what do you use?\nA) A point on the line and a direction vector\nB) Two scalars with no direction\nC) A normal vector with no point\nD) Only axis intercepts`,
-        solution:`Answer: A. A point P0 and direction vector v define the line.`
-      },
-      {
-        tag:"Basis vectors i, j, k",
-        prompt:`How is v = (a, b, c) in R3 written using unit basis vectors i, j, k, and what is the norm of each?`,
-        solution:`Answer: v = a*i + b*j + c*k, with i=(1,0,0), j=(0,1,0), k=(0,0,1), each of norm 1 and mutually orthogonal.`
+        prompt:`Hint: think about diagnosing before acting.\nT or F: "Clarifying the problem and criteria first helps avoid mistakes."`,
+        solution:`Answer: True. Clear diagnosis and criteria prevent wrong approaches.`
       }
     ],
-
     theory: es ? [
       {
         tag:"Fundamento teórico",
-        prompt:`Desarrollá el marco teórico de ${focusTopic}: definiciones, condiciones necesarias y relación entre las distintas formas de expresar el objeto geométrico/algebraico.`,
-        solution:`Respuesta: definir los elementos involucrados, explicar cómo se vinculan las distintas representaciones y qué condiciones deben cumplirse.`
+        prompt:`Desarrollá el marco teórico de ${focusTopic}: definiciones principales, criterios de clasificación y condiciones clave.`,
+        solution:`Respuesta: enunciar definiciones centrales, criterios usados y cuándo aplica cada caso.`
       },
       {
-        tag:"Relación y equivalencia",
-        prompt:`Explicá cómo se pasan las ecuaciones de una recta de forma vectorial a paramétrica y simétrica (y cuándo existe la forma simétrica).`,
-        solution:`Respuesta: de (x,y,z) = P0 + t·v se igualan coordenadas para x = x0 + t·v1, etc., y al despejar t se obtiene la simétrica si v1, v2, v3 != 0.`
-      },
-      {
-        tag:"Sistemas y posición relativa",
-        prompt:`¿Cómo se vincula la compatibilidad de un sistema de ecuaciones lineales con la posición relativa de los planos o rectas asociados?`,
-        solution:`Respuesta: sistema compatible determinado (intersección única), compatible indeterminado (infinitas soluciones / coincidencia o recta común) e incompatible (sin solución / disjuntos).`
-      },
-      {
-        tag:"Condiciones de incidencia",
-        prompt:`Enunciá las condiciones para determinar si un punto pertenece a una recta o a un plano, o si dos rectas se intersectan.`,
-        solution:`Respuesta: un punto satisface la ecuación de la recta/plano; dos rectas se intersectan si existe un parámetro/solución común que verifique ambas.`
-      },
-      {
-        tag:"Interpretación geométrica del producto vectorial",
-        prompt:`¿Qué representa geométricamente el módulo de u × v y en qué caso u × v es el vector nulo?`,
-        solution:`Respuesta: |u × v| es el área del paralelogramo generado por u y v; u × v = 0 cuando u y v son paralelos (o alguno es nulo).`
-      },
-      {
-        tag:"Proyección vectorial y escalar",
-        prompt:`Definí la proyección escalar y la proyección vectorial de u sobre v y explicá cuándo coinciden o difieren en signo.`,
-        solution:`Respuesta: la proyección escalar es (u · v)/|v| (puede ser negativa si el ángulo es obtuso) y la proyección vectorial es ((u · v)/|v|^2)·v.`
+        tag:"Relación entre conceptos",
+        prompt:`Explicá cómo se relacionan los conceptos principales de ${focusTopic} entre sí y en qué situaciones suelen confundirse.`,
+        solution:`Respuesta: contrastar cada concepto por su función o condición específica y señalar la confusión típica.`
       }
     ] : [
       {
         tag:"Theoretical framework",
-        prompt:`Explain the theory behind ${focusTopic}: definitions, required conditions, and links between representations.`,
-        solution:`Answer: state core definitions, conditions, and how representations relate.`
-      },
-      {
-        tag:"Equivalent forms",
-        prompt:`Explain how to move between vector, parametric, and symmetric forms of a line and when symmetric form applies.`,
-        solution:`Answer: expand (x,y,z) = P0 + t*v into coordinates and solve for t when direction components are nonzero.`
-      },
-      {
-        tag:"Systems & relative position",
-        prompt:`How does linear system consistency relate to the relative position of planes or lines?`,
-        solution:`Answer: unique solution (single intersection), infinitely many solutions (shared line/plane), or inconsistent (no intersection).`
-      },
-      {
-        tag:"Cross product & area",
-        prompt:`What does |u x v| represent geometrically and when is u x v the zero vector?`,
-        solution:`Answer: |u x v| equals the area of the parallelogram spanned by u and v; it is zero when u and v are parallel.`
+        prompt:`Explain the theory behind ${focusTopic}: core definitions, criteria, and key conditions.`,
+        solution:`Answer: state definitions, criteria, and applicability conditions.`
       }
     ],
-
     hard: es ? [
       {
-        tag:"Caso límite / Denominadores nulos",
-        prompt:`¿Qué ocurre si al escribir la ecuación simétrica de una recta en el espacio una o dos componentes del vector director son cero? ¿Cómo debe expresarse correctamente?`,
-        solution:`Respuesta: no se puede dividir por cero; la coordenada correspondiente permanece constante (por ejemplo z = z0) junto con las razones de las componentes no nulas.`
+        tag:"Caso límite y criterio",
+        prompt:`Planteá un caso límite o excepción en ${focusTopic} donde una regla general no alcanza por sí sola y explicá cómo lo resolvés.`,
+        solution:`Respuesta: identificar la condición particular del caso y combinar criterios adicionales para verificar.`
       },
       {
-        tag:"Distinción crítica en R3",
-        prompt:`Dado un par de rectas en R3 que no se cortan, explicá el procedimiento para decidir si son paralelas o alabeadas y qué error es habitual cometer.`,
-        solution:`Respuesta: primero se verifica si los vectores directores son múltiplos escalares; si no lo son y no tienen punto de intersección, son alabeadas (no basta con decir que no se cortan).`
-      },
-      {
-        tag:"Distancia y proyección",
-        prompt:`Planteá cómo calcular la distancia de un punto a una recta o entre rectas paralelas evitando confundir el vector entre puntos con la distancia perpendicular.`,
-        solution:`Respuesta: usar la componente ortogonal al vector director (por ejemplo mediante producto vectorial o proyección ortogonal) y no solo la distancia euclídea entre dos puntos arbitrarios.`
-      },
-      {
-        tag:"Resolución integral de parcial",
-        prompt:`Planteá paso a paso cómo hallar la recta que pasa por un punto dado, es perpendicular a una recta dada y se apoya o corta en otra condición geométrica.`,
-        solution:`Respuesta: parametrizar la recta dada, plantear ortogonalidad mediante producto escalar nulo y resolver el parámetro para obtener el punto y vector director.`
-      },
-      {
-        tag:"Ortogonalidad y producto mixto",
-        prompt:`¿Cómo verificás si tres vectores en R3 son coplanares o si un vector es ortogonal a otros dos simultáneamente?`,
-        solution:`Respuesta: un vector ortogonal a u y v se obtiene con u × v; tres vectores son coplanares si su producto mixto (u · (v × w)) es cero.`
-      },
-      {
-        tag:"Discusión de parámetros en sistemas",
-        prompt:`Si un sistema de ecuaciones que modela planos o rectas depende de un parámetro k, ¿qué pasos seguís para hallar valores de k con solución única, infinitas o ninguna?`,
-        solution:`Respuesta: escalonar o analizar determinantes/rangos según k y evaluar los valores críticos que anulan pivotes o determinantes.`
+        tag:"Análisis crítico de consigna",
+        prompt:`Si un enunciado sobre ${focusTopic} parece ambiguo o incompleto, ¿qué pasos seguís para validarlo antes de dar una respuesta final?`,
+        solution:`Respuesta: revisar definiciones, chequear supuestos y justificar cada paso con evidencia del tema.`
       }
     ] : [
       {
-        tag:"Zero-component edge case",
-        prompt:`What happens in symmetric line equations when a direction vector component is zero, and how should it be written?`,
-        solution:`Answer: avoid division by zero; keep that coordinate fixed (e.g., z = z0) alongside the ratios for nonzero components.`
-      },
-      {
-        tag:"Parallel vs. skew in R3",
-        prompt:`For two non-intersecting lines in R3, how do you distinguish parallel from skew lines without a common mistake?`,
-        solution:`Answer: check if direction vectors are scalar multiples first; if not and they don't intersect, they are skew.`
-      },
-      {
-        tag:"Perpendicular distance",
-        prompt:`How do you set up the distance from a point to a line without confusing raw point-to-point distance with perpendicular distance?`,
-        solution:`Answer: extract the component orthogonal to the direction vector (e.g., via cross product or orthogonal projection).`
-      },
-      {
-        tag:"Coplanarity & orthogonality",
-        prompt:`How do you find a vector orthogonal to two given vectors and test if three vectors in R3 are coplanar?`,
-        solution:`Answer: use u x v for orthogonality and test u . (v x w) = 0 for coplanarity.`
+        tag:"Edge case & criteria",
+        prompt:`Describe an edge case in ${focusTopic} and explain how you handle it.`,
+        solution:`Answer: identify the specific condition and apply exact criteria.`
       }
     ],
-
     full: es ? [
       {
-        tag:"Planteo de recta en R2 / R3",
-        prompt:`Explicá cómo obtener las ecuaciones vectorial, paramétrica y simétrica de una recta a partir de un punto y un vector director (o dos puntos).`,
-        solution:`Respuesta: si hay dos puntos P y Q, v = Q - P; luego r: X = P + t·v, paramétricas x = x0 + t·v1, etc., y simétricas despejando t.`
+        tag:"Definición y aplicación",
+        prompt:`Explicá qué es ${focusTopic} y mostrá con un ejemplo concreto cómo se aplica.`,
+        solution:`Respuesta: definir el concepto en términos claros y ejemplificar su uso práctico.`
       },
       {
         tag:"Verdadero o Falso justificado",
-        prompt:`Indicá si es Verdadero o Falso y justificá: "Dos planos en R3 que no tienen puntos en común son paralelos."`,
-        solution:`Respuesta: Verdadero. Si su intersección es vacía, los planos no se cortan y son paralelos (sus vectores normales son paralelos).`
+        prompt:`Indicá si es Verdadero o Falso y justificá: "Conocer el criterio de clasificación de un tema ayuda a distinguir casos similares sin confundirlos."`,
+        solution:`Respuesta: Verdadero. El criterio permite separar casos según propiedades o condiciones específicas.`
       },
       {
         tag:"Multiple Choice",
-        prompt:`Si dos rectas tienen vectores directores v1 y v2 no paralelos, ¿qué posiciones relativas pueden tener en R3?\nA) Secantes (se cortan en un punto) o alabeadas\nB) Únicamente paralelas coincidentes\nC) Siempre perpendiculares entre sí\nD) No pueden existir en R3`,
-        solution:`Respuesta: A. Si v1 y v2 no son paralelos, las rectas tampoco son paralelas: o se intersectan en un punto o son alabeadas.`
+        prompt:`Al analizar un problema de ${focusTopic}, ¿qué conviene hacer primero?\nA) Identificar qué se pide y qué datos/conceptos intervienen\nB) Elegir una respuesta al azar\nC) Ignorar el contexto del enunciado\nD) Omitir la justificación`,
+        solution:`Respuesta: A. Identificar objetivo, datos y conceptos guía todo el desarrollo.`
       },
       {
-        tag:"Ejercicio práctico planteado",
-        prompt:`Redactá el planteo completo (datos, incógnitas, ecuaciones/condiciones y verificación) para analizar la intersección o posición relativa entre una recta y un plano o entre planos.`,
-        solution:`Respuesta: expresar la recta en forma paramétrica o el sistema de planos, sustituir/resolver el sistema y clasificar según exista solución única, infinitas o ninguna.`
-      },
-      {
-        tag:"Ángulo y producto escalar",
-        prompt:`Planteá cómo hallar el ángulo entre dos vectores u y v en R2 o R3 y qué condición indica que son perpendiculares.`,
-        solution:`Respuesta: cos(theta) = (u · v) / (|u|·|v|); son perpendiculares si y solo si u · v = 0.`
-      },
-      {
-        tag:"Ecuación del plano y vector normal",
-        prompt:`¿Cómo se construye la ecuación de un plano a partir de un punto P0 y un vector normal n = (a, b, c)?`,
-        solution:`Respuesta: n · (X - P0) = 0, que desarrollada da a(x - x0) + b(y - y0) + c(z - z0) = 0.`
+        tag:"Síntesis de examen",
+        prompt:`Resumí en 3 puntos clave lo más importante de ${focusTopic} para repasar antes de rendir.`,
+        solution:`Respuesta: 1) idea central, 2) criterios/condiciones clave, 3) aplicación o error frecuente a evitar.`
       }
     ] : [
       {
-        tag:"Line equations setup",
-        prompt:`Explain how to write vector, parametric, and symmetric equations of a line from a point and direction vector (or two points).`,
-        solution:`Answer: from two points P and Q, set v = Q - P; write X = P + t*v, parametric equations, and symmetric form.`
-      },
-      {
-        tag:"Justified True / False",
-        prompt:`True or False and justify: "Two planes in R3 with no points in common are parallel."`,
-        solution:`Answer: True. Empty intersection means the planes do not meet and are parallel.`
-      },
-      {
-        tag:"Multiple Choice",
-        prompt:`If two lines have non-parallel direction vectors v1 and v2 in R3, what relative positions are possible?\nA) Intersecting at a point or skew\nB) Only coincident parallel\nC) Always perpendicular\nD) Impossible in R3`,
-        solution:`Answer: A. Non-parallel direction vectors rule out parallelism, leaving intersecting or skew lines.`
-      },
-      {
-        tag:"Practical problem setup",
-        prompt:`Write out a full setup (given data, unknowns, equations/conditions, and check) for testing intersection or relative position of lines/planes.`,
-        solution:`Answer: substitute parametric line equations or solve the linear system and classify solution existence/uniqueness.`
-      },
-      {
-        tag:"Angle via dot product",
-        prompt:`How do you find the angle between two vectors u and v, and when are they perpendicular?`,
-        solution:`Answer: cos(theta) = (u . v) / (|u|*|v|), and they are perpendicular iff u . v = 0.`
+        tag:"Definition & application",
+        prompt:`Explain ${focusTopic} and give a concrete practical example.`,
+        solution:`Answer: give a clear definition and a practical example.`
       }
     ]
   };
 
   const baseList=banks[mode]||banks.full;
-  const count=Math.min(5,baseList.length);
+  const count=Math.min(4,baseList.length);
   const startIdx=((seed-1)*2)%baseList.length;
   const picked=[];
   for(let k=0;k<count;k++){
@@ -1052,9 +979,7 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
 
   const questions=picked.map((item,idx)=>({
     id:`q${idx+1}_v${seed}`,
-    label: es
-      ? `Consigna ${idx+1} — ${item.tag}`
-      : `Item ${idx+1} — ${item.tag}`,
+    label: es ? `Consigna ${idx+1} — ${item.tag}` : `Item ${idx+1} — ${item.tag}`,
     prompt:item.prompt,
     solution:item.solution
   }));
@@ -1065,16 +990,14 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
     const cleanQuote=fitCleanSnippet(chosen,145);
     if(cleanQuote){
       questions.push({
-        id:`q_tp_v${seed}`,
-        label: es
-          ? `Consigna ${questions.length+1} — Según el TP cargado`
-          : `Item ${questions.length+1} — From Loaded Assignment`,
+        id:`q_mat_v${seed}`,
+        label: es ? `Consigna ${questions.length+1} — Según tu material` : `Item ${questions.length+1} — From Your Material`,
         prompt: es
-          ? `A partir de este punto extraído del material: "${cleanQuote}" explicá qué implica y cómo lo aplicarías en un ejercicio de ${focusTopic}.`
-          : `Based on this point from the loaded material: "${cleanQuote}" explain what it implies and how you would apply it to ${focusTopic}.`,
+          ? `A partir de este punto de tu material: "${cleanQuote}" explicá qué significa y cómo lo relacionarías con ${focusTopic}.`
+          : `Based on this point from your material: "${cleanQuote}" explain what it means and how it connects to ${focusTopic}.`,
         solution: es
-          ? `Respuesta: conectá esta afirmación con la definición o ecuación correspondiente de ${focusTopic} y verificá sus condiciones.`
-          : `Answer: link this statement to the matching definition or equation for ${focusTopic} and check its conditions.`
+          ? `Respuesta: conectá esta idea con el concepto principal de ${focusTopic} y verificá sus condiciones.`
+          : `Answer: link this point to ${focusTopic} and verify its conditions.`
       });
     }
   }
@@ -1091,23 +1014,22 @@ function debateQuestionAttempt(qObj,userAttempt){
       : "Write your attempt or answer for this item first so we can debate it.";
   }
   const hasFormula=/[=×·+\-*/^<>]/.test(attempt);
-  const hasReason=/porque|por qué|ya que|dado que|definici|combinaci|lineal|modulo|módulo|área|area|rango|because|since|definition|linear|span|rank/i.test(attempt);
+  const hasReason=/porque|por qué|ya que|dado que|definici|criterio|clasific|proceso|causa|falla|because|since|definition|criteria|reason/i.test(attempt);
   if(es){
     const lines=[`Debate (${qObj.label}): tomaste la postura "${attempt.slice(0,150)}${attempt.length>150?"...":""}".`];
-    if(!hasReason)lines.push("• Faltaría explicitár la justificación teórica (¿qué definición o criterio respalda tu respuesta?).");
-    else lines.push("• Buena base al incluir justificación: revisá que no haya casos borde ni supuestos sin aclarar.");
-    if(!hasFormula)lines.push("• Si corresponde, escribí la expresión, ecuación o condición algebraica/geométrica que usás.");
-    lines.push("• Podés ajustar tu planteo arriba o abrir solo la respuesta de esta consigna cuando quieras.");
+    if(!hasReason)lines.push("• Conviene sumar el porqué o criterio que respalda tu respuesta.");
+    else lines.push("• Buena base al incluir justificación: revisá que no falte ningún caso o condición.");
+    if(!hasFormula)lines.push("• Si el tema lleva fórmula, variable, indicador o paso técnico, incluilo para completar el planteo.");
+    lines.push("• Podés ajustar tu respuesta arriba o ver la solución de esta consigna cuando quieras.");
     return lines.join("\n");
   }
   const lines=[`Debate (${qObj.label}): your attempt is "${attempt.slice(0,150)}${attempt.length>150?"...":""}".`];
-  if(!hasReason)lines.push("• Add the theoretical reason: which definition or theorem supports your claim?");
-  if(!hasFormula)lines.push("• Write out the key formula, equation, or condition explicitly when applicable.");
+  if(!hasReason)lines.push("• Add the reasoning or criterion behind your answer.");
+  if(!hasFormula)lines.push("• Include any key formula, step, or condition when relevant.");
   lines.push("• Refine your attempt above or reveal this item's answer whenever ready.");
   return lines.join("\n");
 }
 
-/* Administra exclusivamente lo clave en los Post-its (síntesis corta hasta 110 caracteres, sin duplicados ni fragmentos rotos) */
 function addKeyPostitsFromSummary(doc,summaryText){
   const existingPostits=S.notes.filter(n=>n.doc===doc.id&&n.kind==="postit");
   const existingKeys=new Set(existingPostits.map(n=>n.text.toLowerCase().replace(/[^a-z0-9áéíóúñ·=]+/g," ").trim()));
@@ -1195,15 +1117,20 @@ function home(){
     : `<small class="mut">${esc(t("no_tasks"))}</small>`;
 }
 
+function gatherSubjectContext(subId){
+  const sb=S.subs.find(x=>String(x.id)===String(subId));
+  const subDocs=S.docs.filter(d=>!subId||String(d.sub)===String(subId));
+  const subNotes=S.notes.filter(n=>!subId||String(n.sub)===String(subId)).map(n=>`[${n.kind}] ${n.text}`).join("\n");
+  const combined=subDocs.map(d=>d.content||"").join("\n");
+  return{sb,subNotes,combined};
+}
+
 $("#qs").onclick=()=>{
   const q=$("#qi").value.trim();if(!q)return;
   $("#qc").insertAdjacentHTML("beforeend",`<div class="mut"><b>&rsaquo;</b> ${esc(q)}</div>`);
   $("#qi").value="";
-  const sb=S.subs.find(x=>x.id==S.sub);
-  const subDocs=S.docs.filter(d=>d.sub==S.sub);
-  const subNotes=S.notes.filter(n=>n.sub==S.sub).map(n=>`[${n.kind}] ${n.text}`).join("\n");
-  const combined=subDocs.map(d=>d.content||"").join("\n");
-  const ans=answerFromTextLocal(q,{name:sb?.name||q,content:combined},subNotes);
+  const {sb,subNotes,combined}=gatherSubjectContext(S.sub);
+  const ans=answerFromTextLocal(q,{name:sb?.name||q,content:combined},subNotes,sb?.name||"");
   $("#qc").insertAdjacentHTML("beforeend",`<div class="mg">${esc(ans)}</div>`);
   $("#qc").scrollTop=$("#qc").scrollHeight;
   $("#qi").focus();
@@ -1253,13 +1180,21 @@ function drawNb(){
 
 function runDocStudy(promptText,isSummary=false){
   const d=curDoc();
+  const sb=S.subs.find(x=>String(x.id)===String(S.sub));
+  if(!d&&!isSummary){
+    const {subNotes,combined}=gatherSubjectContext(S.sub);
+    $("#ans").hidden=false;
+    $("#ans").textContent=answerFromTextLocal(promptText,{name:sb?.name||"",content:combined},subNotes,sb?.name||"");
+    return;
+  }
   if(!d){
     $("#ans").hidden=false;
     $("#ans").textContent=L==="es"?"Sube o selecciona un archivo en el cuaderno primero.":"Upload or select a document in the notebook first.";
     return;
   }
   $("#ans").hidden=false;
-  const out=isSummary?buildDocSummaryLocal(d):answerFromTextLocal(promptText,d);
+  const subNotes=S.notes.filter(n=>String(n.doc)===String(d.id)).map(n=>n.text).join("\n");
+  const out=isSummary?buildDocSummaryLocal(d):answerFromTextLocal(promptText,d,subNotes,sb?.name||"");
   d.lastAiOutput=out;
   if(isSummary){
     addKeyPostitsFromSummary(d,out);
@@ -1450,7 +1385,6 @@ window.delAnno=(planId,annoId)=>{
   if(p){p.annos=(p.annos||[]).filter(a=>String(a.id)!==String(annoId));save();drawPlans2D()}
 };
 
-/* Pizarra con texto flotante movible y sin superponerse */
 function makeDraggable(el,container){
   let active=false,ox=0,oy=0;
   el.onpointerdown=e=>{
@@ -1549,7 +1483,7 @@ function initWb(){
   };
 }
 
-/* Simulador de Exámenes Extenso + Recomendación por Cantidad de Temas */
+/* Simulador de Exámenes */
 $("#ex-topics").onchange=()=>{
   $("#ex-rec").textContent=buildTopicExamRecommendation($("#ex-topics").value);
 };
