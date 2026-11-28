@@ -491,7 +491,7 @@ $$(".th").forEach(b=>{
 let S={docs:[],notes:[],voices:[],tasks:[],exams:[],subs:[],sub:null,plans:[]};
 function loadSavedState(){
   try{
-    const raw=localStorage.webook_full_state_v10;
+    const raw=localStorage.webook_full_state_v11;
     if(raw){
       const parsed=JSON.parse(raw);
       S={...S,...parsed,
@@ -513,11 +513,10 @@ function loadSavedState(){
   }catch{}
 }
 function save(){
-  try{localStorage.webook_full_state_v10=JSON.stringify(S)}catch{}
+  try{localStorage.webook_full_state_v11=JSON.stringify(S)}catch{}
 }
 loadSavedState();
 
-/* Limpieza general de palabras pegadas y expresiones rotas */
 function normalizeMathText(raw){
   let s=(raw||"")
     .replace(/\uFFFD/g," ")
@@ -541,28 +540,8 @@ function normalizeMathText(raw){
     .replace(/\bR\s+n\b/g,"R^n")
     .replace(/\bR\s+2\b/g,"R^2")
     .replace(/\bR\s+3\b/g,"R^3")
-    .replace(/\belplano\b/gi,"el plano")
-    .replace(/\blosterminos\b/gi,"los terminos")
-    .replace(/\bunsentido\b/gi,"un sentido")
-    .replace(/\bunsentidoy\b/gi,"un sentido y")
-    .replace(/\bunmodulo\b/gi,"un modulo")
-    .replace(/\belmodulo\b/gi,"el modulo")
-    .replace(/\besun\b/gi,"es un")
-    .replace(/\bladireccion\b/gi,"la direccion")
-    .replace(/\bladirecciony\b/gi,"la direccion y")
-    .replace(/\bsentidodelvector([a-zA-Z]+)?\b/gi,(_,v)=>`sentido del vector${v?" "+v:""}`)
-    .replace(/\bvectorproy\b/gi,"vector proyeccion")
-    .replace(/([a-záéíóúñ]{2,})([A-ZÁÉÍÓÚÑ])/g,"$1 $2")
-    .replace(/\b(en|de|del|el|la|los|las|un|una|con|por|para)([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\b/g,"$1 $2");
-
-  s=s
-    .replace(/\b(es|son)\s+ortogonal(?:es)?(?:\s*\([^)]*\))?\s+a\s*(?:[a-zA-Z0-9_]+\s*)?·\s*[a-zA-Z0-9_]*\s*=\s*0/gi,
-      (_,v)=>`${v.toLowerCase()==="son"?"dos vectores son ortogonales cuando u · v = 0":"ortogonal si u · v = 0"}`)
-    .replace(/(?:^|[\s(])·\s*=\s*0\b/g," u · v = 0 ")
-    .replace(/\(\s*[,;:\-]+\s*\)/g," ")
-    .replace(/\(\s*,\s*/g,"(")
-    .replace(/,\s*\)/g,")")
-    .replace(/(?:\s+[·×=+\-*/<>.,:;]){3,}/g," ")
+    .replace(/\b(en|de|del|el|la|los|las|un|una|con|por|para)([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\b/g,"$1 $2")
+    .replace(/([a-záéíóúñ]{3,})([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})/g,"$1 $2")
     .replace(/\s{2,}/g," ")
     .trim();
   return s;
@@ -628,17 +607,26 @@ function cleanExtractedStudyText(rawText){
   return normalizeMathText((rawText||"").replace(/---\s*Page\s*\d+\s*---/gi," "));
 }
 
+function isChoiceOrMetaNoise(str){
+  const s=(str||"").trim();
+  if(!s)return true;
+  if(/^\d{1,2}\/\d{1,2}\/\d{2,4}\b/.test(s))return true;
+  if(/^(elija la respuesta correcta|cu[aá]l de las siguientes opciones|p[aá]gina\s+\d+|page\s+\d+|temas principales|resumen y notas clave)/i.test(s))return true;
+  if(/^\s*[A-Da-d]\s*[).]\s*/.test(s))return true;
+  if(/\bfalla de mantenimiento\b.*\bfalla catastr[oó]fica\b.*\bfalla potencial\b/i.test(s))return true;
+  if((s.match(/·/g)||[]).length>=3&&s.length<140)return true;
+  return false;
+}
+
 function isCoherentFragment(str){
   const s=normalizeMathText(str);
-  if(!s||s.length<18)return false;
+  if(!s||s.length<20)return false;
+  if(isChoiceOrMetaNoise(s))return false;
   const words=s.split(/\s+/).filter(Boolean);
-  if(words.length<3)return false;
-  if(words.some(w=>w.length>20))return false;
-  if(/(?:\bu\b|\bv\b|\bproy\b|\|\s*proy\b){5,}/i.test(s))return false;
+  if(words.length<4)return false;
+  if(words.some(w=>w.length>22))return false;
   const alphaChars=(s.match(/[a-záéíóúñA-ZÁÉÍÓÚÑ]/g)||[]).length;
-  const symChars=(s.match(/[·×=+\-*/<>.,:;()\[\]|]/g)||[]).length;
-  if(alphaChars<12)return false;
-  if(symChars>alphaChars*0.7)return false;
+  if(alphaChars<16)return false;
   const opens=(s.match(/\(/g)||[]).length;
   const closes=(s.match(/\)/g)||[]).length;
   if(opens!==closes)return false;
@@ -647,17 +635,13 @@ function isCoherentFragment(str){
   return true;
 }
 
-function isChoiceOptionLine(str){
-  return /^\s*(?:[A-Da-d]\s*[).]|cu[aá]l de las siguientes opciones)/i.test(str||"");
-}
-
-function fitCleanSnippet(str,maxLen=125){
+function fitCleanSnippet(str,maxLen=135){
   let clean=normalizeMathText(str);
   if(!clean)return"";
   if(clean.length>maxLen){
     const cut=clean.slice(0,maxLen);
     const cutSpace=cut.lastIndexOf(" ");
-    const base=(cutSpace>35?cut.slice(0,cutSpace):cut).trim();
+    const base=(cutSpace>40?cut.slice(0,cutSpace):cut).trim();
     const opens=(base.match(/\(/g)||[]).length;
     const closes=(base.match(/\)/g)||[]).length;
     clean=opens>closes?base.replace(/\([^()]*$/,"").trim():base;
@@ -668,28 +652,31 @@ function fitCleanSnippet(str,maxLen=125){
   return /[.!?]$/.test(clean)?clean:clean+".";
 }
 
-function extractKeyPhrases(text,limit=6){
-  const clean=cleanExtractedStudyText(text);
-  if(!clean)return[];
-  const rawChunks=clean
-    .split(/\n+|(?<=[!?])\s+|(?<=[a-záéíóúñA-ZÁÉÍÓÚÑ]{2,}\.)\s+/)
+function splitIntoStudySentences(raw){
+  const text=cleanExtractedStudyText(raw);
+  if(!text)return[];
+  return text
+    .split(/\n+|(?<=[!?])\s+|(?<=[a-záéíóúñA-ZÁÉÍÓÚÑ]{3,}\.)\s+/)
     .map(s=>normalizeMathText(s))
-    .filter(s=>isCoherentFragment(s)&&!isChoiceOptionLine(s));
+    .filter(s=>isCoherentFragment(s)&&!isChoiceOrMetaNoise(s));
+}
 
+function extractKeyPhrases(text,limit=5){
+  const candidates=splitIntoStudySentences(text);
   const unique=[];
   const seen=new Set();
-  for(const chunk of rawChunks){
+  for(const chunk of candidates){
     const key=chunk.toLowerCase().replace(/[^a-z0-9áéíóúñ]+/g," ").trim();
     if(key&&!seen.has(key)){
       seen.add(key);
       unique.push(chunk);
     }
   }
-
   const scored=unique.map(s=>{
     const words=s.split(/\s+/).length;
-    const score=(words>=6&&words<=26?2:1)+(/[a-záéíóúñ]{4,}/i.test(s)?1:0);
-    return{s,score};
+    const conceptual=/\b(es|son|consiste|permite|indica|produce|ocurre|cuando|depende|diferen|propiedad|proceso|funcion|causa|efecto)\b/i.test(s)?2:0;
+    const lengthBonus=(words>=7&&words<=28)?2:1;
+    return{s,score:conceptual+lengthBonus};
   }).sort((a,b)=>b.score-a.score);
 
   return scored.slice(0,limit).map(x=>x.s);
@@ -700,137 +687,82 @@ function buildDocSummaryLocal(doc){
   const es=L==="es";
   if(!body){
     return es
-      ? `Archivo cargado: ${doc?.name||"material"}. Podés escribir tus notas o Post-its a la derecha para registrar lo que observaste en este archivo.`
-      : `Uploaded file: ${doc?.name||"material"}. You can write notes or Post-its on the right to record what you observe in this file.`;
+      ? `Archivo cargado: ${doc?.name||"material"}. Escribí tus notas o Post-its para resumir los puntos clave.`
+      : `Uploaded file: ${doc?.name||"material"}. Add notes or Post-its to capture key points.`;
   }
-  const keyPoints=extractKeyPhrases(body,6).map(pt=>fitCleanSnippet(pt,135)).filter(Boolean);
+  const keyPoints=extractKeyPhrases(body,5).map(pt=>fitCleanSnippet(pt,130)).filter(Boolean);
   if(!keyPoints.length){
     return es
-      ? `El archivo "${doc?.name||"material"}" contiene fórmulas o texto difícil de separar en oraciones limpias. Podés escribir tus notas o Post-its a la derecha.`
-      : `The file "${doc?.name||"material"}" contains formulas or text hard to split into clean sentences. You can add notes or Post-its on the right.`;
+      ? `El archivo "${doc?.name||"material"}" no tiene oraciones descriptivas claras para resumir automáticamente. Podés escribir tus propias notas o Post-its.`
+      : `The file "${doc?.name||"material"}" has no clear descriptive sentences to summarize automatically. Write your own notes or Post-its.`;
   }
-  const topics=keyPoints.slice(0,3).map((pt,i)=>`${i+1}. ${fitCleanSnippet(pt,105)}`).join("\n\n");
+  const topics=keyPoints.slice(0,3).map((pt,i)=>`${i+1}. ${fitCleanSnippet(pt,100)}`).join("\n\n");
   const notes=keyPoints.map(pt=>"• "+pt).join("\n\n");
   return es
     ? `Temas principales:\n\n${topics}\n\nResumen y notas clave:\n\n${notes}`
     : `Main topics:\n\n${topics}\n\nSummary & key notes:\n\n${notes}`;
 }
 
-/* Motor general de respuesta directa para cualquier materia o carrera */
+/* Consulta guiada por el PDF y apuntes cargados */
 function normalizeTermKey(str){
   return (str||"")
     .toLowerCase()
     .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
     .replace(/\b(paretto|pareto)\b/g,"pareto")
     .replace(/\b(ott|ot)\b/g,"ot")
-    .replace(/\b(recta|rectas)\b/g,"recta")
     .replace(/\b(falla|fallas)\b/g,"falla")
     .replace(/\b(bomba|bombas)\b/g,"bomba")
-    .replace(/\b(plano|planos)\b/g,"plano")
-    .replace(/\b(vector|vectores)\b/g,"vector");
+    .replace(/\b(propiedad|propiedades)\b/g,"propiedad")
+    .replace(/\b(recta|rectas)\b/g,"recta");
 }
 
-function buildDirectConceptExplanation(query,subjectName,es){
+function answerFromTextLocal(query,doc,extraContext="",subjectName=""){
+  const es=L==="es";
+  const docText=cleanExtractedStudyText(doc?.content||"");
+  const extraText=cleanExtractedStudyText(extraContext||"");
+  const combined=[docText,extraText].filter(Boolean).join("\n\n");
+
   const qNorm=normalizeTermKey(query);
-  const subjTag=subjectName?` (${subjectName})`: "";
+  const stopWords=new Set(["que","qué","es","son","una","uno","las","los","del","con","por","para","como","cómo","cual","cuál","cuantas","cuántas","cuantos","cuántos","hay","y","o","el","la","en","de","un","una","the","what","are","how","is","of","in","to","a","an"]);
+  const rawTerms=qNorm
+    .split(/[^a-z0-9áéíóúñ]+/)
+    .filter(w=>w.length>1&&!stopWords.has(w));
 
-  // Conceptos habituales transversales o de gestión/mantenimiento/ciencias sin limitar a una sola carrera
-  if(/\b(ot|orden de trabajo)\b/.test(qNorm)){
-    return es
-      ? `Respuesta directa${subjTag}: una OT (Orden de Trabajo) es el documento o registro formal que autoriza, describe y da seguimiento a una tarea de mantenimiento (preventivo, correctivo o predictivo), indicando equipo, falla/requerimiento, prioridad, recursos, tiempos y cierre.`
-      : `Direct answer${subjTag}: a WO (Work Order) is the formal record used to plan, assign, track, and close maintenance tasks, specifying equipment, issue, priority, materials, and labor.`;
-  }
-  if(/\bpareto\b/.test(qNorm)){
-    return es
-      ? `Respuesta directa${subjTag}: un diagrama de Pareto combina barras (frecuencia, costo o tiempo de parada por causa/falla) ordenadas de mayor a menor con una línea acumulada (80/20), para detectar qué pocas causas concentran la mayor parte del problema.`
-      : `Direct answer${subjTag}: a Pareto chart pairs sorted bars (by frequency, cost, or downtime per cause) with a cumulative percentage line (80/20 rule) to pinpoint the vital few causes.`;
-  }
-  if(/\b(recta)\b/.test(qNorm)&&/\b(cuantas|cantidad|tipos|clasificacion|como identificar|identificar)\b/.test(qNorm)){
-    return es
-      ? `Respuesta directa${subjTag}: no hay un número fijo de rectas en el espacio (son infinitas), pero según su posición relativa se clasifican en: paralelas (misma dirección, sin puntos en común o coincidentes), secantes/concurrentes (se cortan en un punto) y alabeadas (en el espacio no se cortan ni son paralelas). Para identificarlas, compará sus vectores directores y fijate si tienen intersección.`
-      : `Direct answer${subjTag}: there is no fixed count of lines (infinitely many exist), but by relative position they are classified as parallel, intersecting, or skew (non-intersecting, non-parallel in 3D). Compare direction vectors and check for a shared point to identify them.`;
-  }
-  if(/\b(recta)\b/.test(qNorm)){
-    return es
-      ? `Respuesta directa${subjTag}: una recta queda determinada por un punto de paso y una dirección (vector director), o por dos puntos distintos; en el plano o el espacio se expresa en forma vectorial, paramétrica o simétrica.`
-      : `Direct answer${subjTag}: a line is defined by a point and a direction vector (or two distinct points) and can be written in vector, parametric, or symmetric form.`;
+  const sentences=splitIntoStudySentences(combined);
+  const matched=sentences
+    .map(s=>{
+      const sNorm=normalizeTermKey(s);
+      const hits=rawTerms.reduce((acc,w)=>acc+(sNorm.includes(w)?1:0),0);
+      const explanatory=/\b(es|son|consiste|permite|indica|produce|ocurre|cuando|depende|define|refiere|significa|propiedad)\b/i.test(s)?1.2:0;
+      return{s,score:hits+explanatory,hits};
+    })
+    .filter(x=>x.hits>0)
+    .sort((a,b)=>b.score-a.score);
+
+  if(matched.length){
+    const lines=matched.slice(0,3).map(x=>"• "+fitCleanSnippet(x.s,175)).filter(Boolean);
+    if(lines.length){
+      const title=es
+        ? `Según tu apunte${subjectName?` (${subjectName})`:""}:`
+        : `From your material${subjectName?` (${subjectName})`:""}:`;
+      return `${title}\n\n${lines.join("\n\n")}`;
+    }
   }
 
-  // Respuesta directa general adaptada a lo que pregunta el usuario en cualquier materia
   const cleanTopic=query
     .replace(/^(que|qué|cual|cuál|cuantas|cuántas|cuantos|cuántos|como|cómo|para que|para qué|por que|por qué)\s+(es|son|se|la|el|los|las|un|una|unos|unas|de|del|en)?\s*/i,"")
     .replace(/[?¿!¡]+$/g,"")
     .trim();
 
-  if(!cleanTopic)return"";
-
-  if(/^(\s*(cuantas|cuántas|cuantos|cuántos|cuantos tipos|cuántos tipos|clasificacion|clasificación)\b)/i.test(query)){
+  if(!combined){
     return es
-      ? `Respuesta directa sobre "${cleanTopic}"${subjTag}: para responder cuántas o qué clasificación aplica en tu cursada, revisá el criterio o variable de clasificación que usa tu cátedra (por ejemplo: por función, estado, origen, frecuencia o condición) y separá cada categoría con su definición y ejemplo.`
-      : `Direct answer on "${cleanTopic}"${subjTag}: check the classification criterion used in your course (such as function, state, origin, or condition) and separate each category with its rule and example.`;
-  }
-
-  if(/^(\s*(como|cómo)\b)/i.test(query)){
-    return es
-      ? `Respuesta directa sobre cómo abordar "${cleanTopic}"${subjTag}: 1) identificá los datos o condiciones iniciales del caso, 2) aplicá la regla, fórmula o procedimiento correspondiente del tema, y 3) verificá que el resultado tenga sentido físico/práctico y responda lo pedido.`
-      : `Direct answer on how to approach "${cleanTopic}"${subjTag}: 1) identify given inputs and conditions, 2) apply the relevant method/formula/rule, and 3) check that the result makes practical sense.`;
+      ? "Todavía no hay contenido en el PDF o notas de esta materia. Subí el archivo o cargá tus apuntes para responder desde ahí."
+      : "No PDF or notes content is loaded for this subject yet. Upload a file or add notes first.";
   }
 
   return es
-    ? `Respuesta directa sobre "${cleanTopic}"${subjTag}: definí primero qué es "${cleanTopic}", cuál es su función o rol principal dentro del tema y qué condiciones o variables lo determinan según tus apuntes.`
-    : `Direct answer on "${cleanTopic}"${subjTag}: start by defining what "${cleanTopic}" is, its main role in the topic, and the key conditions or variables involved in your notes.`;
-}
-
-function answerFromTextLocal(query,doc,extraContext="",subjectName=""){
-  const combined=normalizeMathText([doc?.content||"",extraContext||""].filter(Boolean).join("\n\n"));
-  const es=L==="es";
-  const directAns=buildDirectConceptExplanation(query,subjectName,es);
-
-  const qNorm=normalizeTermKey(query);
-  const rawTerms=qNorm
-    .split(/[^a-z0-9áéíóúñ]+/)
-    .filter(w=>w.length>1&&!["que","es","son","una","uno","las","los","del","con","por","para","como","cual","cuantas","cuantos","hay","y","o","el","la","en","de","un","the","what","are","how"].includes(w));
-
-  const parts=[];
-  if(directAns)parts.push(directAns);
-
-  if(!combined){
-    if(!directAns){
-      parts.push(es
-        ? "Todavía no hay texto cargado en esta materia/documento. Subí un apunte o escribí tus notas y Post-its para que use ese contenido."
-        : "No text is loaded in this subject/document yet. Upload notes or write notes and Post-its to use that material.");
-    }
-    return parts.join("\n\n");
-  }
-
-  const sentences=combined
-    .split(/\n+|(?<=[!?])\s+|(?<=[a-záéíóúñA-ZÁÉÍÓÚÑ]{2,}\.)\s+/)
-    .map(s=>normalizeMathText(s.replace(/^---\s*Page\s*\d+\s*---/gi,"").trim()))
-    .filter(isCoherentFragment);
-
-  const scored=sentences
-    .map(s=>{
-      const sNorm=normalizeTermKey(s);
-      const hits=rawTerms.reduce((acc,w)=>acc+(sNorm.includes(w)?1:0),0);
-      const optionPenalty=isChoiceOptionLine(s)?-1.5:0;
-      return{s,score:hits+optionPenalty,hits};
-    })
-    .filter(x=>x.hits>0)
-    .sort((a,b)=>b.score-a.score);
-
-  if(scored.length){
-    const docLines=scored.slice(0,3).map(x=>"• "+fitCleanSnippet(x.s,165)).filter(Boolean);
-    if(docLines.length){
-      parts.push((es?"Lo que aparece en tu material:\n":"From your material:\n")+docLines.join("\n"));
-    }
-  }else if(!directAns){
-    const fallback=sentences.filter(s=>!isChoiceOptionLine(s)).slice(0,2).map(s=>"• "+fitCleanSnippet(s,160)).filter(Boolean);
-    if(fallback.length){
-      parts.push((es?"Puntos del material cargado:\n":"Loaded material points:\n")+fallback.join("\n"));
-    }
-  }
-
-  return parts.join("\n\n");
+    ? `En el apunte cargado no aparece una explicación directa de "${cleanTopic||query}". Revisá el tema en tu guía o agregá una nota con su definición para tenerlo registrado.`
+    : `The loaded material does not state a direct explanation for "${cleanTopic||query}". Check your course guide or add a note with its definition.`;
 }
 
 function buildTopicExamRecommendation(topicsBucket){
@@ -856,7 +788,7 @@ function detectTpTopics(text,label){
   if(/recta|vectorial|param[eé]tric|sim[eé]tric/.test(blob))found.push("ecuaciones y posiciones relativas de rectas");
   if(/plano|s\.?e\.?l\.?|compatibil|posici[oó]n relativa/.test(blob))found.push("planos, sistemas lineales y posición relativa");
   if(/falla|mantenimiento|ot|orden de trabajo|pareto|bomba|preventiv|correctiv/.test(blob))found.push("gestión de mantenimiento, fallas, órdenes de trabajo y equipos");
-  if(/vector|versor|can[oó]nic|producto/.test(blob))found.push("vectores, versores y productos");
+  if(/propiedad coligativa|presion de vapor|ebulloscop|crioscop|osmotic/.test(blob))found.push("propiedades coligativas y comportamiento de soluciones");
   return found;
 }
 
@@ -896,11 +828,6 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
         tag:"Guided first step",
         prompt:`Starting with ${focusTopic}: what key concepts or given conditions should you identify first?`,
         solution:`Guide: identify core concepts, conditions, and what the prompt asks.`
-      },
-      {
-        tag:"Guided True / False",
-        prompt:`Hint: think about diagnosing before acting.\nT or F: "Clarifying the problem and criteria first helps avoid mistakes."`,
-        solution:`Answer: True. Clear diagnosis and criteria prevent wrong approaches.`
       }
     ],
     theory: es ? [
@@ -984,7 +911,7 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
     solution:item.solution
   }));
 
-  const snippets=extractKeyPhrases(cleanText,6);
+  const snippets=extractKeyPhrases(cleanText,5);
   if(snippets.length){
     const chosen=snippets[(seed-1)%snippets.length];
     const cleanQuote=fitCleanSnippet(chosen,145);
@@ -1035,7 +962,7 @@ function addKeyPostitsFromSummary(doc,summaryText){
   const existingKeys=new Set(existingPostits.map(n=>n.text.toLowerCase().replace(/[^a-z0-9áéíóúñ·=]+/g," ").trim()));
   const rawLines=summaryText.split("\n")
     .map(l=>l.replace(/^[-•*\d.)\s]+/,"").trim())
-    .filter(l=>l.length>=15&&!/^(temas principales|resumen y notas clave|main topics|summary & key notes)/i.test(l));
+    .filter(l=>l.length>=20&&!isChoiceOrMetaNoise(l));
 
   const candidates=[];
   for(const l of rawLines){
@@ -1120,8 +1047,9 @@ function home(){
 function gatherSubjectContext(subId){
   const sb=S.subs.find(x=>String(x.id)===String(subId));
   const subDocs=S.docs.filter(d=>!subId||String(d.sub)===String(subId));
+  const activeDoc=curDoc()||subDocs[subDocs.length-1]||null;
   const subNotes=S.notes.filter(n=>!subId||String(n.sub)===String(subId)).map(n=>`[${n.kind}] ${n.text}`).join("\n");
-  const combined=subDocs.map(d=>d.content||"").join("\n");
+  const combined=(activeDoc?[activeDoc.content||""]:subDocs.map(d=>d.content||"")).join("\n");
   return{sb,subNotes,combined};
 }
 
@@ -1267,7 +1195,6 @@ window.renameVoice=(id,val)=>{
   if(item){item.title=val.trim()||"Audio";save();previewExport()}
 };
 
-/* Grabadora de voz */
 let mr,recT,sec=0,recStart=0;
 $("#rec").onclick=async()=>{
   if(mr&&mr.state=="recording"){mr.stop();return}
@@ -1311,7 +1238,7 @@ $("#rec").onclick=async()=>{
   }
 };
 
-/* Esquemas 2D/3D y Videos + Medidas y Anotaciones */
+/* Esquemas 2D/3D y Videos */
 $("#mf").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const reader=new FileReader();
