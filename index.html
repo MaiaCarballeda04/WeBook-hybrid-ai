@@ -238,7 +238,10 @@ main{padding:16px;max-width:1200px;margin:auto}
    <h3 style="margin-top:0" data-l="ex"></h3>
    <p class="mut" data-l="ex_desc"></p>
    <div class="row">
-     <input id="exf" type="file" accept=".pdf,.txt,.md,.png,.jpg,.jpeg,.webp,image/*" multiple>
+     <label class="btn-label">
+       <span data-l="file"></span><input id="exf" type="file" hidden accept=".pdf,.txt,.md,.png,.jpg,.jpeg,.webp,image/*" multiple>
+     </label>
+     <small id="exf-name" class="mut"></small>
      <select id="ex-mode" aria-label="Mode">
        <option value="full" data-l="mode_full"></option>
        <option value="easy" data-l="mode_easy"></option>
@@ -363,8 +366,8 @@ const DICT={
     measure_p:"Measurement (e.g. 120 mm, 45°)",anno_p:"Annotation or test check...",add_anno:"Add annotation",
     pen:"Pen",era:"Eraser",board_postit:"+ Post-it",board_txt_p:"Text for board...",board_txt_btn:"Add text",
     up_img:"Add image",clr:"Clear",
-    ex_desc:"Varied mock exams tailored to your uploaded material and chosen difficulty: debate each item first, then reveal answers.",
-    mode_full:"Full exam (Varied difficulty)",mode_easy:"Easy guided practice",mode_hard:"Hard challenge",mode_theory:"Theory & concepts",
+    ex_desc:"Math and study mock exams with formulas, hints, debates, and step-by-step solutions.",
+    mode_full:"Full exam (Varied difficulty)",mode_easy:"Easy guided practice",mode_hard:"Hard challenge",mode_theory:"Theory & theorems",
     topics_few:"1–2 topics to test",topics_mid:"3–5 topics to test",topics_many:"6+ topics to test",
     gen:"Generate mock exam",pom:"Flexible Pomodoro",unit_min:"Minutes",unit_hr:"Hours",foc:"Focus:",brk:"Break:",
     start:"Start / Pause",reset:"Reset",
@@ -390,8 +393,8 @@ const DICT={
     measure_p:"Medida (ej. 120 mm, 45°)",anno_p:"Anotación o prueba...",add_anno:"Agregar anotación",
     pen:"Lápiz",era:"Borrador",board_postit:"+ Post-it",board_txt_p:"Texto para pizarra...",board_txt_btn:"Agregar texto",
     up_img:"Subir imagen",clr:"Limpiar",
-    ex_desc:"Simulacros variados según tus apuntes/parciales y dificultad: debatí cada consigna y revelá respuestas una por una o todas juntas.",
-    mode_full:"Examen completo (Dificultad variada)",mode_easy:"Simulacro fácil (Guiado)",mode_hard:"Simulacro difícil (Desafío)",mode_theory:"Enfoque teórico",
+    ex_desc:"Simulacros con fórmulas, pistas, debate y resolución paso a paso para practicar de verdad.",
+    mode_full:"Examen completo (Dificultad variada)",mode_easy:"Simulacro fácil (Guiado)",mode_hard:"Simulacro difícil (Desafío)",mode_theory:"Teoría y teoremas",
     topics_few:"1 a 2 temas a rendir",topics_mid:"3 a 5 temas a rendir",topics_many:"6 o más temas a rendir",
     gen:"Generar simulacro",pom:"Pomodoro Flexible",unit_min:"Minutos",unit_hr:"Horas",foc:"Estudio:",brk:"Descanso:",
     start:"Iniciar / Pausar",reset:"Reiniciar",
@@ -417,8 +420,8 @@ const DICT={
     measure_p:"Medida (ex. 120 mm, 45°)",anno_p:"Anotação ou teste...",add_anno:"Adicionar anotação",
     pen:"Caneta",era:"Borracha",board_postit:"+ Post-it",board_txt_p:"Texto no quadro...",board_txt_btn:"Adicionar texto",
     up_img:"Enviar imagem",clr:"Limpar",
-    ex_desc:"Simulados variados por matéria e dificuldade: debata cada item e revele as respostas.",
-    mode_full:"Prova completa (Dificuldade variada)",mode_easy:"Simulado fácil",mode_hard:"Simulado difícil",mode_theory:"Foco teórico",
+    ex_desc:"Simulados com fórmulas, dicas, debate e resolução passo a passo.",
+    mode_full:"Prova completa",mode_easy:"Simulado fácil",mode_hard:"Simulado difícil",mode_theory:"Teoria e teoremas",
     topics_few:"1 a 2 tópicos na prova",topics_mid:"3 a 5 tópicos na prova",topics_many:"6+ tópicos na prova",
     gen:"Gerar simulado",pom:"Pomodoro Flexível",unit_min:"Minutos",unit_hr:"Horas",foc:"Foco:",brk:"Pausa:",
     start:"Iniciar / Pausar",reset:"Reiniciar",
@@ -444,8 +447,8 @@ const DICT={
     measure_p:"Mesure (ex. 120 mm, 45°)",anno_p:"Annotation ou test...",add_anno:"Ajouter annotation",
     pen:"Stylo",era:"Gomme",board_postit:"+ Post-it",board_txt_p:"Texte sur le tableau...",board_txt_btn:"Ajouter texte",
     up_img:"Ajouter image",clr:"Effacer",
-    ex_desc:"Examens blancs variés selon la matière et la difficulté : débattez et révélez les réponses.",
-    mode_full:"Examen complet (Difficulté variée)",mode_easy:"Sujet facile",mode_hard:"Sujet difficile",mode_theory:"Focus théorie",
+    ex_desc:"Examens blancs avec formules, indices, débat et corrigé étape par étape.",
+    mode_full:"Examen complet",mode_easy:"Sujet facile",mode_hard:"Sujet difficile",mode_theory:"Théorie et théorèmes",
     topics_few:"1–2 thèmes à réviser",topics_mid:"3–5 thèmes à réviser",topics_many:"6+ thèmes à réviser",
     gen:"Générer un examen blanc",pom:"Pomodoro Flexible",unit_min:"Minutes",unit_hr:"Heures",foc:"Focus :",brk:"Pause :",
     start:"Démarrer / Pause",reset:"Réinitialiser",
@@ -492,7 +495,7 @@ $$(".th").forEach(b=>{
 let S={docs:[],notes:[],voices:[],tasks:[],exams:[],subs:[],sub:null,plans:[]};
 function loadSavedState(){
   try{
-    const raw=localStorage.webook_full_state_v16;
+    const raw=localStorage.webook_full_state_v17;
     if(raw){
       const parsed=JSON.parse(raw);
       S={...S,...parsed,
@@ -505,6 +508,7 @@ function loadSavedState(){
           questions:Array.isArray(e.questions)?e.questions:[],
           answers:e.answers||{},
           debates:e.debates||{},
+          hints:e.hints||{},
           revealed:e.revealed||{}
         })):[],
         subs:Array.isArray(parsed.subs)?parsed.subs:[],
@@ -514,7 +518,7 @@ function loadSavedState(){
   }catch{}
 }
 function save(){
-  try{localStorage.webook_full_state_v16=JSON.stringify(S)}catch{}
+  try{localStorage.webook_full_state_v17=JSON.stringify(S)}catch{}
 }
 loadSavedState();
 
@@ -536,11 +540,9 @@ function normalizeMathText(raw){
     .replace(/[φϕ]/g,"phi");
 
   s=s.replace(/[^\x20-\x7E\u00A0-\u024F\u2010-\u2015\u2030\u2190-\u21FF\u2200-\u22FF]/g," ");
-  // Separa palabras pegadas en PDFs de diseño/maquetación sin romper siglas ni hashtags
   s=s
-    .replace(/\b(en|de|del|el|la|los|las|un|una|con|por|para|que|qué|es|son|no|si|sí|lo|al)([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\b/g,"$1 $2")
-    .replace(/([a-záéíóúñ]{2,})([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})/g,"$1 $2")
-    .replace(/([a-záéíóúñ]{3,})(de|del|en|el|la|los|las|con|por|para|que|es|son)([a-z]{3,})/gi,(m,a,b,c)=>`${a} ${b} ${c}`)
+    .replace(/\b(en|de|del|el|la|los|las|un|una|con|por|para)([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\b/g,"$1 $2")
+    .replace(/([a-záéíóúñ]{3,})([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})/g,"$1 $2")
     .replace(/\s{2,}/g," ")
     .trim();
   return s;
@@ -708,7 +710,7 @@ function extractKeyPhrases(text,limit=6){
   }
   const scored=unique.map(s=>{
     const words=s.split(/\s+/).length;
-    const conceptual=/\b(es|son|consiste|permite|indica|produce|ocurre|cuando|depende|diferen|propiedad|proceso|funcion|causa|efecto|requisito|principio|norma|derecho|obligacion|articulo|clausula)\b/i.test(s)?2:0;
+    const conceptual=/\b(es|son|consiste|permite|indica|produce|ocurre|cuando|depende|diferen|propiedad|proceso|funcion|causa|efecto|requisito|principio|norma|derecho|obligacion|articulo|clausula|equation|line|plane|vector|function|rule|principle)\b/i.test(s)?2:0;
     const lengthBonus=(words>=5&&words<=32)?2:1;
     return{s,score:conceptual+lengthBonus};
   }).sort((a,b)=>b.score-a.score);
@@ -775,7 +777,7 @@ function answerFromTextLocal(query,doc,extraContext="",subjectName=""){
       for(const qs of qStems){
         if(stems.some(st=>st.includes(qs)||qs.includes(st)))hits++;
       }
-      const defBonus=/\b(es|son|define|consiste|requisito|principio|norma|efecto|caracter|clasificacion)\b/i.test(normalizeTermKey(chunk))?0.6:0;
+      const defBonus=/\b(es|son|define|consiste|requisito|principio|norma|efecto|caracter|clasificacion|equation|line|plane|vector|function|rule)\b/i.test(normalizeTermKey(chunk))?0.6:0;
       return{chunk,score:hits+defBonus,hits};
     })
     .filter(x=>x.hits>0)
@@ -817,180 +819,157 @@ function buildTopicExamRecommendation(topicsBucket){
     : "Guide (1–2 topics): go deep into definitions, conditions, and examples while gradually raising question difficulty.";
 }
 
-function inferSubjectFocus(text,label){
-  const candidates=[];
-
-  const keyPhrases=extractKeyPhrases(text||"",5)
-    .map(p=>fitCleanSnippet(p,85).replace(/\.$/,""))
-    .filter(Boolean);
-  for(const kp of keyPhrases){
-    candidates.push(kp);
+function detectMathDomain(text,label){
+  const combined=`${text||""} ${label||""}`.toLowerCase();
+  if(/\bgreen\b|rotacional|curl|circulation|circulacion|line integral|integral de linea/i.test(combined)){
+    return "green";
   }
+  if(/\bfermat\b|extremo|critical point|punto critico|f'\(c\)|derivada/i.test(combined)){
+    return "fermat";
+  }
+  if(/\brecta|simetricas|symmetric|vector|plano|plane|r3|perpendicular|secantes|interseccion|algebra|matrix|matriz/i.test(combined)){
+    return "algebra";
+  }
+  return "general_math";
+}
 
-  if(candidates.length)return candidates;
-
-  const subName=(S.subs.find(x=>String(x.id)===String(S.sub))?.name||"").trim();
-  if(subName)return[subName];
-  const cleanLabel=(label||"").replace(/\b[\w-]+\.(jpg|jpeg|png|webp|gif|pdf|mp4|webm|txt|md)\b/gi," ").trim();
-  if(cleanLabel)return[cleanLabel];
-  return L==="es"?["este material"]:["this material"];
+function inferSubjectFocus(text,label){
+  const domain=detectMathDomain(text,label);
+  if(domain==="green")return["green"];
+  if(domain==="fermat")return["fermat"];
+  if(domain==="algebra")return["symmetric_line","perpendicularity","intersection"];
+  return["general_math"];
 }
 
 function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
   const es=L==="es";
   const seed=Math.max(1,Number(variantSeed)||1);
   const cleanText=cleanExtractedStudyText(text||"");
-  const focusList=inferSubjectFocus(cleanText,label);
-  const topicA=focusList[(seed-1)%focusList.length];
-  const topicB=focusList[seed%focusList.length]||topicA;
+  const topics=inferSubjectFocus(cleanText,label);
 
-  const banks={
-    easy: es ? [
+  const questionPool={
+    symmetric_line: es ? [
       {
-        tag:"Nivel Fácil — Idea base",
-        prompt:`Sobre "${topicA}": ¿cuál es la idea principal o concepto básico que conviene tener claro primero?`,
-        solution:`Orientación: explicá con claridad qué plantea "${topicA}" y en qué situación o problema se aplica.`
+        tag:"Álgebra — Ecuaciones simétricas",
+        prompt:"Dada una recta en R³ con punto P₀(x₀, y₀, z₀) y vector director v⃗ = (a, b, c) con a, b, c ≠ 0:\n1) Escribí la ecuación simétrica de la recta.\n2) Si pasa por P₀(1, -2, 3) y tiene dirección v⃗ = (4, 2, -1), planteá su ecuación simétrica.",
+        hint:"Pista: partí de (x, y, z) = (x₀, y₀, z₀) + t(a, b, c) y despejá t en cada componente.",
+        solution:"Forma general:\n(x - x₀)/a = (y - y₀)/b = (z - z₀)/c\n\nCon P₀(1, -2, 3) y v⃗ = (4, 2, -1):\n(x - 1)/4 = (y + 2)/2 = (z - 3)/(-1)"
       },
       {
-        tag:"Nivel Fácil — Verdadero o Falso",
-        prompt:`Indicá si es Verdadero o Falso y explicá brevemente por qué: "Identificar bien las ideas, requisitos o condiciones de '${topicA}' facilita analizar consignas más complejas."`,
-        solution:`Respuesta: Verdadero. Tener clara la base evita confundir conceptos o aplicar criterios equivocados.`
-      },
-      {
-        tag:"Nivel Fácil — Elección guiada",
-        prompt:`Al analizar una consigna vinculada a "${topicB}", ¿qué paso conviene hacer primero?\nA) Identificar conceptos clave, datos o condiciones del caso\nB) Responder sin revisar qué pide la consigna\nC) Memorizar sin comprender el sentido\nD) Ignorar las condiciones o excepciones`,
-        solution:`Respuesta: A. Reconocer conceptos clave, datos y condiciones ordena el análisis.`
-      },
-      {
-        tag:"Nivel Fácil — Ejemplo concreto",
-        prompt:`Proponé un ejemplo claro relacionado con "${topicA}" y explicá qué muestra ese ejemplo.`,
-        solution:`Orientación: elegí un caso concreto y señalá qué elemento o criterio cumple el rol principal.`
+        tag:"Álgebra — Vector director desde dos puntos",
+        prompt:"Si una recta pasa por A(x₁, y₁, z₁) y B(x₂, y₂, z₂):\n1) ¿Cómo se obtiene el vector director v⃗?\n2) Calculá v⃗ para A(2, 0, -1) y B(5, -3, 4).",
+        hint:"Pista: restá las coordenadas de los puntos en orden: B - A.",
+        solution:"Fórmula:\nv⃗ = B - A = (x₂ - x₁, y₂ - y₁, z₂ - z₁)\n\nCon A(2, 0, -1) y B(5, -3, 4):\nv⃗ = (5 - 2, -3 - 0, 4 - (-1)) = (3, -3, 5)"
       }
     ] : [
       {
-        tag:"Easy — Core idea",
-        prompt:`Regarding "${topicA}": what core idea or concept should you clarify first?`,
-        solution:`Guide: state clearly what "${topicA}" means and when it applies.`
+        tag:"Algebra — Symmetric equations",
+        prompt:"Given a line in R³ through P₀(x₀, y₀, z₀) with direction vector v⃗ = (a, b, c), a, b, c ≠ 0:\n1) Write the symmetric equations of the line.\n2) For P₀(1, -2, 3) and v⃗ = (4, 2, -1), write out the symmetric equations.",
+        hint:"Hint: start from (x, y, z) = (x₀, y₀, z₀) + t(a, b, c) and solve for t in each coordinate.",
+        solution:"General form:\n(x - x₀)/a = (y - y₀)/b = (z - z₀)/c\n\nFor P₀(1, -2, 3) and v⃗ = (4, 2, -1):\n(x - 1)/4 = (y + 2)/2 = (z - 3)/(-1)"
+      },
+      {
+        tag:"Algebra — Direction vector from two points",
+        prompt:"If a line passes through A(x₁, y₁, z₁) and B(x₂, y₂, z₂):\n1) What formula gives direction vector v⃗?\n2) Compute v⃗ for A(2, 0, -1) and B(5, -3, 4).",
+        hint:"Hint: subtract coordinates component-wise: B - A.",
+        solution:"Formula:\nv⃗ = B - A = (x₂ - x₁, y₂ - y₁, z₂ - z₁)\n\nFor A(2, 0, -1) and B(5, -3, 4):\nv⃗ = (5 - 2, -3 - 0, 4 - (-1)) = (3, -3, 5)"
       }
     ],
-    theory: es ? [
+    perpendicularity: es ? [
       {
-        tag:"Teórico — Fundamentos",
-        prompt:`Desarrollá los fundamentos teóricos de "${topicA}": conceptos centrales, criterios o principios involucrados y condiciones de validez.`,
-        solution:`Respuesta: explicá los conceptos centrales, criterios/principios y cuándo se aplican.`
-      },
-      {
-        tag:"Teórico — Comparación",
-        prompt:`Compará "${topicA}" con "${topicB}": ¿en qué se parecen, en qué se diferencian y cómo se vinculan dentro del tema?`,
-        solution:`Respuesta: indicá semejanzas, diferencias de criterio y cómo se relacionan ambos puntos.`
-      },
-      {
-        tag:"Teórico — Condiciones y alcances",
-        prompt:`¿Qué condiciones o presupuestos deben cumplirse en "${topicA}" y qué cambia si varía una condición o circunstancia clave?`,
-        solution:`Respuesta: detallá las condiciones habituales y el efecto de modificar una circunstancia clave.`
+        tag:"Álgebra — Perpendicularidad con vectores",
+        prompt:"Dados dos vectores u⃗ = (u₁, u₂, u₃) y v⃗ = (v₁, v₂, v₃):\n1) ¿Qué condición algebraica cumple el producto escalar si u⃗ ⊥ v⃗?\n2) Verificá si u⃗ = (2, 3, -1) y v⃗ = (1, -1, -1) son perpendiculares.",
+        hint:"Pista: usá u⃗ · v⃗ = u₁v₁ + u₂v₂ + u₃v₃.",
+        solution:"Condición:\nu⃗ · v⃗ = u₁v₁ + u₂v₂ + u₃v₃ = 0\n\nVerificación:\n(2)(1) + (3)(-1) + (-1)(-1) = 2 - 3 + 1 = 0 -> Sí son perpendiculares."
       }
     ] : [
       {
-        tag:"Theory — Foundations",
-        prompt:`Explain the theoretical foundations of "${topicA}": core concepts, criteria, and validity conditions.`,
-        solution:`Answer: cover core concepts, criteria, and applicability conditions.`
+        tag:"Algebra — Perpendicularity condition",
+        prompt:"Given vectors u⃗ = (u₁, u₂, u₃) and v⃗ = (v₁, v₂, v₃):\n1) What dot-product condition holds when u⃗ ⊥ v⃗?\n2) Check whether u⃗ = (2, 3, -1) and v⃗ = (1, -1, -1) are perpendicular.",
+        hint:"Hint: compute u⃗ · v⃗ = u₁v₁ + u₂v₂ + u₃v₃.",
+        solution:"Condition:\nu⃗ · v⃗ = u₁v₁ + u₂v₂ + u₃v₃ = 0\n\nCheck:\n(2)(1) + (3)(-1) + (-1)(-1) = 2 - 3 + 1 = 0 -> Yes, they are perpendicular."
       }
     ],
-    hard: es ? [
+    intersection: es ? [
       {
-        tag:"Nivel Difícil — Caso integrado",
-        prompt:`Planteá un caso o problema exigente que relacione "${topicA}" con "${topicB}", explicando paso a paso cómo lo analizarías y qué verificarías al final.`,
-        solution:`Respuesta: 1) hechos/datos y planteo, 2) análisis paso a paso según el criterio del tema, 3) verificación de coherencia y alcances.`
-      },
-      {
-        tag:"Nivel Difícil — Detección de error",
-        prompt:`En un análisis o resolución vinculada a "${topicA}", alguien comete un error conceptual o de criterio. Explicá qué falla ocurre y cómo lo corregirías.`,
-        solution:`Respuesta: señalá el error específico y mostrá cómo corregirlo con el criterio adecuado.`
-      },
-      {
-        tag:"Nivel Difícil — Caso límite o excepción",
-        prompt:`Analizá un caso límite o excepción en "${topicB}" (cuando una condición cambia de forma extrema o falta un requisito) y justificá el resultado.`,
-        solution:`Respuesta: evaluá el caso límite o excepción a partir del criterio o regla correspondiente.`
+        tag:"Álgebra — Rectas secantes e intersección",
+        prompt:"Si una recta está dada en forma paramétrica r(t) = P₀ + t·v⃗:\n1) ¿Cómo planteás la intersección con otra recta s(u) = Q₀ + u·w⃗?\n2) ¿Qué significa que el sistema tenga solución única vs. ninguna solución?",
+        hint:"Pista: igualá las tres coordenadas x, y, z usando parámetros distintos t y u.",
+        solution:"Planteo:\nP₀ + t·v⃗ = Q₀ + u·w⃗ (sistema de 3 ecuaciones con 2 incógnitas t, u)\n\nInterpretación:\n- Solución única: rectas secantes (se cortan en un punto).\n- Sin solución: rectas paralelas no coincidentes o alabeadas."
       }
     ] : [
       {
-        tag:"Hard — Integrated case",
-        prompt:`Build a challenging case connecting "${topicA}" and "${topicB}", showing step-by-step reasoning and final checks.`,
-        solution:`Answer: state facts/setup, step-by-step reasoning, and final verification.`
+        tag:"Algebra — Line intersection",
+        prompt:"For a parametric line r(t) = P₀ + t·v⃗:\n1) How do you set up the intersection with a second line s(u) = Q₀ + u·w⃗?\n2) What does a unique solution vs. no solution mean geometrically?",
+        hint:"Hint: equate x, y, and z components using distinct parameters t and u.",
+        solution:"Setup:\nP₀ + t·v⃗ = Q₀ + u·w⃗ (3 equations in 2 unknowns t, u)\n\nMeaning:\n- Unique solution: intersecting lines at one point.\n- No solution: parallel (distinct) or skew lines."
       }
     ],
-    full: es ? [
+    green: es ? [
       {
-        tag:"Dificultad Baja — Concepto clave",
-        prompt:`Explicá qué plantea "${topicA}" y qué aspectos conviene identificar para analizarlo bien.`,
-        solution:`Respuesta: explicá "${topicA}" con claridad y señalá sus elementos o condiciones principales.`
-      },
-      {
-        tag:"Dificultad Media — Opción múltiple",
-        prompt:`Al resolver una consigna sobre "${topicB}", ¿qué práctica ayuda más a responder con precisión?\nA) Revisar definiciones, hechos/datos y condiciones aplicables\nB) Elegir una respuesta al azar\nC) Ignorar las condiciones del caso\nD) Omitir la justificación`,
-        solution:`Respuesta: A. Analizar definiciones, datos y condiciones evita errores frecuentes.`
-      },
-      {
-        tag:"Dificultad Alta — Aplicación y justificación",
-        prompt:`Planteá un caso o consigna desafiante sobre "${topicA}" y explicá paso a paso cómo lo resolverías o justificarías.`,
-        solution:`Respuesta: desarrollá el planteo por pasos, explicitando el criterio aplicado y la conclusión.`
-      },
-      {
-        tag:"Síntesis de examen",
-        prompt:`Resumí en 3 puntos clave lo más importante de "${topicA}" para repasar antes de rendir.`,
-        solution:`Respuesta: 1) idea central, 2) criterio o condición clave, 3) error típico a evitar.`
+        tag:"Análisis Matemático — Teorema de Green",
+        prompt:"Sea C = ∂D una curva cerrada simple orientada positivamente alrededor de una región D, y F⃗ = (P, Q) de clase C¹:\n1) Escribí la fórmula del Teorema de Green.\n2) Calculá ∂Q/∂x - ∂P/∂y para P(x,y) = -y y Q(x,y) = x.",
+        hint:"Pista: derivá Q respecto de x y restale la derivada de P respecto de y.",
+        solution:"Teorema de Green:\n∮_C (P dx + Q dy) = ∬_D (∂Q/∂x - ∂P/∂y) dA\n\nCon P = -y y Q = x:\n∂Q/∂x - ∂P/∂y = 1 - (-1) = 2 -> ∮_C (-y dx + x dy) = 2 · Área(D)"
       }
     ] : [
       {
-        tag:"Easy — Core concept",
-        prompt:`Explain "${topicA}" and what key aspects to identify when analyzing it.`,
-        solution:`Answer: explain "${topicA}" clearly and list its main aspects.`
+        tag:"Calculus — Green's Theorem",
+        prompt:"Let C = ∂D be a positively oriented simple closed curve bounding region D, with C¹ vector field F⃗ = (P, Q):\n1) Write Green's Theorem formula.\n2) Evaluate ∂Q/∂x - ∂P/∂y for P(x,y) = -y and Q(x,y) = x.",
+        hint:"Hint: compute ∂Q/∂x minus ∂P/∂y.",
+        solution:"Green's Theorem:\n∮_C (P dx + Q dy) = ∬_D (∂Q/∂x - ∂P/∂y) dA\n\nFor P = -y, Q = x:\n∂Q/∂x - ∂P/∂y = 1 - (-1) = 2 -> ∮_C (-y dx + x dy) = 2 · Area(D)"
+      }
+    ],
+    fermat: es ? [
+      {
+        tag:"Análisis Matemático — Teorema de Fermat",
+        prompt:"Si f es derivable en x = c y tiene un extremo local en c:\n1) Escribí la condición necesaria dada por el Teorema de Fermat.\n2) ¿Por qué f'(c) = 0 no garantiza por sí sola que haya máximo o mínimo?",
+        hint:"Pista: pensá en puntos de inflexión horizontal como f(x) = x³ en x = 0.",
+        solution:"Condición de Fermat:\nSi f tiene extremo local en x = c y f'(c) existe => f'(c) = 0.\n\nPor qué no basta:\nf'(c) = 0 es condición necesaria, no suficiente. Ejemplo: f(x) = x³ tiene f'(0) = 0, pero no tiene extremo local en x = 0."
+      }
+    ] : [
+      {
+        tag:"Calculus — Fermat's Theorem",
+        prompt:"If f is differentiable at x = c and has a local extremum at c:\n1) Write Fermat's theorem condition.\n2) Why does f'(c) = 0 alone not guarantee a local max or min?",
+        hint:"Hint: consider a horizontal inflection point such as f(x) = x³ at x = 0.",
+        solution:"Fermat's condition:\nIf f has a local extremum at x = c and f'(c) exists => f'(c) = 0.\n\nWhy it is not sufficient:\nf'(c) = 0 is necessary, not sufficient. Example: f(x) = x³ has f'(0) = 0 with no local extremum at x = 0."
+      }
+    ],
+    general_math: es ? [
+      {
+        tag:"Matemática — Planteo y verificación",
+        prompt:"Para resolver un problema matemático con condiciones o ecuaciones:\n1) Definí las variables/incógnitas y escribí la relación o fórmula principal.\n2) Explicá cómo verificás el resultado final sustituyendo en la condición original.",
+        hint:"Pista: toda resolución matemática cierra comprobando si el resultado cumple lo pedido.",
+        solution:"Esquema:\n1) Definir incógnitas y plantear ecuación/fórmula.\n2) Resolver paso a paso.\n3) Sustituir el resultado en la ecuación o condición inicial para verificar."
+      }
+    ] : [
+      {
+        tag:"Math — Formulation & check",
+        prompt:"When solving a math problem with equations or conditions:\n1) Define the variables/unknowns and state the main formula or relation.\n2) Explain how you verify your final answer by substituting back.",
+        hint:"Hint: finish by checking the result against the original equation or condition.",
+        solution:"Method:\n1) Define unknowns and set up the equation/formula.\n2) Solve step by step.\n3) Substitute back into the original condition to verify."
       }
     ]
   };
 
-  const baseList=banks[mode]||banks.full;
-  const count=Math.min(4,baseList.length);
-  const startIdx=((seed-1)*2)%baseList.length;
+  const combined=[];
+  for(const key of ["symmetric_line","perpendicularity","intersection","green","fermat","general_math"]){
+    if(topics.includes(key))combined.push(...questionPool[key]);
+  }
+  const sourceList=combined.length?combined:questionPool.general_math;
+  const limit=mode==="easy"?2:mode==="theory"?2:3;
   const picked=[];
-  for(let k=0;k<count;k++){
-    picked.push(baseList[(startIdx+k)%baseList.length]);
+  for(let i=0;i<Math.min(limit,sourceList.length);i++){
+    picked.push(sourceList[(seed-1+i)%sourceList.length]);
   }
 
-  const questions=picked.map((item,idx)=>({
+  return picked.map((item,idx)=>({
     id:`q${idx+1}_v${seed}`,
-    label: es ? `Consigna ${idx+1} — ${item.tag}` : `Item ${idx+1} — ${item.tag}`,
+    label:es?`Consigna ${idx+1} — ${item.tag}`:`Item ${idx+1} — ${item.tag}`,
     prompt:item.prompt,
+    hint:item.hint,
     solution:item.solution
   }));
-
-  const snippets=extractKeyPhrases(cleanText,5);
-  if(snippets.length){
-    const chosen=snippets[(seed-1)%snippets.length];
-    const cleanQuote=fitCleanSnippet(chosen,145);
-    if(cleanQuote){
-      const relatedChunks=splitIntoStudySentences(cleanText)
-        .filter(s=>s!==chosen&&s.length>=16&&s.length<=150)
-        .slice(0,2)
-        .map(s=>fitCleanSnippet(s,130))
-        .filter(Boolean);
-      const detailLine=relatedChunks.length
-        ? `\n\nPuntos relacionados en tu apunte:\n• ${relatedChunks.join("\n• ")}`
-        : "";
-      questions.push({
-        id:`q_mat_v${seed}`,
-        label: es ? `Consigna ${questions.length+1} — Basada en tu material` : `Item ${questions.length+1} — From Your Material`,
-        prompt: es
-          ? `A partir de este fragmento de tu material: "${cleanQuote}" explicá qué significa, cómo se vincula con "${topicA}" y cómo lo aplicarías.`
-          : `Based on this excerpt from your material: "${cleanQuote}" explain what it means, how it connects to "${topicA}", and how to apply it.`,
-        solution: es
-          ? `Respuesta sobre "${cleanQuote}": explicá el concepto central del fragmento, vinculalo con "${topicA}" y mostrá cómo aplicarlo o evaluarlo.${detailLine}`
-          : `Answer on "${cleanQuote}": explain the excerpt's core concept, connect it to "${topicA}", and show how to apply or evaluate it.${detailLine}`
-      });
-    }
-  }
-
-  return questions;
 }
 
 function debateQuestionAttempt(qObj,userAttempt){
@@ -1465,6 +1444,11 @@ function initWb(){
 }
 
 /* Simulador de Exámenes */
+$("#exf").onchange=e=>{
+  const names=[...(e.target.files||[])].map(f=>f.name);
+  $("#exf-name").textContent=names.join(", ");
+};
+
 $("#ex-topics").onchange=()=>{
   $("#ex-rec").textContent=buildTopicExamRecommendation($("#ex-topics").value);
 };
@@ -1490,7 +1474,7 @@ $("#exg").onclick=async()=>{
     full: L==="es"?"Examen completo":"Full exam",
     easy: L==="es"?"Simulacro fácil":"Easy practice",
     hard: L==="es"?"Simulacro difícil":"Hard challenge",
-    theory: L==="es"?"Enfoque teórico":"Theory focus"
+    theory: L==="es"?"Teoría y teoremas":"Theory & theorems"
   };
   const baseTitle=sb?.name||(L==="es"?"Simulacro":"Mock Exam");
   const label=`${baseTitle} — ${modeNames[mode]||mode}`;
@@ -1503,6 +1487,7 @@ $("#exg").onclick=async()=>{
     questions,
     answers:{},
     debates:{},
+    hints:{},
     revealed:{}
   });
   save();$("#exs").textContent="";renderExams();
@@ -1527,6 +1512,7 @@ function renderExams(){
         ${qs.map(q=>{
           const ansVal=ex.answers?.[q.id]||"";
           const debVal=ex.debates?.[q.id]||"";
+          const showHint=!!ex.hints?.[q.id];
           const isRev=!!ex.revealed?.[q.id];
           return `
             <div class="q-block">
@@ -1537,9 +1523,11 @@ function renderExams(){
                 <textarea rows="2" style="width:100%" oninput="onQuestionAnswer('${ex.id}','${q.id}',this.value)">${esc(ansVal)}</textarea>
               </label>
               <div class="row" style="margin-top:8px;margin-bottom:0">
+                <button type="button" onclick="toggleQuestionHint('${ex.id}','${q.id}')">${esc(es?"Pista":"Hint")}</button>
                 <button type="button" onclick="debateQuestion('${ex.id}','${q.id}')">${esc(es?"Debatir consigna":"Debate item")}</button>
                 <button type="button" onclick="toggleQuestionAnswer('${ex.id}','${q.id}')">${esc(isRev?(es?"Ocultar respuesta":"Hide answer"):(es?"Ver respuesta":"Show answer"))}</button>
               </div>
+              ${showHint&&q.hint?`<div class="mg">${esc(q.hint)}</div>`:""}
               ${debVal?`<div class="mg">${esc(debVal)}</div>`:""}
               ${isRev?`<div class="mg">${esc(normalizeMathText(q.solution))}</div>`:""}
             </div>`;
@@ -1551,6 +1539,13 @@ function renderExams(){
 window.onQuestionAnswer=(examId,qId,val)=>{
   const ex=S.exams.find(e=>String(e.id)===String(examId));
   if(ex){ex.answers=ex.answers||{};ex.answers[qId]=val;save()}
+};
+window.toggleQuestionHint=(examId,qId)=>{
+  const ex=S.exams.find(e=>String(e.id)===String(examId));
+  if(!ex)return;
+  ex.hints=ex.hints||{};
+  ex.hints[qId]=!ex.hints[qId];
+  save();renderExams();
 };
 window.debateQuestion=(examId,qId)=>{
   const ex=S.exams.find(e=>String(e.id)===String(examId));
@@ -1732,8 +1727,9 @@ window.delTask=id=>{
   save();renderCalendar();home();
 };
 
-/* Descargas estilo Cuaderno dividido por Hojas */
+/* Descargas estilo Cuaderno dividido por Hojas (en el idioma activo) */
 function buildExportData(subId){
+  const es=L==="es";
   const sb=S.subs.find(x=>String(x.id)===String(subId));
   if(!sb)return{text:"",html:"",voices:[],plans:[],subjectName:"WeBook"};
 
@@ -1748,17 +1744,17 @@ function buildExportData(subId){
   if($("#inc-docs")?.checked){
     const arr=[
       "------------------------------------------------------------",
-      "HOJA / SHEET — APUNTES Y TEMAS",
+      es ? "HOJA / SHEET — APUNTES Y TEMAS" : "SHEET — TOPICS & STUDY NOTES",
       "------------------------------------------------------------"
     ];
     if(!docs.length){
-      arr.push("Sin apuntes cargados en esta materia.");
+      arr.push(es ? "Sin apuntes cargados en esta materia." : "No study notes or files loaded for this subject.");
     }else{
       docs.forEach((d,idx)=>{
-        arr.push(`\n[Hoja ${idx+1}: ${d.name}]`);
+        arr.push(es ? `\n[Hoja ${idx+1}: ${d.name}]` : `\n[Sheet ${idx+1}: ${d.name}]`);
         const body=normalizeMathText(d.content||"");
         if(body)arr.push(body);
-        if(d.lastAiOutput)arr.push("\nResumen / Notas:\n"+normalizeMathText(d.lastAiOutput));
+        if(d.lastAiOutput)arr.push((es ? "\nResumen / Notas:\n" : "\nSummary & Key Notes:\n")+normalizeMathText(d.lastAiOutput));
       });
     }
     sections.topics=arr.join("\n");
@@ -1767,14 +1763,14 @@ function buildExportData(subId){
   if($("#inc-notes")?.checked){
     const arr=[
       "------------------------------------------------------------",
-      "HOJA / SHEET — NOTAS Y POST-ITS",
+      es ? "HOJA / SHEET — NOTAS Y POST-ITS" : "SHEET — NOTES & POST-ITS",
       "------------------------------------------------------------"
     ];
     if(!notes.length){
-      arr.push("Sin notas ni Post-its registrados.");
+      arr.push(es ? "Sin notas ni Post-its registrados." : "No notes or Post-its recorded yet.");
     }else{
       notes.forEach(n=>{
-        const tag=n.kind==="postit"?"POST-IT":"NOTA";
+        const tag=n.kind==="postit"?"POST-IT":(es?"NOTA":"NOTE");
         arr.push(`• [${tag}] ${normalizeMathText(n.text)}`);
       });
     }
@@ -1784,14 +1780,14 @@ function buildExportData(subId){
   if($("#inc-voices")?.checked){
     const arr=[
       "------------------------------------------------------------",
-      "HOJA / SHEET — GRABACIONES DE VOZ",
+      es ? "HOJA / SHEET — GRABACIONES DE VOZ" : "SHEET — VOICE RECORDINGS",
       "------------------------------------------------------------"
     ];
     if(!voices.length){
-      arr.push("Sin grabaciones de voz guardadas.");
+      arr.push(es ? "Sin grabaciones de voz guardadas." : "No voice recordings saved yet.");
     }else{
       voices.forEach(v=>{
-        arr.push(`• ${v.title} — Duración: ${v.duration}`);
+        arr.push(es ? `• ${v.title} — Duración: ${v.duration}` : `• ${v.title} — Duration: ${v.duration}`);
       });
     }
     sections.audio=arr.join("\n");
@@ -1800,16 +1796,16 @@ function buildExportData(subId){
   if($("#inc-media")?.checked){
     const arr=[
       "------------------------------------------------------------",
-      "HOJA / SHEET — ESQUEMAS 2D/3D Y VIDEOS",
+      es ? "HOJA / SHEET — ESQUEMAS 2D/3D Y VIDEOS" : "SHEET — 2D/3D SCHEMES & VIDEOS",
       "------------------------------------------------------------"
     ];
     if(!plans.length){
-      arr.push("Sin esquemas ni videos guardados.");
+      arr.push(es ? "Sin esquemas ni videos guardados." : "No 2D/3D schemes or videos saved yet.");
     }else{
       plans.forEach(p=>{
-        const kind=p.isVideo?"Video":(p.isImg?"Esquema/Imagen":"Archivo");
+        const kind=p.isVideo?"Video":(p.isImg?(es?"Esquema/Imagen":"Scheme/Image"):(es?"Archivo":"File"));
         const annos=(p.annos||[]).map(a=>`${a.measure||""} ${a.note||""}`.trim()).filter(Boolean).join(" | ");
-        arr.push(`• [${kind}] ${p.name}${annos?` — Medidas/Notas: ${annos}`:""}`);
+        arr.push(es ? `• [${kind}] ${p.name}${annos?` — Medidas/Notas: ${annos}`:""}` : `• [${kind}] ${p.name}${annos?` — Measurements/Notes: ${annos}`:""}`);
       });
     }
     sections.media=arr.join("\n");
@@ -1821,20 +1817,21 @@ function buildExportData(subId){
     audio_notes_topics_media:["audio","notes","topics","media"]
   }[orderMode]||["topics","notes","audio","media"];
 
+  const sheetWord=es?"HOJA":"SHEET";
   const orderedBlocks=orderMap.map(k=>sections[k]).filter(Boolean);
-  const numberedSheets=orderedBlocks.map((blk,i)=>`=== HOJA ${i+1} ===\n${blk}`).join("\n\n\f\n\n");
+  const numberedSheets=orderedBlocks.map((blk,i)=>`=== ${sheetWord} ${i+1} ===\n${blk}`).join("\n\n\f\n\n");
 
   const header=[
     "============================================================",
-    `CUADERNO WEBOOK — ${sb.name.toUpperCase()}`,
-    `Fecha: ${new Date().toLocaleDateString()}`,
+    es ? `CUADERNO WEBOOK — ${sb.name.toUpperCase()}` : `WEBOOK STUDY NOTEBOOK — ${sb.name.toUpperCase()}`,
+    `${es?"Fecha":"Date"}: ${new Date().toLocaleDateString(L)}`,
     "============================================================",
     ""
   ].join("\n");
 
   const fullText=header+numberedSheets;
-  const htmlPages=orderedBlocks.map((blk,i)=>`<div class="sheet"><h2>Hoja ${i+1}</h2><pre>${esc(blk)}</pre></div>`).join("");
-  const htmlDoc=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(sb.name)}</title><style>body{font-family:Calibri,Arial,sans-serif;line-height:1.5;color:#222;padding:24px}.sheet{page-break-after:always;margin-bottom:24px;border-bottom:1px dashed #999;padding-bottom:16px}.sheet:last-child{page-break-after:auto}pre{white-space:pre-wrap;font-family:inherit}</style></head><body><h1>Cuaderno WeBook — ${esc(sb.name)}</h1>${htmlPages}</body></html>`;
+  const htmlPages=orderedBlocks.map((blk,i)=>`<div class="sheet"><h2>${es?"Hoja":"Sheet"} ${i+1}</h2><pre>${esc(blk)}</pre></div>`).join("");
+  const htmlDoc=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(sb.name)}</title><style>body{font-family:Calibri,Arial,sans-serif;line-height:1.5;color:#222;padding:24px}.sheet{page-break-after:always;margin-bottom:24px;border-bottom:1px dashed #999;padding-bottom:16px}.sheet:last-child{page-break-after:auto}pre{white-space:pre-wrap;font-family:inherit}</style></head><body><h1>${es?"Cuaderno WeBook":"WeBook Notebook"} — ${esc(sb.name)}</h1>${htmlPages}</body></html>`;
   return{text:fullText,html:htmlDoc,voices,plans,subjectName:sb.name};
 }
 
@@ -1867,13 +1864,13 @@ $("#xt").onclick=()=>{
   const res=buildExportData($("#xs").value);
   const content=$("#xv").textContent||res.text;
   if(!content)return;
-  triggerDownload(content,"text/plain;charset=utf-8",`webook-cuaderno-${(res.subjectName||"estudio").toLowerCase().replace(/\s+/g,"-")}.txt`);
+  triggerDownload(content,"text/plain;charset=utf-8",`webook-notebook-${(res.subjectName||"study").toLowerCase().replace(/\s+/g,"-")}.txt`);
 };
 
 $("#xdoc").onclick=()=>{
   const res=buildExportData($("#xs").value);
   if(!res.html)return;
-  triggerDownload(res.html,"application/msword;charset=utf-8",`webook-cuaderno-${(res.subjectName||"estudio").toLowerCase().replace(/\s+/g,"-")}.doc`);
+  triggerDownload(res.html,"application/msword;charset=utf-8",`webook-notebook-${(res.subjectName||"study").toLowerCase().replace(/\s+/g,"-")}.doc`);
 };
 
 /* Acceso */
