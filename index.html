@@ -363,7 +363,7 @@ const DICT={
     measure_p:"Measurement (e.g. 120 mm, 45°)",anno_p:"Annotation or test check...",add_anno:"Add annotation",
     pen:"Pen",era:"Eraser",board_postit:"+ Post-it",board_txt_p:"Text for board...",board_txt_btn:"Add text",
     up_img:"Add image",clr:"Clear",
-    ex_desc:"Varied mock exams based on your uploaded exams/notes and chosen difficulty: debate each item first, then reveal answers.",
+    ex_desc:"Varied mock exams tailored to your uploaded material and chosen difficulty: debate each item first, then reveal answers.",
     mode_full:"Full exam (Varied difficulty)",mode_easy:"Easy guided practice",mode_hard:"Hard challenge",mode_theory:"Theory & concepts",
     topics_few:"1–2 topics to test",topics_mid:"3–5 topics to test",topics_many:"6+ topics to test",
     gen:"Generate mock exam",pom:"Flexible Pomodoro",unit_min:"Minutes",unit_hr:"Hours",foc:"Focus:",brk:"Break:",
@@ -390,7 +390,7 @@ const DICT={
     measure_p:"Medida (ej. 120 mm, 45°)",anno_p:"Anotación o prueba...",add_anno:"Agregar anotación",
     pen:"Lápiz",era:"Borrador",board_postit:"+ Post-it",board_txt_p:"Texto para pizarra...",board_txt_btn:"Agregar texto",
     up_img:"Subir imagen",clr:"Limpiar",
-    ex_desc:"Simulacros variados según tus parciales/apuntes y dificultad: debatí cada consigna y revelá respuestas una por una o todas juntas.",
+    ex_desc:"Simulacros variados según tus apuntes/parciales y dificultad: debatí cada consigna y revelá respuestas una por una o todas juntas.",
     mode_full:"Examen completo (Dificultad variada)",mode_easy:"Simulacro fácil (Guiado)",mode_hard:"Simulacro difícil (Desafío)",mode_theory:"Enfoque teórico",
     topics_few:"1 a 2 temas a rendir",topics_mid:"3 a 5 temas a rendir",topics_many:"6 o más temas a rendir",
     gen:"Generar simulacro",pom:"Pomodoro Flexible",unit_min:"Minutos",unit_hr:"Horas",foc:"Estudio:",brk:"Descanso:",
@@ -492,7 +492,7 @@ $$(".th").forEach(b=>{
 let S={docs:[],notes:[],voices:[],tasks:[],exams:[],subs:[],sub:null,plans:[]};
 function loadSavedState(){
   try{
-    const raw=localStorage.webook_full_state_v13;
+    const raw=localStorage.webook_full_state_v15;
     if(raw){
       const parsed=JSON.parse(raw);
       S={...S,...parsed,
@@ -514,7 +514,7 @@ function loadSavedState(){
   }catch{}
 }
 function save(){
-  try{localStorage.webook_full_state_v13=JSON.stringify(S)}catch{}
+  try{localStorage.webook_full_state_v15=JSON.stringify(S)}catch{}
 }
 loadSavedState();
 
@@ -599,7 +599,6 @@ async function extractPdfText(file,onStatus){
   }
   const joined=pages.join("\n\n").trim();
 
-  // Si el PDF es escaneado o de diapositivas con poco texto embebido, aplicamos OCR a las primeras páginas
   if(cleanExtractedStudyText(joined).length<60 && window.Tesseract){
     const ocrPages=[];
     const maxOcrPages=Math.min(pdf.numPages,3);
@@ -707,7 +706,7 @@ function extractKeyPhrases(text,limit=6){
   }
   const scored=unique.map(s=>{
     const words=s.split(/\s+/).length;
-    const conceptual=/\b(es|son|consiste|permite|indica|produce|ocurre|cuando|depende|diferen|propiedad|proceso|funcion|causa|efecto|vector|ecuacion|recta|plano|fuerza|velocidad|aceleracion|cinematica|dinamica|energia|masa)\b/i.test(s)?2:0;
+    const conceptual=/\b(es|son|consiste|permite|indica|produce|ocurre|cuando|depende|diferen|propiedad|proceso|funcion|causa|efecto|requisito|principio|norma|derecho|obligacion|articulo|clausula)\b/i.test(s)?2:0;
     const lengthBonus=(words>=5&&words<=32)?2:1;
     return{s,score:conceptual+lengthBonus};
   }).sort((a,b)=>b.score-a.score);
@@ -774,7 +773,7 @@ function answerFromTextLocal(query,doc,extraContext="",subjectName=""){
       for(const qs of qStems){
         if(stems.some(st=>st.includes(qs)||qs.includes(st)))hits++;
       }
-      const defBonus=/\b(es|son|define|consiste|ecuacion|parametric|simetric|vector|component|modulo|direccion|sentido|velocidad|aceleracion|fuerza|cinematica|dinamica)\b/i.test(normalizeTermKey(chunk))?0.6:0;
+      const defBonus=/\b(es|son|define|consiste|requisito|principio|norma|efecto|caracter|clasificacion)\b/i.test(normalizeTermKey(chunk))?0.6:0;
       return{chunk,score:hits+defBonus,hits};
     })
     .filter(x=>x.hits>0)
@@ -788,15 +787,15 @@ function answerFromTextLocal(query,doc,extraContext="",subjectName=""){
       return "• "+clean;
     });
     return es
-      ? `Tomando como guía tu material de ${areaLabel}:\n\n${bullets.join("\n\n")}\n\nOrientación para tu estudio: conectá estos fragmentos con tu consulta ("${query.trim()}") y probá resumir la idea o fórmula clave con tus propias palabras.`
+      ? `Tomando como guía tu material de ${areaLabel}:\n\n${bullets.join("\n\n")}\n\nOrientación para tu estudio: conectá estos fragmentos con tu consulta ("${query.trim()}") y probá resumir la idea o criterio clave con tus propias palabras.`
       : `Using your ${areaLabel} material as a guide:\n\n${bullets.join("\n\n")}\n\nStudy tip: connect these excerpts to your question ("${query.trim()}") and summarize the key idea in your own words.`;
   }
 
   const cleanTopic=query.replace(/[?¿!¡]+$/g,"").trim()||(es?"este tema":"this topic");
   if(es){
-    return `En el apunte cargado no aparece una respuesta directa sobre "${cleanTopic}" (no quiero inventar datos que no están en tu archivo), pero te oriento para abordarlo en ${areaLabel}:\n\n• Identificá la definición principal y las variables o condiciones que intervienen en "${cleanTopic}".\n• Comparalo con los conceptos vecinos de tu guía para notar qué lo diferencia.\n• Si querés, pegá o anotá el fragmento de tu apunte y lo trabajamos juntos.`;
+    return `En el apunte cargado no aparece una respuesta directa sobre "${cleanTopic}" (no quiero inventar datos que no están en tu archivo), pero te oriento para abordarlo en ${areaLabel}:\n\n• Identificá la definición principal, los elementos o requisitos y las condiciones que intervienen en "${cleanTopic}".\n• Comparalo con los conceptos vecinos de tu guía para notar qué lo diferencia.\n• Si querés, pegá o anotá el fragmento de tu apunte y lo trabajamos juntos.`;
   }
-  return `Your loaded notes do not explicitly cover "${cleanTopic}", but here is how to study it in ${areaLabel}:\n\n• Identify the core definition and key variables/conditions.\n• Contrast it with neighboring concepts in your guide.`;
+  return `Your loaded notes do not explicitly cover "${cleanTopic}", but here is how to study it in ${areaLabel}:\n\n• Identify the core definition, key elements/requirements, and conditions.\n• Contrast it with neighboring concepts in your guide.`;
 }
 
 function buildTopicExamRecommendation(topicsBucket){
@@ -816,39 +815,24 @@ function buildTopicExamRecommendation(topicsBucket){
     : "Guide (1–2 topics): go deep into definitions, conditions, and examples while gradually raising question difficulty.";
 }
 
+/* Obtiene los temas exclusivamente desde las frases del texto subido y la materia actual (sin listas fijas de ninguna carrera) */
 function inferSubjectFocus(text,label){
-  const blob=normalizeTermKey(`${label||""} ${text||""}`);
-  const detected=[];
+  const candidates=[];
 
-  // Detección temática específica a partir del contenido leído (PDF, TXT o imagen OCR)
-  const topicMatchers=[
-    {re:/\bcinematic|\bmru\b|\bmruv\b|\btiro vertical|\bcaida libre|\btiro oblicuo|\btrayectoria|\bdesplazamiento/,label:"Cinemática (movimiento, velocidad y aceleración)"},
-    {re:/\bdinamic|\bnewton|\bfuerza|\bmasa|\brozamiento|\broce|\bplano inclinado|\bpolea|\bdiagrama de cuerpo libre/,label:"Dinámica (fuerzas, masa y leyes de Newton)"},
-    {re:/\btrabajo|\benergia cinetica|\benergia potencial|\bconservacion de la energia|\bpotencia mecanica/,label:"Trabajo y Energía"},
-    {re:/\bvector|\bparametric|\bsimetric|\bproducto escalar|\bproducto vectorial|\brecta en r|\bplano en r/,label:"Vectores, Rectas y Planos"},
-    {re:/\bmatriz|\bdeterminante|\bsistema de ecuaciones|\bgauss|\bautovalor/,label:"Matrices y Sistemas Lineales"},
-    {re:/\bderivad|\bintegral|\blimite|\bcontinuidad|\bfuncion/,label:"Cálculo Diferencial e Integral"},
-    {re:/\bsolucion|\bmolaridad|\bcoligativ|\bestequiometri|\bph\b|\bquimic/,label:"Química y Soluciones"},
-    {re:/\bmantenimiento|\btpm\b|\bot\b|\borden de trabajo|\bfalla|\bpareto/,label:"Gestión de Mantenimiento y Fallas"}
-  ];
-
-  for(const m of topicMatchers){
-    if(m.re.test(blob))detected.push(m.label);
-  }
-
-  // Además sumamos frases conceptuales reales del propio documento
-  const keyPhrases=extractKeyPhrases(text||"",4).map(p=>fitCleanSnippet(p,80)).filter(Boolean);
+  const keyPhrases=extractKeyPhrases(text||"",5)
+    .map(p=>fitCleanSnippet(p,85).replace(/\.$/,""))
+    .filter(Boolean);
   for(const kp of keyPhrases){
-    detected.push(kp.replace(/\.$/,""));
+    candidates.push(kp);
   }
 
-  if(detected.length)return detected;
+  if(candidates.length)return candidates;
 
-  const cleanLabel=(label||"").replace(/\b[\w-]+\.(jpg|jpeg|png|webp|gif|pdf|mp4|webm|txt|md)\b/gi," ").trim();
   const subName=(S.subs.find(x=>String(x.id)===String(S.sub))?.name||"").trim();
   if(subName)return[subName];
+  const cleanLabel=(label||"").replace(/\b[\w-]+\.(jpg|jpeg|png|webp|gif|pdf|mp4|webm|txt|md)\b/gi," ").trim();
   if(cleanLabel)return[cleanLabel];
-  return L==="es"?["los temas principales de la materia"]:["main course topics"];
+  return L==="es"?["este material"]:["this material"];
 }
 
 function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
@@ -863,103 +847,103 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
     easy: es ? [
       {
         tag:"Nivel Fácil — Idea base",
-        prompt:`En relación con ${topicA}: ¿cuál es la idea principal, magnitud o definición básica que conviene identificar primero antes de resolver un ejercicio?`,
-        solution:`Orientación: enunciá con claridad el concepto central de ${topicA}, qué variables o datos intervienen y qué pide el problema.`
+        prompt:`Sobre "${topicA}": ¿cuál es la idea principal o concepto básico que conviene tener claro primero?`,
+        solution:`Orientación: explicá con claridad qué plantea "${topicA}" y en qué situación o problema se aplica.`
       },
       {
         tag:"Nivel Fácil — Verdadero o Falso",
-        prompt:`Indicá si es Verdadero o Falso y explicá brevemente por qué: "En ${topicA}, definir correctamente el sistema de referencia, las unidades y las condiciones iniciales evita errores de signo o de criterio."`,
-        solution:`Respuesta: Verdadero. Fijar referencias, unidades y condiciones del enunciado ordena todo el planteo.`
+        prompt:`Indicá si es Verdadero o Falso y explicá brevemente por qué: "Identificar bien las ideas, requisitos o condiciones de '${topicA}' facilita analizar consignas más complejas."`,
+        solution:`Respuesta: Verdadero. Tener clara la base evita confundir conceptos o aplicar criterios equivocados.`
       },
       {
         tag:"Nivel Fácil — Elección guiada",
-        prompt:`Al comenzar una consigna sobre ${topicB}, ¿qué paso conviene hacer primero?\nA) Identificar datos conocidos, incógnitas y leyes o conceptos aplicables\nB) Aplicar una fórmula al azar sin revisar unidades\nC) Ignorar las condiciones del enunciado\nD) Responder sin justificar`,
-        solution:`Respuesta: A. Ordenar datos, incógnitas y principios aplicables guía todo el desarrollo.`
+        prompt:`Al analizar una consigna vinculada a "${topicB}", ¿qué paso conviene hacer primero?\nA) Identificar conceptos clave, datos o condiciones del caso\nB) Responder sin revisar qué pide la consigna\nC) Memorizar sin comprender el sentido\nD) Ignorar las condiciones o excepciones`,
+        solution:`Respuesta: A. Reconocer conceptos clave, datos y condiciones ordena el análisis.`
       },
       {
-        tag:"Nivel Fácil — Ejemplo de aplicación",
-        prompt:`Proponé un ejemplo sencillo de ${topicA} y señalá qué variable o elemento cumple el rol principal.`,
-        solution:`Orientación: elegí un caso claro y describí qué ocurre con las variables principales.`
+        tag:"Nivel Fácil — Ejemplo concreto",
+        prompt:`Proponé un ejemplo claro relacionado con "${topicA}" y explicá qué muestra ese ejemplo.`,
+        solution:`Orientación: elegí un caso concreto y señalá qué elemento o criterio cumple el rol principal.`
       }
     ] : [
       {
         tag:"Easy — Core idea",
-        prompt:`Regarding ${topicA}: what core concept, variable, or definition should you identify first?`,
-        solution:`Guide: state the main concept of ${topicA} and list the known variables.`
+        prompt:`Regarding "${topicA}": what core idea or concept should you clarify first?`,
+        solution:`Guide: state clearly what "${topicA}" means and when it applies.`
       }
     ],
     theory: es ? [
       {
         tag:"Teórico — Fundamentos",
-        prompt:`Desarrollá el marco teórico de ${topicA}: definiciones centrales, leyes o principios involucrados y condiciones de validez.`,
-        solution:`Respuesta: explicá definiciones principales, principios o ecuaciones clave y cuándo son válidos.`
+        prompt:`Desarrollá los fundamentos teóricos de "${topicA}": conceptos centrales, criterios o principios involucrados y condiciones de validez.`,
+        solution:`Respuesta: explicá los conceptos centrales, criterios/principios y cuándo se aplican.`
       },
       {
-        tag:"Teórico — Comparación entre temas",
-        prompt:`Compará ${topicA} con ${topicB}: ¿en qué se diferencian sus conceptos o enfoques y cómo se complementan en un problema integrado?`,
-        solution:`Respuesta: contrastá qué estudia o resuelve cada uno y cómo se conectan cuando aparecen juntos.`
+        tag:"Teórico — Comparación",
+        prompt:`Compará "${topicA}" con "${topicB}": ¿en qué se parecen, en qué se diferencian y cómo se vinculan dentro del tema?`,
+        solution:`Respuesta: indicá semejanzas, diferencias de criterio y cómo se relacionan ambos puntos.`
       },
       {
-        tag:"Teórico — Condiciones y casos",
-        prompt:`¿Qué condiciones deben cumplirse en ${topicA} para aplicar sus principios habituales y qué cambia si aparece una restricción adicional?`,
-        solution:`Respuesta: detallá las condiciones estándar y el efecto de introducir restricciones.`
+        tag:"Teórico — Condiciones y alcances",
+        prompt:`¿Qué condiciones o presupuestos deben cumplirse en "${topicA}" y qué cambia si varía una condición o circunstancia clave?`,
+        solution:`Respuesta: detallá las condiciones habituales y el efecto de modificar una circunstancia clave.`
       }
     ] : [
       {
         tag:"Theory — Foundations",
-        prompt:`Explain the theoretical framework of ${topicA}: core definitions, laws, and validity conditions.`,
-        solution:`Answer: cover definitions, principles, and conditions.`
+        prompt:`Explain the theoretical foundations of "${topicA}": core concepts, criteria, and validity conditions.`,
+        solution:`Answer: cover core concepts, criteria, and applicability conditions.`
       }
     ],
     hard: es ? [
       {
-        tag:"Nivel Difícil — Problema integrado",
-        prompt:`Planteá un problema o caso desafiante donde intervenga ${topicA} junto con ${topicB}, detallando las ecuaciones o criterios necesarios para resolverlo paso a paso.`,
-        solution:`Respuesta: 1) planteo e hipótesis, 2) ecuaciones o criterios de cada etapa, 3) verificación de unidades y coherencia del resultado.`
+        tag:"Nivel Difícil — Caso integrado",
+        prompt:`Planteá un caso o problema exigente que relacione "${topicA}" con "${topicB}", explicando paso a paso cómo lo analizarías y qué verificarías al final.`,
+        solution:`Respuesta: 1) hechos/datos y planteo, 2) análisis paso a paso según el criterio del tema, 3) verificación de coherencia y alcances.`
       },
       {
         tag:"Nivel Difícil — Detección de error",
-        prompt:`En una resolución sobre ${topicA}, un estudiante omite verificar una condición clave o mezcla signos/unidades. Explicá qué consecuencia tiene ese error y cómo lo corregís.`,
-        solution:`Respuesta: identificá el punto exacto donde falla el razonamiento y mostrá la verificación correcta.`
+        prompt:`En un análisis o resolución vinculada a "${topicA}", alguien comete un error conceptual o de criterio. Explicá qué falla ocurre y cómo lo corregirías.`,
+        solution:`Respuesta: señalá el error específico y mostrá cómo corregirlo con el criterio adecuado.`
       },
       {
-        tag:"Nivel Difícil — Caso límite",
-        prompt:`Analizá un caso límite en ${topicB} (por ejemplo, cuando una variable tiende a cero o alcanza un valor crítico) y justificá qué ocurre con el sistema.`,
-        solution:`Respuesta: evaluá el comportamiento límite a partir de las relaciones teóricas y verificá si tiene sentido físico/conceptual.`
+        tag:"Nivel Difícil — Caso límite o excepción",
+        prompt:`Analizá un caso límite o excepción en "${topicB}" (cuando una condición cambia de forma extrema o falta un requisito) y justificá el resultado.`,
+        solution:`Respuesta: evaluá el caso límite o excepción a partir del criterio o regla correspondiente.`
       }
     ] : [
       {
-        tag:"Hard — Integrated problem",
-        prompt:`Design a challenging scenario combining ${topicA} and ${topicB}, outlining the step-by-step equations or criteria to solve it.`,
-        solution:`Answer: state hypotheses, step-by-step equations/criteria, and consistency checks.`
+        tag:"Hard — Integrated case",
+        prompt:`Build a challenging case connecting "${topicA}" and "${topicB}", showing step-by-step reasoning and final checks.`,
+        solution:`Answer: state facts/setup, step-by-step reasoning, and final verification.`
       }
     ],
     full: es ? [
       {
         tag:"Dificultad Baja — Concepto clave",
-        prompt:`Explicá los conceptos fundamentales de ${topicA} y qué datos necesitás identificar para analizar un caso.`,
-        solution:`Respuesta: definí el concepto central de ${topicA} y enumerá las magnitudes o variables relevantes.`
+        prompt:`Explicá qué plantea "${topicA}" y qué aspectos conviene identificar para analizarlo bien.`,
+        solution:`Respuesta: explicá "${topicA}" con claridad y señalá sus elementos o condiciones principales.`
       },
       {
         tag:"Dificultad Media — Opción múltiple",
-        prompt:`Al resolver un ejercicio que involucra ${topicB}, ¿qué práctica garantiza un desarrollo correcto?\nA) Plantear el esquema/referencia, verificar condiciones y mantener coherencia de unidades\nB) Sustituir valores sin plantear el problema\nC) Ignorar fuerzas, signos o restricciones\nD) Omitir la justificación`,
-        solution:`Respuesta: A. Un buen planteo inicial evita la mayoría de los errores de cálculo y concepto.`
+        prompt:`Al resolver una consigna sobre "${topicB}", ¿qué práctica ayuda más a responder con precisión?\nA) Revisar definiciones, hechos/datos y condiciones aplicables\nB) Elegir una respuesta al azar\nC) Ignorar las condiciones del caso\nD) Omitir la justificación`,
+        solution:`Respuesta: A. Analizar definiciones, datos y condiciones evita errores frecuentes.`
       },
       {
-        tag:"Dificultad Alta — Aplicación integrada",
-        prompt:`Desarrollá un caso práctico de parcial que combine ${topicA} con ${topicB}, explicando paso a paso cómo lo plantearías y resolverías.`,
-        solution:`Respuesta: 1) esquema y datos, 2) leyes/ecuaciones aplicables, 3) resolución ordenada y análisis del resultado.`
+        tag:"Dificultad Alta — Aplicación y justificación",
+        prompt:`Planteá un caso o consigna desafiante sobre "${topicA}" y explicá paso a paso cómo lo resolverías o justificarías.`,
+        solution:`Respuesta: desarrollá el planteo por pasos, explicitando el criterio aplicado y la conclusión.`
       },
       {
         tag:"Síntesis de examen",
-        prompt:`Resumí en 3 puntos esenciales las fórmulas, leyes o criterios clave de ${topicA} para repasar antes de rendir.`,
-        solution:`Respuesta: 1) principio central, 2) ecuaciones o reglas clave, 3) error típico a evitar.`
+        prompt:`Resumí en 3 puntos clave lo más importante de "${topicA}" para repasar antes de rendir.`,
+        solution:`Respuesta: 1) idea central, 2) criterio o condición clave, 3) error típico a evitar.`
       }
     ] : [
       {
         tag:"Easy — Core concept",
-        prompt:`Explain the core concepts of ${topicA} and the key variables needed to analyze a problem.`,
-        solution:`Answer: define ${topicA} and list the main variables.`
+        prompt:`Explain "${topicA}" and what key aspects to identify when analyzing it.`,
+        solution:`Answer: explain "${topicA}" clearly and list its main aspects.`
       }
     ]
   };
@@ -986,13 +970,13 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
     if(cleanQuote){
       questions.push({
         id:`q_mat_v${seed}`,
-        label: es ? `Consigna ${questions.length+1} — Basada en tu parcial/apunte` : `Item ${questions.length+1} — From Your Uploaded Exam/Notes`,
+        label: es ? `Consigna ${questions.length+1} — Basada en tu material` : `Item ${questions.length+1} — From Your Material`,
         prompt: es
-          ? `A partir de este enunciado o concepto extraído de tu archivo: "${cleanQuote}" explicá cómo se plantea, qué leyes o conceptos intervienen y cómo lo resolverías.`
-          : `Based on this excerpt from your file: "${cleanQuote}" explain how to set it up, which principles apply, and how to solve it.`,
+          ? `A partir de este fragmento de tu material: "${cleanQuote}" explicá qué significa, cómo se vincula con "${topicA}" y cómo lo aplicarías.`
+          : `Based on this excerpt from your material: "${cleanQuote}" explain what it means, how it connects to "${topicA}", and how to apply it.`,
         solution: es
-          ? `Respuesta: identificá los datos del fragmento, vinculalo con ${topicA} y desarrollá el paso a paso.`
-          : `Answer: extract the given data, link it to ${topicA}, and solve step by step.`
+          ? `Respuesta: explicá el concepto del fragmento, vinculalo con "${topicA}" y mostrá su aplicación.`
+          : `Answer: explain the excerpt's concept, connect it to "${topicA}", and show its application.`
       });
     }
   }
@@ -1009,18 +993,18 @@ function debateQuestionAttempt(qObj,userAttempt){
       : "Write your attempt or answer for this item first so we can debate it.";
   }
   const hasFormula=/[=×·+\-*/^<>]/.test(attempt);
-  const hasReason=/porque|por qué|ya que|dado que|definici|criterio|ley|fuerza|aceleraci|veloc|ecuaci|condici|because|since|definition|criteria|reason/i.test(attempt);
+  const hasReason=/porque|por qué|ya que|dado que|definici|criterio|requisito|norma|principio|fundamento|because|since|definition|criteria|reason/i.test(attempt);
   if(es){
     const lines=[`Debate (${qObj.label}): partiste de "${attempt.slice(0,150)}${attempt.length>150?"...":""}".`];
-    if(!hasReason)lines.push("• Sumá el porqué, ley o criterio que respalda tu planteo para hacerlo más sólido.");
-    else lines.push("• Muy buen punto al incluir fundamento: revisá si falta verificar unidades, signos o alguna condición.");
-    if(!hasFormula)lines.push("• Si el ejercicio lleva ecuación, diagrama o paso matemático, incluilo para completar la resolución.");
+    if(!hasReason)lines.push("• Sumá el porqué, fundamento, definición o criterio que respalda tu planteo para hacerlo más sólido.");
+    else lines.push("• Muy buen punto al incluir fundamento: revisá si falta precisar alguna condición, excepción o dato.");
+    if(!hasFormula)lines.push("• Si la consigna involucra pasos, fórmula, norma, cláusula o relación puntual, incluila para completar el análisis.");
     lines.push("• Podés ajustar tu planteo arriba o desplegar la solución de esta consigna cuando quieras.");
     return lines.join("\n");
   }
   const lines=[`Debate (${qObj.label}): your attempt is "${attempt.slice(0,150)}${attempt.length>150?"...":""}".`];
-  if(!hasReason)lines.push("• Add the reasoning or principle behind your answer.");
-  if(!hasFormula)lines.push("• Include any key equation, step, or condition when relevant.");
+  if(!hasReason)lines.push("• Add the reasoning, principle, or criterion behind your answer.");
+  if(!hasFormula)lines.push("• Include any key step, rule, or detail when relevant.");
   lines.push("• Refine your attempt above or reveal this item's answer whenever ready.");
   return lines.join("\n");
 }
