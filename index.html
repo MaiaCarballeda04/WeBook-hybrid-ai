@@ -362,8 +362,8 @@ const DICT={
     measure_p:"Measurement (e.g. 120 mm, 45°)",anno_p:"Annotation or test check...",add_anno:"Add annotation",
     pen:"Pen",era:"Eraser",board_postit:"+ Post-it",board_txt_p:"Text for board...",board_txt_btn:"Add text",
     up_img:"Add image",clr:"Clear",
-    ex_desc:"Complete multi-question mock exams: debate each item first, reveal answers per question or all together.",
-    mode_full:"Full exam (Theory + MC + Practice)",mode_easy:"Easy practice",mode_hard:"Hard challenge",mode_theory:"Theory focus",
+    ex_desc:"Varied mock exams tailored to your subject and difficulty: debate each item first, then reveal answers.",
+    mode_full:"Full exam (Varied difficulty)",mode_easy:"Easy guided practice",mode_hard:"Hard challenge",mode_theory:"Theory & concepts",
     topics_few:"1–2 topics to test",topics_mid:"3–5 topics to test",topics_many:"6+ topics to test",
     gen:"Generate mock exam",pom:"Flexible Pomodoro",unit_min:"Minutes",unit_hr:"Hours",foc:"Focus:",brk:"Break:",
     start:"Start / Pause",reset:"Reset",
@@ -389,8 +389,8 @@ const DICT={
     measure_p:"Medida (ej. 120 mm, 45°)",anno_p:"Anotación o prueba...",add_anno:"Agregar anotación",
     pen:"Lápiz",era:"Borrador",board_postit:"+ Post-it",board_txt_p:"Texto para pizarra...",board_txt_btn:"Agregar texto",
     up_img:"Subir imagen",clr:"Limpiar",
-    ex_desc:"Simulacros completos con varias consignas: debatí cada punto y revelá respuestas una por una o todas juntas.",
-    mode_full:"Examen completo (Teoría + MC + Práctica)",mode_easy:"Simulacro fácil",mode_hard:"Simulacro difícil",mode_theory:"Enfoque teórico",
+    ex_desc:"Simulacros variados según tu materia y dificultad: debatí cada consigna y revelá respuestas una por una o todas juntas.",
+    mode_full:"Examen completo (Dificultad variada)",mode_easy:"Simulacro fácil (Guiado)",mode_hard:"Simulacro difícil (Desafío)",mode_theory:"Enfoque teórico",
     topics_few:"1 a 2 temas a rendir",topics_mid:"3 a 5 temas a rendir",topics_many:"6 o más temas a rendir",
     gen:"Generar simulacro",pom:"Pomodoro Flexible",unit_min:"Minutos",unit_hr:"Horas",foc:"Estudio:",brk:"Descanso:",
     start:"Iniciar / Pausar",reset:"Reiniciar",
@@ -416,8 +416,8 @@ const DICT={
     measure_p:"Medida (ex. 120 mm, 45°)",anno_p:"Anotação ou teste...",add_anno:"Adicionar anotação",
     pen:"Caneta",era:"Borracha",board_postit:"+ Post-it",board_txt_p:"Texto no quadro...",board_txt_btn:"Adicionar texto",
     up_img:"Enviar imagem",clr:"Limpar",
-    ex_desc:"Simulados completos com várias questões: debata cada item e revele respostas uma a uma ou todas juntas.",
-    mode_full:"Prova completa (Teoria + MC + Prática)",mode_easy:"Simulado fácil",mode_hard:"Simulado difícil",mode_theory:"Foco teórico",
+    ex_desc:"Simulados variados por matéria e dificuldade: debata cada item e revele as respostas.",
+    mode_full:"Prova completa (Dificuldade variada)",mode_easy:"Simulado fácil",mode_hard:"Simulado difícil",mode_theory:"Foco teórico",
     topics_few:"1 a 2 tópicos na prova",topics_mid:"3 a 5 tópicos na prova",topics_many:"6+ tópicos na prova",
     gen:"Gerar simulado",pom:"Pomodoro Flexível",unit_min:"Minutos",unit_hr:"Horas",foc:"Foco:",brk:"Pausa:",
     start:"Iniciar / Pausar",reset:"Reiniciar",
@@ -443,8 +443,8 @@ const DICT={
     measure_p:"Mesure (ex. 120 mm, 45°)",anno_p:"Annotation ou test...",add_anno:"Ajouter annotation",
     pen:"Stylo",era:"Gomme",board_postit:"+ Post-it",board_txt_p:"Texte sur le tableau...",board_txt_btn:"Ajouter texte",
     up_img:"Ajouter image",clr:"Effacer",
-    ex_desc:"Examens blancs complets à plusieurs consignes : débattez chaque point et révélez les réponses une à une ou toutes ensemble.",
-    mode_full:"Examen complet (Théorie + QCM + Pratique)",mode_easy:"Sujet facile",mode_hard:"Sujet difficile",mode_theory:"Focus théorie",
+    ex_desc:"Examens blancs variés selon la matière et la difficulté : débattez et révélez les réponses.",
+    mode_full:"Examen complet (Difficulté variée)",mode_easy:"Sujet facile",mode_hard:"Sujet difficile",mode_theory:"Focus théorie",
     topics_few:"1–2 thèmes à réviser",topics_mid:"3–5 thèmes à réviser",topics_many:"6+ thèmes à réviser",
     gen:"Générer un examen blanc",pom:"Pomodoro Flexible",unit_min:"Minutes",unit_hr:"Heures",foc:"Focus :",brk:"Pause :",
     start:"Démarrer / Pause",reset:"Réinitialiser",
@@ -457,7 +457,7 @@ const DICT={
   }
 };
 
-let L=localStorage.wbl||"en";
+let L=localStorage.wbl||"es";
 const t=k=>(DICT[L]&&DICT[L][k])||DICT.en[k]||k;
 
 function applyStaticLabels(){
@@ -491,7 +491,7 @@ $$(".th").forEach(b=>{
 let S={docs:[],notes:[],voices:[],tasks:[],exams:[],subs:[],sub:null,plans:[]};
 function loadSavedState(){
   try{
-    const raw=localStorage.webook_full_state_v11;
+    const raw=localStorage.webook_full_state_v12;
     if(raw){
       const parsed=JSON.parse(raw);
       S={...S,...parsed,
@@ -513,7 +513,7 @@ function loadSavedState(){
   }catch{}
 }
 function save(){
-  try{localStorage.webook_full_state_v11=JSON.stringify(S)}catch{}
+  try{localStorage.webook_full_state_v12=JSON.stringify(S)}catch{}
 }
 loadSavedState();
 
@@ -535,11 +535,7 @@ function normalizeMathText(raw){
     .replace(/[φϕ]/g,"phi");
 
   s=s.replace(/[^\x20-\x7E\u00A0-\u024F\u2010-\u2015\u2030\u2190-\u21FF\u2200-\u22FF]/g," ");
-
   s=s
-    .replace(/\bR\s+n\b/g,"R^n")
-    .replace(/\bR\s+2\b/g,"R^2")
-    .replace(/\bR\s+3\b/g,"R^3")
     .replace(/\b(en|de|del|el|la|los|las|un|una|con|por|para)([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\b/g,"$1 $2")
     .replace(/([a-záéíóúñ]{3,})([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})/g,"$1 $2")
     .replace(/\s{2,}/g," ")
@@ -607,13 +603,17 @@ function cleanExtractedStudyText(rawText){
   return normalizeMathText((rawText||"").replace(/---\s*Page\s*\d+\s*---/gi," "));
 }
 
+function isFileLikeNoise(str){
+  return /\b[\w-]+\.(jpg|jpeg|png|webp|gif|pdf|mp4|webm|txt|md)\b/i.test(str||"");
+}
+
 function isChoiceOrMetaNoise(str){
   const s=(str||"").trim();
   if(!s)return true;
+  if(isFileLikeNoise(s))return true;
   if(/^\d{1,2}\/\d{1,2}\/\d{2,4}\b/.test(s))return true;
   if(/^(elija la respuesta correcta|cu[aá]l de las siguientes opciones|p[aá]gina\s+\d+|page\s+\d+|temas principales|resumen y notas clave)/i.test(s))return true;
   if(/^\s*[A-Da-d]\s*[).]\s*/.test(s))return true;
-  if(/\bfalla de mantenimiento\b.*\bfalla catastr[oó]fica\b.*\bfalla potencial\b/i.test(s))return true;
   if((s.match(/·/g)||[]).length>=3&&s.length<140)return true;
   return false;
 }
@@ -637,7 +637,7 @@ function isCoherentFragment(str){
 
 function fitCleanSnippet(str,maxLen=135){
   let clean=normalizeMathText(str);
-  if(!clean)return"";
+  if(!clean||isFileLikeNoise(clean))return"";
   if(clean.length>maxLen){
     const cut=clean.slice(0,maxLen);
     const cutSpace=cut.lastIndexOf(" ");
@@ -687,14 +687,14 @@ function buildDocSummaryLocal(doc){
   const es=L==="es";
   if(!body){
     return es
-      ? `Archivo cargado: ${doc?.name||"material"}. Escribí tus notas o Post-its para resumir los puntos clave.`
-      : `Uploaded file: ${doc?.name||"material"}. Add notes or Post-its to capture key points.`;
+      ? `Material cargado: ${doc?.name||"apunte"}. Como no se extrajo texto plano del archivo, podés escribir tus notas o Post-its y te ayudo a organizar el repaso.`
+      : `Loaded material: ${doc?.name||"notes"}. No plain text was extracted from this file, so add notes or Post-its and we can structure your review.`;
   }
   const keyPoints=extractKeyPhrases(body,5).map(pt=>fitCleanSnippet(pt,130)).filter(Boolean);
   if(!keyPoints.length){
     return es
-      ? `El archivo "${doc?.name||"material"}" no tiene oraciones descriptivas claras para resumir automáticamente. Podés escribir tus propias notas o Post-its.`
-      : `The file "${doc?.name||"material"}" has no clear descriptive sentences to summarize automatically. Write your own notes or Post-its.`;
+      ? `El archivo cargado no tiene oraciones descriptivas claras para resumir automáticamente. Podés sumar tus propias notas o Post-its para armar tu guía.`
+      : `This file has no clear descriptive sentences for automatic summary. Add your own notes or Post-its to build your study guide.`;
   }
   const topics=keyPoints.slice(0,3).map((pt,i)=>`${i+1}. ${fitCleanSnippet(pt,100)}`).join("\n\n");
   const notes=keyPoints.map(pt=>"• "+pt).join("\n\n");
@@ -703,17 +703,11 @@ function buildDocSummaryLocal(doc){
     : `Main topics:\n\n${topics}\n\nSummary & key notes:\n\n${notes}`;
 }
 
-/* Consulta guiada por el PDF y apuntes cargados */
+/* Tutor orientador por materia y apunte (sin rigidez ni inventos del documento) */
 function normalizeTermKey(str){
   return (str||"")
     .toLowerCase()
-    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
-    .replace(/\b(paretto|pareto)\b/g,"pareto")
-    .replace(/\b(ott|ot)\b/g,"ot")
-    .replace(/\b(falla|fallas)\b/g,"falla")
-    .replace(/\b(bomba|bombas)\b/g,"bomba")
-    .replace(/\b(propiedad|propiedades)\b/g,"propiedad")
-    .replace(/\b(recta|rectas)\b/g,"recta");
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 }
 
 function answerFromTextLocal(query,doc,extraContext="",subjectName=""){
@@ -726,7 +720,7 @@ function answerFromTextLocal(query,doc,extraContext="",subjectName=""){
   const stopWords=new Set(["que","qué","es","son","una","uno","las","los","del","con","por","para","como","cómo","cual","cuál","cuantas","cuántas","cuantos","cuántos","hay","y","o","el","la","en","de","un","una","the","what","are","how","is","of","in","to","a","an"]);
   const rawTerms=qNorm
     .split(/[^a-z0-9áéíóúñ]+/)
-    .filter(w=>w.length>1&&!stopWords.has(w));
+    .filter(w=>w.length>2&&!stopWords.has(w));
 
   const sentences=splitIntoStudySentences(combined);
   const matched=sentences
@@ -739,159 +733,169 @@ function answerFromTextLocal(query,doc,extraContext="",subjectName=""){
     .filter(x=>x.hits>0)
     .sort((a,b)=>b.score-a.score);
 
+  const areaLabel=subjectName||(es?"tu materia":"your subject");
+
   if(matched.length){
     const lines=matched.slice(0,3).map(x=>"• "+fitCleanSnippet(x.s,175)).filter(Boolean);
     if(lines.length){
-      const title=es
-        ? `Según tu apunte${subjectName?` (${subjectName})`:""}:`
-        : `From your material${subjectName?` (${subjectName})`:""}:`;
-      return `${title}\n\n${lines.join("\n\n")}`;
+      return es
+        ? `Tomando como guía tu material de ${areaLabel}:\n\n${lines.join("\n\n")}\n\nSugerencia para seguir estudiando: relacioná este punto con un ejemplo práctico o un caso de parcial y probá explicarlo con tus propias palabras.`
+        : `Using your ${areaLabel} material as a guide:\n\n${lines.join("\n\n")}\n\nStudy tip: connect this idea to a concrete example or exam case and explain it in your own words.`;
     }
   }
 
   const cleanTopic=query
     .replace(/^(que|qué|cual|cuál|cuantas|cuántas|cuantos|cuántos|como|cómo|para que|para qué|por que|por qué)\s+(es|son|se|la|el|los|las|un|una|unos|unas|de|del|en)?\s*/i,"")
     .replace(/[?¿!¡]+$/g,"")
-    .trim();
+    .trim()||(es?"este tema":"this topic");
 
-  if(!combined){
-    return es
-      ? "Todavía no hay contenido en el PDF o notas de esta materia. Subí el archivo o cargá tus apuntes para responder desde ahí."
-      : "No PDF or notes content is loaded for this subject yet. Upload a file or add notes first.";
+  if(es){
+    return `En el apunte cargado no aparece una definición explícita de "${cleanTopic}" (no quiero inventar datos que no están en tu archivo), pero puedo orientarte para estudiarlo en ${areaLabel}:\n\n• Identificá qué rol cumple "${cleanTopic}" dentro de ${areaLabel} y qué conceptos se vinculan directamente con él.\n• Buscá en tu programa o guía qué condiciones, reglas o casos prácticos se asocian a este tema.\n• Si querés, resumí lo que ya sabés de "${cleanTopic}" y lo revisamos juntos.`;
   }
 
-  return es
-    ? `En el apunte cargado no aparece una explicación directa de "${cleanTopic||query}". Revisá el tema en tu guía o agregá una nota con su definición para tenerlo registrado.`
-    : `The loaded material does not state a direct explanation for "${cleanTopic||query}". Check your course guide or add a note with its definition.`;
+  return `Your loaded notes do not explicitly cover "${cleanTopic}"—I won't invent file facts that aren't there, but here is how to approach it in ${areaLabel}:\n\n• Identify what role "${cleanTopic}" plays in ${areaLabel} and which related concepts connect to it.\n• Check your syllabus or guide for key conditions, rules, or practical examples.\n• Share what you already know about "${cleanTopic}" and we can review it together.`;
 }
 
 function buildTopicExamRecommendation(topicsBucket){
   const es=L==="es";
   if(topicsBucket==="many"){
     return es
-      ? "Recomendación (6 o más temas): dividí el estudio en bloques cortos (25-30 min) por tema, priorizá definiciones teóricas y casos donde se confunden conceptos, y hacé al menos 2 simulacros completos mezclando preguntas."
-      : "Recommendation (6+ topics): split study into short blocks (25–30 min) per topic, prioritize theory definitions and edge cases, and take at least 2 full mixed mock exams.";
+      ? "Guía (6 o más temas): dividí el repaso en bloques cortos por tema, diferenciá bien conceptos parecidos y hacé simulacros mezclando distintos niveles de dificultad."
+      : "Guide (6+ topics): split review into short topic blocks, contrast similar concepts, and practice mixed difficulty mock exams.";
   }
   if(topicsBucket==="mid"){
     return es
-      ? "Recomendación (3 a 5 temas): dedicá 2 bloques a teoría y justificación, 2 bloques a ejercicios prácticos por tema, y cerrá con un simulacro completo debatiendo cada consigna antes de ver la respuesta."
-      : "Recommendation (3–5 topics): spend 2 blocks on theory and justification, 2 blocks on practice per topic, and finish with a full mock exam debating each item before revealing answers.";
+      ? "Guía (3 a 5 temas): combiná consignas teóricas, casos de aplicación y preguntas de criterio, debatiendo cada respuesta antes de ver la solución."
+      : "Guide (3–5 topics): combine theory, applied cases, and reasoning questions, debating each item before viewing the solution.";
   }
   return es
-    ? "Recomendación (1 a 2 temas): repasá a fondo las definiciones y condiciones clave, resolvé ejercicios variados de distinto nivel y debatá tus respuestas para afianzar el criterio."
-    : "Recommendation (1–2 topics): review core definitions and conditions in depth, solve varied difficulty exercises, and debate your answers to sharpen reasoning.";
+    ? "Guía (1 a 2 temas): profundizá en definiciones, condiciones y ejemplos prácticos, subiendo gradualmente la dificultad de las consignas."
+    : "Guide (1–2 topics): go deep into definitions, conditions, and examples while gradually raising question difficulty.";
 }
 
-function detectTpTopics(text,label){
-  const blob=`${label||""} ${text||""}`.toLowerCase();
-  const found=[];
-  if(/recta|vectorial|param[eé]tric|sim[eé]tric/.test(blob))found.push("ecuaciones y posiciones relativas de rectas");
-  if(/plano|s\.?e\.?l\.?|compatibil|posici[oó]n relativa/.test(blob))found.push("planos, sistemas lineales y posición relativa");
-  if(/falla|mantenimiento|ot|orden de trabajo|pareto|bomba|preventiv|correctiv/.test(blob))found.push("gestión de mantenimiento, fallas, órdenes de trabajo y equipos");
-  if(/propiedad coligativa|presion de vapor|ebulloscop|crioscop|osmotic/.test(blob))found.push("propiedades coligativas y comportamiento de soluciones");
-  return found;
+function inferSubjectFocus(text,label){
+  const cleanLabel=(label||"").replace(/\b[\w-]+\.(jpg|jpeg|png|webp|gif|pdf|mp4|webm|txt|md)\b/gi," ").trim();
+  const subName=(S.subs.find(x=>String(x.id)===String(S.sub))?.name||"").trim();
+  const candidates=[];
+  if(subName)candidates.push(subName);
+  if(cleanLabel&&cleanLabel.toLowerCase()!==subName.toLowerCase())candidates.push(cleanLabel);
+
+  const keyPhrases=extractKeyPhrases(text||"",4).map(p=>fitCleanSnippet(p,75)).filter(Boolean);
+  for(const kp of keyPhrases){
+    candidates.push(kp.replace(/\.$/,""));
+  }
+  return candidates.length?candidates:(L==="es"?["los temas principales de la materia"]:["main course topics"]);
 }
 
 function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
   const es=L==="es";
   const seed=Math.max(1,Number(variantSeed)||1);
   const cleanText=cleanExtractedStudyText(text||"");
-  const tpTopics=detectTpTopics(cleanText,label);
-  const focusTopic=tpTopics[(seed-1)%Math.max(1,tpTopics.length)]
-    ||(S.subs.find(x=>String(x.id)===String(S.sub))?.name)
-    ||(es?"los contenidos del material":"the study material topics");
+  const focusList=inferSubjectFocus(cleanText,label);
+  const topicA=focusList[(seed-1)%focusList.length];
+  const topicB=focusList[seed%focusList.length]||topicA;
 
   const banks={
     easy: es ? [
       {
-        tag:"Primer paso guiado",
-        prompt:`Empezando por lo básico sobre ${focusTopic}: ¿qué datos, conceptos o condiciones necesitás identificar primero antes de responder o resolver?`,
-        solution:`Guía: identificar conceptos clave, condiciones del enunciado y qué pide exactamente la consigna.`
+        tag:"Nivel Fácil — Idea base",
+        prompt:`En relación con ${topicA}: ¿cuál es la idea principal o definición básica que conviene tener clara desde el inicio?`,
+        solution:`Orientación: enunciá con claridad el concepto central de ${topicA} y en qué situación aparece.`
       },
       {
-        tag:"Verdadero / Falso con pista",
-        prompt:`Pista: pensá en el propósito práctico de ordenar y clasificar la información antes de actuar.\nV o F: "Identificar bien el problema y su criterio antes de intervenir reduce errores y retrabajos."`,
-        solution:`Respuesta: Verdadero. Diagnosticar y clasificar correctamente evita aplicar soluciones equivocadas.`
+        tag:"Nivel Fácil — Verdadero o Falso",
+        prompt:`Indicá si es Verdadero o Falso y explicá brevemente por qué: "Comprender el propósito y las condiciones básicas de ${topicA} facilita resolver consignas más complejas después."`,
+        solution:`Respuesta: Verdadero. Tener clara la base evita confundir conceptos o aplicar criterios fuera de contexto.`
       },
       {
-        tag:"Opción guiada",
-        prompt:`Cuando estudiás ${focusTopic}, ¿qué enfoque es más útil para fijar el tema?\nA) Comprender el concepto, sus criterios y cómo aplicarlo a un caso\nB) Memorizar palabras sueltas sin relación\nC) Ignorar las condiciones del problema\nD) Saltar directo al final sin revisar`,
-        solution:`Respuesta: A. Relacionar definición, criterio y aplicación práctica permite resolver consignas nuevas.`
+        tag:"Nivel Fácil — Elección guiada",
+        prompt:`¿Qué estrategia es más recomendable al abordar ${topicA} por primera vez?\nA) Identificar conceptos clave, condiciones y cómo se aplican\nB) Memorizar sin comprender el sentido\nC) Ignorar las condiciones del enunciado\nD) Responder sin revisar lo pedido`,
+        solution:`Respuesta: A. Entender qué pide la consigna y qué conceptos intervienen da un planteo ordenado.`
       },
       {
-        tag:"Reconocimiento de conceptos",
-        prompt:`Explicá con tus palabras qué diferencia hay entre describir un problema/fenómeno y proponer cómo resolverlo o clasificarlo.`,
-        solution:`Guía: describir identifica qué ocurre y bajo qué condiciones; clasificar o resolver ordena criterios y aplica el procedimiento adecuado.`
+        tag:"Nivel Fácil — Ejemplo cotidiano o de clase",
+        prompt:`Proponé un ejemplo sencillo de ${topicA} y señalá qué elemento muestra mejor su funcionamiento.`,
+        solution:`Orientación: elegí un ejemplo claro y marcá qué parte cumple el rol principal.`
       }
     ] : [
       {
-        tag:"Guided first step",
-        prompt:`Starting with ${focusTopic}: what key concepts or given conditions should you identify first?`,
-        solution:`Guide: identify core concepts, conditions, and what the prompt asks.`
+        tag:"Easy — Core idea",
+        prompt:`Regarding ${topicA}: what is the core idea or basic definition you should establish first?`,
+        solution:`Guide: state the main concept of ${topicA} clearly and note when it applies.`
       }
     ],
     theory: es ? [
       {
-        tag:"Fundamento teórico",
-        prompt:`Desarrollá el marco teórico de ${focusTopic}: definiciones principales, criterios de clasificación y condiciones clave.`,
-        solution:`Respuesta: enunciar definiciones centrales, criterios usados y cuándo aplica cada caso.`
+        tag:"Teórico — Marco conceptual",
+        prompt:`Desarrollá los fundamentos teóricos de ${topicA}: definiciones, criterios clave y alcances.`,
+        solution:`Respuesta: explicá definiciones centrales, criterios de clasificación o análisis y límites de aplicación.`
       },
       {
-        tag:"Relación entre conceptos",
-        prompt:`Explicá cómo se relacionan los conceptos principales de ${focusTopic} entre sí y en qué situaciones suelen confundirse.`,
-        solution:`Respuesta: contrastar cada concepto por su función o condición específica y señalar la confusión típica.`
+        tag:"Teórico — Comparación y vínculo",
+        prompt:`Analizá cómo se vinculan ${topicA} y ${topicB}, destacando en qué se parecen y en qué se diferencian.`,
+        solution:`Respuesta: indicá puntos en común, diferencias de criterio o enfoque y cuándo conviene usar cada uno.`
+      },
+      {
+        tag:"Teórico — Supuestos y condiciones",
+        prompt:`¿Qué supuestos o condiciones deben cumplirse para que un análisis o criterio sobre ${topicA} sea válido?`,
+        solution:`Respuesta: detallá las condiciones necesarias y qué ocurre si alguna no se cumple.`
       }
     ] : [
       {
-        tag:"Theoretical framework",
-        prompt:`Explain the theory behind ${focusTopic}: core definitions, criteria, and key conditions.`,
-        solution:`Answer: state definitions, criteria, and applicability conditions.`
+        tag:"Theory — Conceptual framework",
+        prompt:`Explain the theoretical foundations of ${topicA}: definitions, key criteria, and scope.`,
+        solution:`Answer: cover core definitions, classification/analysis criteria, and limits.`
       }
     ],
     hard: es ? [
       {
-        tag:"Caso límite y criterio",
-        prompt:`Planteá un caso límite o excepción en ${focusTopic} donde una regla general no alcanza por sí sola y explicá cómo lo resolvés.`,
-        solution:`Respuesta: identificar la condición particular del caso y combinar criterios adicionales para verificar.`
+        tag:"Nivel Difícil — Caso límite",
+        prompt:`Planteá un caso límite o escenario exigente sobre ${topicA} donde una aplicación mecánica pueda fallar y explicá cómo lo resolverías.`,
+        solution:`Respuesta: identificá la condición crítica del caso, justificá por qué una regla simple no alcanza y mostrá el criterio para resolverlo.`
       },
       {
-        tag:"Análisis crítico de consigna",
-        prompt:`Si un enunciado sobre ${focusTopic} parece ambiguo o incompleto, ¿qué pasos seguís para validarlo antes de dar una respuesta final?`,
-        solution:`Respuesta: revisar definiciones, chequear supuestos y justificar cada paso con evidencia del tema.`
+        tag:"Nivel Difícil — Detección de error",
+        prompt:`Supongamos que un compañero resuelve una consigna sobre ${topicB} saltándose la verificación de condiciones. ¿Qué error puede cometer y cómo lo corregirías?`,
+        solution:`Respuesta: señalá el error conceptual o de procedimiento y explicá la comprobación necesaria para corregirlo.`
+      },
+      {
+        tag:"Nivel Difícil — Integración de criterios",
+        prompt:`Si tenés que defender o justificar una decisión o resolución vinculada a ${topicA} frente a una objeción, ¿qué argumentos y pasos presentarías?`,
+        solution:`Respuesta: estructurá una justificación paso a paso apoyada en criterios, condiciones y coherencia del resultado.`
       }
     ] : [
       {
-        tag:"Edge case & criteria",
-        prompt:`Describe an edge case in ${focusTopic} and explain how you handle it.`,
-        solution:`Answer: identify the specific condition and apply exact criteria.`
+        tag:"Hard — Edge case",
+        prompt:`Construct an edge case or demanding scenario around ${topicA} where a mechanical approach could fail and explain how you solve it.`,
+        solution:`Answer: identify the critical condition, explain why a simplistic rule falls short, and show the right criterion.`
       }
     ],
     full: es ? [
       {
-        tag:"Definición y aplicación",
-        prompt:`Explicá qué es ${focusTopic} y mostrá con un ejemplo concreto cómo se aplica.`,
-        solution:`Respuesta: definir el concepto en términos claros y ejemplificar su uso práctico.`
+        tag:"Dificultad Baja — Concepto clave",
+        prompt:`Explicá qué es ${topicA} y por qué resulta importante en la materia.`,
+        solution:`Respuesta: definí el concepto de forma clara y destacá su utilidad o relevancia.`
       },
       {
-        tag:"Verdadero o Falso justificado",
-        prompt:`Indicá si es Verdadero o Falso y justificá: "Conocer el criterio de clasificación de un tema ayuda a distinguir casos similares sin confundirlos."`,
-        solution:`Respuesta: Verdadero. El criterio permite separar casos según propiedades o condiciones específicas.`
+        tag:"Dificultad Media — Opción múltiple",
+        prompt:`Al resolver un problema o consigna sobre ${topicB}, ¿qué paso ayuda más a evitar errores?\nA) Analizar qué pide el enunciado y qué condiciones se cumplen\nB) Elegir la primera opción que suene familiar\nC) Omitir la justificación\nD) Asumir datos no dados sin verificar`,
+        solution:`Respuesta: A. Revisar objetivo, datos y condiciones evita equivocaciones frecuentes.`
       },
       {
-        tag:"Multiple Choice",
-        prompt:`Al analizar un problema de ${focusTopic}, ¿qué conviene hacer primero?\nA) Identificar qué se pide y qué datos/conceptos intervienen\nB) Elegir una respuesta al azar\nC) Ignorar el contexto del enunciado\nD) Omitir la justificación`,
-        solution:`Respuesta: A. Identificar objetivo, datos y conceptos guía todo el desarrollo.`
+        tag:"Dificultad Alta — Análisis y justificación",
+        prompt:`Planteá un caso o pregunta desafiante sobre ${topicA} y justificá paso a paso cómo lo resolverías o responderías.`,
+        solution:`Respuesta: desarrollá el razonamiento por etapas, explicitando el criterio aplicado y la conclusión.`
       },
       {
-        tag:"Síntesis de examen",
-        prompt:`Resumí en 3 puntos clave lo más importante de ${focusTopic} para repasar antes de rendir.`,
-        solution:`Respuesta: 1) idea central, 2) criterios/condiciones clave, 3) aplicación o error frecuente a evitar.`
+        tag:"Síntesis de repaso",
+        prompt:`Resumí en 3 puntos esenciales lo que no podés olvidar de ${topicA} antes del examen.`,
+        solution:`Respuesta: 1) idea central, 2) criterio o condición clave, 3) aplicación o error típico a evitar.`
       }
     ] : [
       {
-        tag:"Definition & application",
-        prompt:`Explain ${focusTopic} and give a concrete practical example.`,
-        solution:`Answer: give a clear definition and a practical example.`
+        tag:"Easy — Core concept",
+        prompt:`Explain ${topicA} and why it matters in this subject.`,
+        solution:`Answer: define the concept clearly and highlight its purpose.`
       }
     ]
   };
@@ -918,13 +922,13 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
     if(cleanQuote){
       questions.push({
         id:`q_mat_v${seed}`,
-        label: es ? `Consigna ${questions.length+1} — Según tu material` : `Item ${questions.length+1} — From Your Material`,
+        label: es ? `Consigna ${questions.length+1} — Conexión con tu apunte` : `Item ${questions.length+1} — Connected to Your Notes`,
         prompt: es
-          ? `A partir de este punto de tu material: "${cleanQuote}" explicá qué significa y cómo lo relacionarías con ${focusTopic}.`
-          : `Based on this point from your material: "${cleanQuote}" explain what it means and how it connects to ${focusTopic}.`,
+          ? `A partir de este concepto de tu material: "${cleanQuote}" explicá cómo se aplica y qué relación tiene con ${topicA}.`
+          : `Based on this idea from your material: "${cleanQuote}" explain how it applies and how it connects to ${topicA}.`,
         solution: es
-          ? `Respuesta: conectá esta idea con el concepto principal de ${focusTopic} y verificá sus condiciones.`
-          : `Answer: link this point to ${focusTopic} and verify its conditions.`
+          ? `Respuesta: vinculá esta idea con ${topicA}, explicá su sentido y verificá en qué casos aplica.`
+          : `Answer: connect this idea to ${topicA}, explain its meaning, and check when it applies.`
       });
     }
   }
@@ -941,13 +945,13 @@ function debateQuestionAttempt(qObj,userAttempt){
       : "Write your attempt or answer for this item first so we can debate it.";
   }
   const hasFormula=/[=×·+\-*/^<>]/.test(attempt);
-  const hasReason=/porque|por qué|ya que|dado que|definici|criterio|clasific|proceso|causa|falla|because|since|definition|criteria|reason/i.test(attempt);
+  const hasReason=/porque|por qué|ya que|dado que|definici|criterio|clasific|proceso|causa|condici|because|since|definition|criteria|reason/i.test(attempt);
   if(es){
-    const lines=[`Debate (${qObj.label}): tomaste la postura "${attempt.slice(0,150)}${attempt.length>150?"...":""}".`];
-    if(!hasReason)lines.push("• Conviene sumar el porqué o criterio que respalda tu respuesta.");
-    else lines.push("• Buena base al incluir justificación: revisá que no falte ningún caso o condición.");
-    if(!hasFormula)lines.push("• Si el tema lleva fórmula, variable, indicador o paso técnico, incluilo para completar el planteo.");
-    lines.push("• Podés ajustar tu respuesta arriba o ver la solución de esta consigna cuando quieras.");
+    const lines=[`Debate (${qObj.label}): partiste de "${attempt.slice(0,150)}${attempt.length>150?"...":""}".`];
+    if(!hasReason)lines.push("• Sumá el porqué o criterio que respalda tu postura para que la respuesta quede más sólida.");
+    else lines.push("• Muy buen punto al incluir justificación: verificá si hay alguna excepción o condición extra.");
+    if(!hasFormula)lines.push("• Si la consigna involucra fórmula, variable, paso o regla técnica, agregala para completar el desarrollo.");
+    lines.push("• Podés ajustar tu planteo arriba o desplegar la solución de esta consigna cuando quieras.");
     return lines.join("\n");
   }
   const lines=[`Debate (${qObj.label}): your attempt is "${attempt.slice(0,150)}${attempt.length>150?"...":""}".`];
@@ -1117,7 +1121,7 @@ function runDocStudy(promptText,isSummary=false){
   }
   if(!d){
     $("#ans").hidden=false;
-    $("#ans").textContent=L==="es"?"Sube o selecciona un archivo en el cuaderno primero.":"Upload or select a document in the notebook first.";
+    $("#ans").textContent=L==="es"?"Subí o seleccioná un archivo en el cuaderno primero.":"Upload or select a document in the notebook first.";
     return;
   }
   $("#ans").hidden=false;
@@ -1445,9 +1449,8 @@ $("#exg").onclick=async()=>{
     theory: L==="es"?"Enfoque teórico":"Theory focus"
   };
   const baseTitle=sb?.name||(L==="es"?"Simulacro":"Mock Exam");
-  const label=`${baseTitle} — ${modeNames[mode]||mode} (v${variantSeed})`;
-  const sourceHint=files.length?files.map(f=>f.name).join(" "):baseTitle;
-  const questions=buildExtensiveExamQuestions(extractedTexts.join("\n"),sourceHint,mode,variantSeed);
+  const label=`${baseTitle} — ${modeNames[mode]||mode}`;
+  const questions=buildExtensiveExamQuestions(extractedTexts.join("\n"),baseTitle,mode,variantSeed);
   S.exams.unshift({
     id:String(Date.now()),
     sub:S.sub,
@@ -1484,9 +1487,9 @@ function renderExams(){
           return `
             <div class="q-block">
               <b style="display:block;margin-bottom:4px">${esc(q.label)}</b>
-              <div style="white-space:pre-wrap;margin-bottom:8px">${esc(normalizeMathText(q.prompt))}</div>
+              <div style="white-space:pre-wrap;margin-bottom:10px">${esc(normalizeMathText(q.prompt))}</div>
               <label class="fd">
-                <small>${esc(es?"Tu planteo / respuesta para esta consigna":"Your attempt / answer for this item")}</small>
+                <small style="margin-bottom:2px">${esc(es?"Tu planteo / respuesta para esta consigna:":"Your attempt / answer for this item:")}</small>
                 <textarea rows="2" style="width:100%" oninput="onQuestionAnswer('${ex.id}','${q.id}',this.value)">${esc(ansVal)}</textarea>
               </label>
               <div class="row" style="margin-top:8px;margin-bottom:0">
