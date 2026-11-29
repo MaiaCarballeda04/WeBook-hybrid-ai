@@ -492,7 +492,7 @@ $$(".th").forEach(b=>{
 let S={docs:[],notes:[],voices:[],tasks:[],exams:[],subs:[],sub:null,plans:[]};
 function loadSavedState(){
   try{
-    const raw=localStorage.webook_full_state_v15;
+    const raw=localStorage.webook_full_state_v16;
     if(raw){
       const parsed=JSON.parse(raw);
       S={...S,...parsed,
@@ -514,7 +514,7 @@ function loadSavedState(){
   }catch{}
 }
 function save(){
-  try{localStorage.webook_full_state_v15=JSON.stringify(S)}catch{}
+  try{localStorage.webook_full_state_v16=JSON.stringify(S)}catch{}
 }
 loadSavedState();
 
@@ -536,9 +536,11 @@ function normalizeMathText(raw){
     .replace(/[φϕ]/g,"phi");
 
   s=s.replace(/[^\x20-\x7E\u00A0-\u024F\u2010-\u2015\u2030\u2190-\u21FF\u2200-\u22FF]/g," ");
+  // Separa palabras pegadas en PDFs de diseño/maquetación sin romper siglas ni hashtags
   s=s
-    .replace(/\b(en|de|del|el|la|los|las|un|una|con|por|para)([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\b/g,"$1 $2")
-    .replace(/([a-záéíóúñ]{3,})([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})/g,"$1 $2")
+    .replace(/\b(en|de|del|el|la|los|las|un|una|con|por|para|que|qué|es|son|no|si|sí|lo|al)([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\b/g,"$1 $2")
+    .replace(/([a-záéíóúñ]{2,})([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})/g,"$1 $2")
+    .replace(/([a-záéíóúñ]{3,})(de|del|en|el|la|los|las|con|por|para|que|es|son)([a-z]{3,})/gi,(m,a,b,c)=>`${a} ${b} ${c}`)
     .replace(/\s{2,}/g," ")
     .trim();
   return s;
@@ -815,7 +817,6 @@ function buildTopicExamRecommendation(topicsBucket){
     : "Guide (1–2 topics): go deep into definitions, conditions, and examples while gradually raising question difficulty.";
 }
 
-/* Obtiene los temas exclusivamente desde las frases del texto subido y la materia actual (sin listas fijas de ninguna carrera) */
 function inferSubjectFocus(text,label){
   const candidates=[];
 
@@ -968,6 +969,14 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
     const chosen=snippets[(seed-1)%snippets.length];
     const cleanQuote=fitCleanSnippet(chosen,145);
     if(cleanQuote){
+      const relatedChunks=splitIntoStudySentences(cleanText)
+        .filter(s=>s!==chosen&&s.length>=16&&s.length<=150)
+        .slice(0,2)
+        .map(s=>fitCleanSnippet(s,130))
+        .filter(Boolean);
+      const detailLine=relatedChunks.length
+        ? `\n\nPuntos relacionados en tu apunte:\n• ${relatedChunks.join("\n• ")}`
+        : "";
       questions.push({
         id:`q_mat_v${seed}`,
         label: es ? `Consigna ${questions.length+1} — Basada en tu material` : `Item ${questions.length+1} — From Your Material`,
@@ -975,8 +984,8 @@ function buildExtensiveExamQuestions(text,label,mode="full",variantSeed=1){
           ? `A partir de este fragmento de tu material: "${cleanQuote}" explicá qué significa, cómo se vincula con "${topicA}" y cómo lo aplicarías.`
           : `Based on this excerpt from your material: "${cleanQuote}" explain what it means, how it connects to "${topicA}", and how to apply it.`,
         solution: es
-          ? `Respuesta: explicá el concepto del fragmento, vinculalo con "${topicA}" y mostrá su aplicación.`
-          : `Answer: explain the excerpt's concept, connect it to "${topicA}", and show its application.`
+          ? `Respuesta sobre "${cleanQuote}": explicá el concepto central del fragmento, vinculalo con "${topicA}" y mostrá cómo aplicarlo o evaluarlo.${detailLine}`
+          : `Answer on "${cleanQuote}": explain the excerpt's core concept, connect it to "${topicA}", and show how to apply or evaluate it.${detailLine}`
       });
     }
   }
